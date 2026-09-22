@@ -1,3 +1,4 @@
+// ONLY < fabric-26.1
 package io.github.kituin.chatimage.integration;
 
 import io.github.kituin.actionlib.IActionRegisterApi;

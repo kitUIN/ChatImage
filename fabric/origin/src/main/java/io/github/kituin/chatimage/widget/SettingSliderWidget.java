@@ -2,27 +2,55 @@ package io.github.kituin.chatimage.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.SliderWidget;
-
-import net.minecraft.util.math.MathHelper;
-// IF < fabric-1.19.3
+// IF >= fabric-26.1
+//import net.minecraft.client.gui.components.AbstractSliderButton;
+//import net.minecraft.client.gui.components.Tooltip;
+//import net.minecraft.util.Mth;
+// ELSE IF >= fabric-1.19.3
+//import net.minecraft.client.gui.widget.SliderWidget;
+//import net.minecraft.client.gui.tooltip.Tooltip;
+//import net.minecraft.util.math.MathHelper;
+// ELSE
+//import net.minecraft.client.gui.widget.SliderWidget;
+//import net.minecraft.util.math.MathHelper;
 //import net.minecraft.client.MinecraftClient;
 //import #MatrixStack#;
 //import #Component#;
 //import java.util.function.Consumer;
-// ELSE
-//import net.minecraft.client.gui.tooltip.Tooltip;
 // END IF
 import static io.github.kituin.chatimage.tool.SimpleUtil.createLiteralComponent;
 
 
 @Environment(EnvType.CLIENT)
-public abstract class SettingSliderWidget extends SliderWidget {
+public abstract class SettingSliderWidget
+// IF >= fabric-26.1
+//        extends AbstractSliderButton {
+// ELSE
+//        extends SliderWidget {
+// END IF
     protected final double min;
     protected final double max;
     protected int position;
 
-// IF < fabric-1.19.3
+// IF >= fabric-26.1
+//    protected Tooltip tip;
+//    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max) {
+//        super(x, y, width, height, createLiteralComponent(""), 0.0);
+//        this.min = min;
+//        this.max = max;
+//        this.value = ((Mth.clamp((float) value, min, max) - min) / (max - min));
+//        this.applyValue();
+//    }
+// ELSE IF >= fabric-1.19.3
+//    protected Tooltip tip;
+//    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max) {
+//        super(x, y, width, height, createLiteralComponent(""), 0.0);
+//        this.min = min;
+//        this.max = max;
+//        this.value = ((MathHelper.clamp((float) value, min, max) - min) / (max - min));
+//        this.applyValue();
+//    }
+// ELSE
 //    public static final TooltipSupplier EMPTY = (button, matrices, mouseX, mouseY) -> {
 //    };
 //    protected final TooltipSupplier tooltipSupplier;
@@ -42,19 +70,14 @@ public abstract class SettingSliderWidget extends SliderWidget {
 //    public void renderTooltip(MatrixStack matrices, int mouseX, int mouseY) {
 //        this.tooltipSupplier.onTooltip(this, matrices, mouseX, mouseY);
 //    }
-// ELSE
-//    protected Tooltip tip;
-//    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max) {
-//        super(x, y, width, height, createLiteralComponent(""), 0.0);
-//        this.min = min;
-//        this.max = max;
-//        this.value = ((MathHelper.clamp((float) value, min, max) - min) / (max - min));
-//        this.applyValue();
-//    }
 // END IF
 
     public void applyValue() {
-        this.position = (int) MathHelper.lerp(MathHelper.clamp(this.value, 0.0, 1.0), this.min, this.max);
+// IF >= fabric-26.1
+//        this.position = (int) Mth.lerp(Mth.clamp(this.value, 0.0, 1.0), this.min, this.max);
+// ELSE
+//        this.position = (int) MathHelper.lerp(MathHelper.clamp(this.value, 0.0, 1.0), this.min, this.max);
+// END IF
     }
 
 // IF < fabric-1.19.3
@@ -75,7 +98,18 @@ public abstract class SettingSliderWidget extends SliderWidget {
 // END IF
 
 
-// IF >= fabric-1.21.9
+// IF >= fabric-26.1
+//    @Override
+//    public void onClick(net.minecraft.client.input.MouseButtonEvent click, boolean doubled) {
+//        super.onClick(click, doubled);
+//        this.setTooltip(null);
+//    }
+//    @Override
+//    public void onRelease(net.minecraft.client.input.MouseButtonEvent click) {
+//        super.onRelease(click);
+//        this.setTooltip(tip);
+//    }
+// ELSE IF >= fabric-1.21.9
 //    @Override
 //    public void onClick(net.minecraft.client.gui.Click click, boolean doubled) {
 //        super.onClick(click, doubled);
@@ -86,25 +120,29 @@ public abstract class SettingSliderWidget extends SliderWidget {
 //        super.onRelease(click);
 //        this.setTooltip(tip);
 //    }
-// ELSE
-//     @Override
-//     public void onClick(double mouseX, double mouseY) {
-//         super.onClick(mouseX, mouseY);
-// IF < fabric-1.19.3
-//        this.isClick = false;
-// ELSE
+// ELSE IF >= fabric-1.19.3
+//    @Override
+//    public void onClick(double mouseX, double mouseY) {
+//        super.onClick(mouseX, mouseY);
 //        this.setTooltip(null);
-// END IF
-//     }
+//    }
 //
-//     @Override
-//     public void onRelease(double mouseX, double mouseY) {
-//         super.onRelease(mouseX, mouseY);
-// IF < fabric-1.19.3
-//        this.isClick = true;
+//    @Override
+//    public void onRelease(double mouseX, double mouseY) {
+//        super.onRelease(mouseX, mouseY);
+//        this.setTooltip(tip);
+//    }
 // ELSE
-//         this.setTooltip(tip);
-// END IF
-//     }
+//    @Override
+//    public void onClick(double mouseX, double mouseY) {
+//        super.onClick(mouseX, mouseY);
+//        this.isClick = false;
+//    }
+//
+//    @Override
+//    public void onRelease(double mouseX, double mouseY) {
+//        super.onRelease(mouseX, mouseY);
+//        this.isClick = true;
+//    }
 // END IF
 }

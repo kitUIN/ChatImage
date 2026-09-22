@@ -11,8 +11,13 @@ import io.github.kituin.ChatImageCode.ChatImageConfig;
 // ELSE
 //import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 // END IF
-import net.minecraft.text.*;
-import net.minecraft.util.Formatting;
+// IF >= fabric-26.1
+//import net.minecraft.network.chat.*;
+//import net.minecraft.ChatFormatting;
+// ELSE
+//import net.minecraft.text.*;
+//import net.minecraft.util.Formatting;
+// END IF
 
 import static io.github.kituin.ChatImageCode.ChatImageCodeInstance.LOGGER;
 import static #kituin$ChatImageConfig#;
@@ -28,7 +33,9 @@ public class ChatImageCommand {
         } catch (java.lang.IllegalArgumentException e) {
             LOGGER.info("arg: `name` is omitted, use the default string");
         }
-// IF fabric-1.16.5 || fabric-1.18.2
+// IF >= fabric-26.1
+//        context.getSource().getPlayer().connection.sendChat(builder.build().toString());
+// ELSE IF fabric-1.16.5 || fabric-1.18.2
 //        context.getSource().getPlayer().sendChatMessage(builder.build().toString());
 // ELSE IF fabric-1.19.1 || fabric-1.19.2
 //        context.getSource().getPlayer().sendChatMessage(builder.build().toString(), null);
@@ -51,11 +58,17 @@ public class ChatImageCommand {
 
     public static int reloadConfig(CommandContext<FabricClientCommandSource> context) {
         CONFIG = ChatImageConfig.loadConfig();
-        context.getSource().sendFeedback(createTranslatableComponent("success.reload.chatimage.command").setStyle(Style.EMPTY.withColor(Formatting.GREEN)));
+        context.getSource().sendFeedback(createTranslatableComponent("success.reload.chatimage.command").setStyle(Style.EMPTY.withColor(#ChatFormatting#.GREEN)));
         return Command.SINGLE_SUCCESS;
     }
 
-    private static MutableText getHelpText(String help, String arg, String usage) {
+    private static
+// IF >= fabric-26.1
+//            MutableComponent
+// ELSE
+//            MutableText
+// END IF
+    getHelpText(String help, String arg, String usage) {
         String all = help + arg;
         StringBuilder sb = new StringBuilder(all);
         if (all.length() <= 35) {
@@ -63,19 +76,27 @@ public class ChatImageCommand {
                 sb.append(" ");
             }
         }
-        MutableText text = (MutableText) Text.of(sb.toString());
-// IF fabric-1.16.5 || fabric-1.18.2
+// IF >= fabric-26.1
+//        MutableComponent text = Component.literal(sb.toString());
+//        MutableComponent info = Component.translatable(usage);
+// ELSE IF fabric-1.16.5 || fabric-1.18.2
+//        MutableText text = (MutableText) Text.of(sb.toString());
 //        MutableText info = new TranslatableText(usage);
 // ELSE
+//        MutableText text = (MutableText) Text.of(sb.toString());
 //        MutableText info = Text.translatable(usage);
 // END IF
-        return text.setStyle(Style.EMPTY.withColor(Formatting.GOLD).withClickEvent(
+        return text.setStyle(Style.EMPTY.withColor(#ChatFormatting#.GOLD).withClickEvent(
 // IF >= fabric-1.21.5
 //                new ClickEvent.SuggestCommand(help)
 // ELSE
 //                 new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, help)
 // END IF
-        )).append(info).append(Text.of("\n"));
+// IF >= fabric-26.1
+//        )).append(info).append(Component.nullToEmpty("\n"));
+// ELSE
+//        )).append(info).append(Text.of("\n"));
+// END IF
     }
 
 }

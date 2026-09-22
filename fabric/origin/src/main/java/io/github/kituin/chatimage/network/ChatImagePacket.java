@@ -8,10 +8,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.network.PacketByteBuf;
+// IF >= fabric-26.1
+//import net.minecraft.client.Minecraft;
+//import net.minecraft.server.level.ServerPlayer;
+// ELSE
+//import net.minecraft.client.MinecraftClient;
+//import net.minecraft.network.PacketByteBuf;
+//import net.minecraft.server.network.ServerPlayerEntity;
+// END IF
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.HashMap;
 import java.util.List;
@@ -20,8 +25,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 // IF >= fabric-1.20.5
-//import net.minecraft.network.packet.CustomPayload;
-//import net.minecraft.util.Identifier;
+//import #CustomPayload#;
+//import #Identifier#;
 //
 //import java.util.function.Function;
 // ELSE
@@ -77,7 +82,13 @@ public class ChatImagePacket {
 //     * @param player 发送者(ClientPlayerEntity状态为发送给服务器,反之则发送给玩家)
 //     * @param packet 网络包数据
 //     */
-//    public static void sendPacketAsync(ServerPlayerEntity player, CustomPayload packet) {
+//    public static void sendPacketAsync(
+// IF >= fabric-26.1
+//            ServerPlayer player,
+// ELSE
+//            ServerPlayerEntity player,
+// END IF
+//            #CustomPayload# packet) {
 //        CompletableFuture.supplyAsync(() -> {
 //            ServerPlayNetworking.send(player, packet);
 //            return null;
@@ -89,7 +100,8 @@ public class ChatImagePacket {
 //     * @param packet 网络包数据
 //     */
 //    @Environment(EnvType.CLIENT)
-//    public static void sendPacketAsync(CustomPayload packet) {
+//    public static void sendPacketAsync(
+//            #CustomPayload# packet) {
 //        CompletableFuture.supplyAsync(() -> {
 //            ClientPlayNetworking.send(packet);
 //            return null;
@@ -102,7 +114,9 @@ public class ChatImagePacket {
 //     * @param handler 处理
 //     * @param bufs    网络包数据列表
 //     */
-//    public static void sendPacketAsync(Function<String, CustomPayload> handler, List<String> bufs) {
+//    public static void sendPacketAsync(
+//            Function<String, #CustomPayload#> handler,
+//            List<String> bufs) {
 //        for (String buf : bufs) {
 //            sendPacketAsync(handler.apply(buf));
 //        }
@@ -115,7 +129,11 @@ public class ChatImagePacket {
 //     * @param url 图片url
 //     */
 //    public static void loadFromServer(String url) {
+// IF >= fabric-26.1
+//        if (Minecraft.getInstance().player != null) {
+// ELSE
 //        if (MinecraftClient.getInstance().player != null) {
+// END IF
 //            sendPacketAsync(new FileInfoChannelPacket(url));
 //            LOGGER.info("[GetFileChannel-Try]{}", url);
 //        } else {
@@ -204,7 +222,11 @@ public class ChatImagePacket {
             if (names != null) {
                 // 通知之前请求但是没图片的客户端
                 for (String uuid : names) {
-                    ServerPlayerEntity serverPlayer = server.getPlayerManager().getPlayer(UUID.fromString(uuid));
+// IF >= fabric-26.1
+//                    ServerPlayer serverPlayer = server.getPlayerList().getPlayer(UUID.fromString(uuid));
+// ELSE
+//                    ServerPlayerEntity serverPlayer = server.getPlayerManager().getPlayer(UUID.fromString(uuid));
+// END IF
 // IF >= fabric-1.20.5
 //                    sendPacketAsync(serverPlayer, new FileInfoChannelPacket("true->" + title.url));
 // ELSE
@@ -223,7 +245,11 @@ public class ChatImagePacket {
      */
 // IF >= fabric-1.20.5
 //    public static void serverGetFileChannelReceived(FileInfoChannelPacket packet, ServerPlayNetworking.Context content) {
+// IF >= fabric-26.1
+//        ServerPlayer player = content.player();
+// ELSE
 //        ServerPlayerEntity player = content.player();
+// END IF
 //        String url = packet.message();
 // ELSE
 //    public static void serverGetFileChannelReceived(ServerPlayerEntity player, PacketByteBuf buf) {
@@ -252,8 +278,13 @@ public class ChatImagePacket {
 // END IF
         LOGGER.error("[GetFileChannel]not found in server:{}", url);
         // 记录uuid,后续有文件了推送
-        SERVER_BLOCK_CACHE.tryAddUser(url, player.getUuidAsString());
-        LOGGER.info("[GetFileChannel]记录uuid:{}", player.getUuidAsString());
+// IF >= fabric-26.1
+//        SERVER_BLOCK_CACHE.tryAddUser(url, player.getStringUUID());
+//        LOGGER.info("[GetFileChannel]记录uuid:{}", player.getStringUUID());
+// ELSE
+//        SERVER_BLOCK_CACHE.tryAddUser(url, player.getUuidAsString());
+//        LOGGER.info("[GetFileChannel]记录uuid:{}", player.getUuidAsString());
+// END IF
     }
 
     /**

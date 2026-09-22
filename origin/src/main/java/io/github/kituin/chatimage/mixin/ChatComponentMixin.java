@@ -52,7 +52,12 @@ public class #kituin$ChatComponentMixinClass# {
         return chatimage$replaceMessage(message);
     }
 
-    // IF >= fabric-1.19
+    // IF >= fabric-26.1
+//    @Unique
+//    private #Component#Contents chatImage$getContents(#Component# text) {
+//        return text.getContents();
+//    }
+// ELSE IF >= fabric-1.19
 //    @Unique
 //    private #Component#Content chatImage$getContents(#Component# text) {
 //        return text.getContent();
@@ -71,7 +76,9 @@ public class #kituin$ChatComponentMixinClass# {
 
     @Unique
     private String chatImage$getText(
-// IF >= fabric-1.19
+// IF >= fabric-26.1
+//            #Component#Contents text
+// ELSE IF >= fabric-1.19
 //            #Component#Content text
 // ELSE IF >= forge-1.19 || > neoforge-1.20.1
 //            #Component#Contents text
@@ -80,7 +87,9 @@ public class #kituin$ChatComponentMixinClass# {
 // END IF
     ) {
         if (text instanceof #PlainTextContents#)
-// IF >= fabric-1.19
+// IF >= fabric-26.1
+//            return ((#PlainTextContents#) text).text();
+// ELSE IF >= fabric-1.19
 //            return ((#PlainTextContents#) text).string();
 // ELSE IF >= forge-1.19 || > neoforge-1.20.1
 //            return ((#PlainTextContents#) text).text();
@@ -110,7 +119,9 @@ public class #kituin$ChatComponentMixinClass# {
             Object[] args = ttc.getArgs();
             if (ChatImageCodeTool.checkKey(key)) {
                 player = (#MutableComponent#) args[0];
-// IF >= fabric-1.16.5
+// IF >= fabric-26.1
+//                isSelf = chatImage$getContents(player).toString().equals(chatImage$getContents(minecraft.player.getName()).toString());
+// ELSE IF >= fabric-1.16.5
 //                isSelf = chatImage$getContents(player).toString().equals(chatImage$getContents(client.player.getName()).toString());
 // ELSE IF >= forge-1.16.5 || > neoforge-1.20.1
 //                isSelf = chatImage$getContents(player).toString().equals(chatImage$getContents(minecraft.player.getName()).toString());
@@ -228,7 +239,7 @@ public class #kituin$ChatComponentMixinClass# {
             for (int i = 0; i < node.getSiblings().size(); i++) {
                 #Component# child_ = node.getSiblings().get(i);
                 #Component# child = chatImage$flattenTree(child_, mergedText, (child_.getStyle().getClickEvent() != null &&
-// IF >= neoforge-1.21.5
+// IF >= neoforge-1.21.5 || >= fabric-26.1
 //                        child_.getStyle().getClickEvent().action() == #ClickEvent#.Action.OPEN_URL));
 // ELSE
 //                        child_.getStyle().getClickEvent().getAction() == #ClickEvent#.Action.OPEN_URL));
@@ -239,7 +250,7 @@ public class #kituin$ChatComponentMixinClass# {
                 boolean isLiteral = chatImage$getContents(child) instanceof #PlainTextContents# && !Objects.equals(chatImage$getText(chatImage$getContents(child)), "");
                 boolean check = isLiteral &&
                         (chatImage$isSame(childStyle, tempStyle) || openUrlStyle || (childStyle.getClickEvent() != null &&
-// IF >= neoforge-1.21.5
+// IF >= neoforge-1.21.5 || >= fabric-26.1
 //                childStyle.getClickEvent().action() == #ClickEvent#.Action.OPEN_URL));
 // ELSE
 //                                childStyle.getClickEvent().getAction() == #ClickEvent#.Action.OPEN_URL));

@@ -20,11 +20,20 @@ import net.fabricmc.api.Environment;
 //import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 // END IF
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+// IF >= fabric-26.1
+//import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+// ELSE
+//import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+// END IF
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
+// IF >= fabric-26.1
+//import net.minecraft.client.KeyMapping;
+//import com.mojang.blaze3d.platform.InputConstants;
+// ELSE
+//import net.minecraft.client.option.KeyBinding;
+//import net.minecraft.client.util.InputUtil;
+// END IF
 import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
@@ -46,7 +55,11 @@ public class ChatImageClient implements ClientModInitializer {
     public static String MOD_ID = "chatimage";
 
     public static ChatImageConfig CONFIG;
-    private static KeyBinding configKeyBinding;
+// IF >= fabric-26.1
+//    private static KeyMapping configKeyBinding;
+// ELSE
+//    private static KeyBinding configKeyBinding;
+// END IF
 
     static {
         ChatImageConfig.configFile = new File(FabricLoader.getInstance().getConfigDir().toFile(), "chatimageconfig.json");
@@ -58,21 +71,43 @@ public class ChatImageClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
-        configKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "config.chatimage.key",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_END,
-// IF >= fabric-1.21.9
+// IF >= fabric-26.1
+//        configKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+//                "config.chatimage.key",
+//                InputConstants.Type.KEYSYM,
+//                GLFW.GLFW_KEY_END,
+//                KeyMapping.Category.register(net.minecraft.resources.Identifier.withDefaultNamespace("config.chatimage.category"))
+//        ));
+//        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+//            while (configKeyBinding.consumeClick()) {
+//                setScreen(client, new ConfigScreen());
+//            }
+//        });
+// ELSE IF >= fabric-1.21.9
+//        configKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+//                "config.chatimage.key",
+//                InputUtil.Type.KEYSYM,
+//                GLFW.GLFW_KEY_END,
 //                KeyBinding.Category.create(net.minecraft.util.Identifier.ofVanilla("config.chatimage.category"))
+//        ));
+//        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+//            while (configKeyBinding.wasPressed()) {
+//                setScreen(client, new ConfigScreen());
+//            }
+//        });
 // ELSE
-//                 "config.chatimage.category"
+//        configKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+//                "config.chatimage.key",
+//                InputUtil.Type.KEYSYM,
+//                GLFW.GLFW_KEY_END,
+//                "config.chatimage.category"
+//        ));
+//        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+//            while (configKeyBinding.wasPressed()) {
+//                setScreen(client, new ConfigScreen());
+//            }
+//        });
 // END IF
-        ));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (configKeyBinding.wasPressed()) {
-                setScreen(client, new ConfigScreen());
-            }
-        });
 // IF fabric-1.16.5 || fabric-1.18.2
 //        ClientCommandManager.DISPATCHER
 // ELSE

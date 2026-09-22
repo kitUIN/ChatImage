@@ -21,7 +21,11 @@ ext.includeMod = { String localOverrideKey, Object dep ->
     if (file.exists()) {
         dependencies.implementation(dep)
     } else {
-        dependencies.modImplementation(dep)
+// IF >= fabric-26.1
+//        dependencies.implementation(dep)
+// ELSE
+//        dependencies.modImplementation(dep)
+// END IF
     }
     dependencies.include(dep)
 }
@@ -43,8 +47,12 @@ def targetJavaVersion = project.targetJavaVersion.toInteger()
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+// IF >= fabric-26.1
+//    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+// ELSE
+//    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+//    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+// END IF
 
     // Fabric API. This is technically optional, but you probably want it anyway.
     // modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
@@ -54,15 +62,27 @@ dependencies {
 //    includeMod "fabric-api", fabricApi.module("fabric-resource-loader-v0", project.fabric_version)
 // END IF
     includeMod "fabric-api", fabricApi.module("fabric-api-base", project.fabric_version)
-    includeMod "fabric-api", fabricApi.module("fabric-key-binding-api-v1", project.fabric_version)
+// IF >= fabric-26.1
+//    includeMod "fabric-api", fabricApi.module("fabric-key-mapping-api-v1", project.fabric_version)
+// ELSE
+//    includeMod "fabric-api", fabricApi.module("fabric-key-binding-api-v1", project.fabric_version)
+// END IF
     includeMod "fabric-api", fabricApi.module("fabric-networking-api-v1", project.fabric_version)
     includeMod "fabric-api", fabricApi.module(project.command_api, project.fabric_version)
     includeMod "fabric-api", fabricApi.module("fabric-lifecycle-events-v1", project.fabric_version)
-    include modImplementation("io.github.kituin:ChatImageCode:${code_version}")
+// IF >= fabric-26.1
+//    include implementation("io.github.kituin:ChatImageCode:${code_version}")
+// ELSE
+//    include modImplementation("io.github.kituin:ChatImageCode:${code_version}")
+//
+//    include modImplementation("io.github.kituin:ActionLib:${project.action_version}-fabric")
+// END IF
 
-    include modImplementation("io.github.kituin:ActionLib:${project.action_version}-fabric")
-
-    modApi("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive false }
+// IF >= fabric-26.1
+//    compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}")
+// ELSE
+//    modApi("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive false }
+// END IF
 }
 
 
@@ -85,6 +105,10 @@ tasks.withType(JavaCompile).configureEach {
     if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
         it.options.release = targetJavaVersion
     }
+// IF >= fabric-26.1
+//    // Mojmap 化后的源码改动集中在一处, 放开 javac 报错上限便于一次性定位全部剩余问题
+//    it.options.compilerArgs += ["-Xmaxerrs", "5000"]
+// END IF
 }
 java {
     sourceCompatibility = javaVersion
@@ -100,6 +124,9 @@ java {
 }
 tasks.jar {
     archiveBaseName.set(project.archives_base_name)
+// IF >= fabric-26.1
+//    destinationDirectory = file("../../ChatImage-jar/${mod_version}")
+// END IF
 }
 
 jar {
@@ -107,10 +134,12 @@ jar {
         rename { "${it}_${project.archives_base_name}" }
     }
 }
-remapJar {
-    archiveBaseName.set(project.archives_base_name)
-    destinationDirectory  = file("../../ChatImage-jar/${mod_version}")
-}
+// IF < fabric-26.1
+//remapJar {
+//    archiveBaseName.set(project.archives_base_name)
+//    destinationDirectory  = file("../../ChatImage-jar/${mod_version}")
+//}
+// END IF
 publishing {
     publications {
         mavenJava(MavenPublication) {

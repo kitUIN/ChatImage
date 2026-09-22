@@ -1,11 +1,15 @@
 package io.github.kituin.chatimage.widget;
 
 import io.github.kituin.ChatImageCode.ChatImageConfig;
-// IF >= fabric-1.19.3
+// IF >= fabric-26.1
+//import net.minecraft.client.gui.components.Tooltip;
+//import net.minecraft.network.chat.Component;
+// ELSE IF >= fabric-1.19.3
 //import net.minecraft.client.gui.tooltip.Tooltip;
+//import net.minecraft.text.Text;
+// ELSE
+//import net.minecraft.text.Text;
 // END IF
-
-import net.minecraft.text.Text;
 
 import static io.github.kituin.chatimage.client.ChatImageClient.CONFIG;
 import static io.github.kituin.chatimage.tool.SimpleUtil.composeGenericOptionText;
@@ -13,11 +17,23 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.createLiteralComponent;
 
 
 public class PaddingSlider extends SettingSliderWidget {
-    protected final Text title;
+// IF >= fabric-26.1
+//    protected final Component title;
+// ELSE
+//    protected final Text title;
+// END IF
     protected final PaddingType paddingType;
 
 
-// IF >= fabric-1.19.3
+// IF >= fabric-26.1
+//    public PaddingSlider(Component title, int value, float min, float max, PaddingType paddingType) {
+//        super(100, 100, 150, 20, value, min, max);
+//        this.title = title;
+//        this.paddingType = paddingType;
+//        this.updateMessage();
+//        this.tooltip();
+//}
+// ELSE IF >= fabric-1.19.3
 //    public PaddingSlider(Text title, int value, float min, float max, PaddingType paddingType) {
 //        super(100, 100, 150, 20, value, min, max);
 //        this.title = title;
@@ -55,7 +71,29 @@ public class PaddingSlider extends SettingSliderWidget {
         }
         ChatImageConfig.saveConfig(CONFIG);
     }
-// IF >= fabric-1.19.3
+// IF >= fabric-26.1
+//    private void tooltip() {
+//        Component text;
+//        switch (paddingType) {
+//            case TOP:
+//                text = Component.translatable("top.padding.chatimage.tooltip");
+//                break;
+//            case BOTTOM:
+//                text = Component.translatable("bottom.padding.chatimage.tooltip");
+//                break;
+//            case LEFT:
+//                text = Component.translatable("left.padding.chatimage.tooltip");
+//                break;
+//            case RIGHT:
+//                text = Component.translatable("right.padding.chatimage.tooltip");
+//                break;
+//            default:
+//                return;
+//        }
+//        this.tip = Tooltip.create(text);
+//        this.setTooltip(this.tip);
+//    }
+// ELSE IF >= fabric-1.19.3
 //    private void tooltip() {
 //        Text text;
 //        switch (paddingType) {

@@ -2,7 +2,9 @@ package io.github.kituin.chatimage.widget;
 
 import io.github.kituin.ChatImageCode.ChatImageConfig;
 import io.github.kituin.chatimage.client.ChatImageClient;
-// IF >= fabric-1.19.3
+// IF >= fabric-26.1
+//import net.minecraft.client.gui.components.Tooltip;
+// ELSE IF >= fabric-1.19.3
 //import net.minecraft.client.gui.tooltip.Tooltip;
 // END IF
 import static io.github.kituin.chatimage.client.ChatImageClient.CONFIG;
@@ -11,7 +13,14 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.*;
  * @author kitUIN
  */
 public class GifSlider extends SettingSliderWidget {
-// IF >= fabric-1.19.3
+// IF >= fabric-26.1
+//    public GifSlider() {
+//        super(100, 100, 150, 20, CONFIG.gifSpeed, 1, 20);
+//        this.updateMessage();
+//        this.tip = Tooltip.create(createTranslatableComponent("gif.chatimage.tooltip"));
+//        this.setTooltip(this.tip);
+//    }
+// ELSE IF >= fabric-1.19.3
 //    public GifSlider() {
 //        super(100, 100, 150, 20, CONFIG.gifSpeed, 1, 20);
 //        this.updateMessage();

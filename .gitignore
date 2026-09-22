@@ -38,6 +38,9 @@ bin/
 ### VS Code ###
 .vscode/
 
+### AI 工具工作目录 ###
+.workbuddy/
+
 ### Mac OS ###
 .DS_Store
 !neoforge/origin/

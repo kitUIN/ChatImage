@@ -1,4 +1,4 @@
-// ONLY >= fabric-1.20
+// ONLY >= fabric-1.20 && < fabric-26.1
 package io.github.kituin.chatimage.mixin;
 
 import io.github.kituin.ChatImageCode.ChatImageCode;

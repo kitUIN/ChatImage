@@ -3,13 +3,20 @@ package io.github.kituin.chatimage.integration;
 import com.google.common.collect.Maps;
 import io.github.kituin.ChatImageCode.ChatImageFrame;
 import io.github.kituin.ChatImageCode.IClientAdapter;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
+// IF >= fabric-26.1
+//import net.minecraft.client.Minecraft;
+//import com.mojang.blaze3d.platform.NativeImage;
+//import net.minecraft.resources.Identifier;
+//import net.minecraft.network.chat.Component;
+// ELSE
+//import net.minecraft.client.MinecraftClient;
+//import net.minecraft.client.texture.NativeImage;
 // IF < fabric-1.21.5
 // import net.minecraft.client.texture.NativeImageBackedTexture;
 // END IF
-import #Component#;
-import net.minecraft.util.Identifier;
+//import #Component#;
+//import net.minecraft.util.Identifier;
+// END IF
 
 import java.io.File;
 import java.io.IOException;
@@ -38,8 +45,13 @@ public class ChatImageClientAdapter implements IClientAdapter {
 //         }
 //
 //         this.dynamicIdCounters.put(prefix, integer);
+// IF >= fabric-26.1
+//         Identifier identifier = Identifier.withDefaultNamespace(String.format(Locale.ROOT, "dynamic/%s_%d", prefix, integer));
+//         Minecraft.getInstance().getTextureManager().register(identifier, texture);
+// ELSE
 //         Identifier identifier = Identifier.ofVanilla(String.format(Locale.ROOT, "dynamic/%s_%d", prefix, integer));
 //         MinecraftClient.getInstance().getTextureManager().registerTexture(identifier, texture);
+// END IF
 //         return identifier;
 //     }
 // END IF
@@ -93,7 +105,11 @@ public class ChatImageClientAdapter implements IClientAdapter {
     }
 
     @Override
-    public Text getProcessMessage(int i) {
+// IF >= fabric-26.1
+//    public Component getProcessMessage(int i) {
+// ELSE
+//    public Text getProcessMessage(int i) {
+// END IF
         return createTranslatableComponent("process.chatimage.message", i);
     }
 
