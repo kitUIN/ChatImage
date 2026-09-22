@@ -116,7 +116,10 @@ run/
 
 # Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
 !gradle-wrapper.jar
-src/main/
+# 警告: 这里原有一行 `src/main/`, 它把整个模板源码目录标成忽略。
+# 已跟踪的老文件不受影响, 但**新增**源码会被静默丢弃(本地毫无异常感)。
+# 曾导致 26.2 的 ChatScreenMixin / GuiGraphicsExtractorMixin /
+# NativeImageBackedTextureMojmap 缺失, 新克隆直接编译不过。已删除, 不要加回来。
 .gitignore
 build.gradle
 gradle.properties

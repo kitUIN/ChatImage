@@ -40,6 +40,17 @@ bin/
 
 ### AI 工具工作目录 ###
 .workbuddy/
+.tmp/
+
+### ModMultiVersionTool 生成的版本工作目录 ###
+# 这些目录的源码由各自的 origin 模板在 init 时生成, 不入库
+# (每个版本目录只跟踪 support_version.txt)。
+# 注意: 不能用 `fabric/fabric-*/**` 这类整体忽略 —— 那会连同将来新增的
+# per-version 补丁文件一起静默丢弃, 正是 origin/.gitignore 里 `src/main/`
+# 那行踩过的坑。所以这里只按已知的生成路径逐个列出。
+fabric/fabric-*/src/
+forge/forge-*/src/
+neoforge/neoforge-*/src/
 
 ### Mac OS ###
 .DS_Store
