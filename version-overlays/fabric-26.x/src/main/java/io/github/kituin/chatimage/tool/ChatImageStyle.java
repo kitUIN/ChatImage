@@ -1,5 +1,7 @@
 package io.github.kituin.chatimage.tool;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import io.github.kituin.ChatImageCode.ChatImageCode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
@@ -24,6 +26,15 @@ public class ChatImageStyle {
 
 // END IF
 
+
+    // Accept the original ActionLib JSON without mutating the vanilla action enum.
+    // Decoding a book or a command must never trigger a download.
+    public static Codec<HoverEvent> withImageAction(Codec<HoverEvent> vanilla) {
+        Codec<String> action = Codec.STRING.validate(name -> "show_chatimage".equals(name)
+                ? DataResult.success(name) : DataResult.error(() -> "Expected show_chatimage"));
+        return vanilla.withAlternative(Codec.mapPair(action.fieldOf("action"), MAP_CODEC).codec(),
+                pair -> new HoverEvent.ShowText(Component.literal(hoverCode(pair.getSecond()))));
+    }
 
     // ChatImageCode 0.12.2 writes the suffix into a second nsfw field for custom
     // prefixes. Keep display decoration on the message, never in the hover payload.
