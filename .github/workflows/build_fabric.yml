@@ -6,6 +6,7 @@ on:
 permissions:
   contents: write
 env:
+  JAVA_25_RULE: ">=fabric-26.1"
   JAVA_21_RULE: ">=fabric-1.20.5,>=neoforge-1.20.2"
   JAVA_17_RULE: ">=fabric-1.16.5,>=forge-1.17"
   JAVA_8_RULE: "=forge-1.16.5"
@@ -31,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Get JDK Version
-        run: chmod 777 jdk_rules.sh && ./jdk_rules.sh "${{ matrix.config.mc-loader }}" "${{ matrix.config.mc-version }}" "${{ env.JAVA_21_RULE }}" "${{ env.JAVA_17_RULE }}" "${{ env.JAVA_8_RULE }}"
+        run: chmod 777 jdk_rules.sh && ./jdk_rules.sh "${{ matrix.config.mc-loader }}" "${{ matrix.config.mc-version }}" "${{ env.JAVA_21_RULE }}" "${{ env.JAVA_17_RULE }}" "${{ env.JAVA_8_RULE }}" "${{ env.JAVA_25_RULE }}"
 
       - name: Chose JDK
         uses: actions/setup-java@v4

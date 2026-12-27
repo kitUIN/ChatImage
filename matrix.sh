@@ -30,13 +30,20 @@ for path in "${paths[@]}"; do
       mcLoader="$path"
       supportVersionFile="$mcLoader/$mcLoader-$mcVersion/support_version.txt"
       if [[ -f "$supportVersionFile" ]]; then
-        supportVersion=$(cat "$supportVersionFile")
+        supportVersion=$(tr -d '\r' < "$supportVersionFile" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
       else
+        supportVersion="$mcVersion"
+      fi
+      if [[ -z "$supportVersion" ]]; then
         supportVersion="$mcVersion"
       fi
 
       if [ "$mcLoader" == "fabric" ]; then
-        publishLoaders="fabric quilt"
+        if [[ "$mcVersion" == 26.* ]]; then
+          publishLoaders="fabric"
+        else
+          publishLoaders="fabric quilt"
+        fi
       else
         publishLoaders="$mcLoader"
       fi
