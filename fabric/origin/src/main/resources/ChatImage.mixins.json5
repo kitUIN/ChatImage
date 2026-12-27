@@ -26,6 +26,8 @@
     "FileDragMixin",
 // IF >= fabric-26.1
 //    "LocalImageMixin",
+//    "HttpImageMixin",
+//    "ClientShutdownMixin",
 // END IF
 // IF >= fabric-1.20
 //    "DrawContextMixin",
