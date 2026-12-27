@@ -4,6 +4,7 @@ import io.github.kituin.ChatImageCode.ChatImageCode;
 import io.github.kituin.ChatImageCode.ClientStorage;
 import io.github.kituin.chatimage.gui.ConfirmNsfwScreen;
 import io.github.kituin.chatimage.tool.ChatImageStyle;
+import io.github.kituin.chatimage.tool.LocalImageAccess;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -16,6 +17,7 @@ import net.minecraft.network.chat.contents.PlainTextContents;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 
@@ -30,6 +32,13 @@ import static io.github.kituin.chatimage.client.ChatImageClient.CONFIG;
 @Environment(EnvType.CLIENT)
 @Mixin(ChatScreen.class)
 public abstract class ScreenMixin {
+
+    @Inject(method = "handleChatInput(Ljava/lang/String;Z)V", at = @At("HEAD"))
+    private void chatimage$handleChatInput(String text, boolean addToHistory, CallbackInfo ci) {
+        if (addToHistory) {
+            LocalImageAccess.authorize(text);
+        }
+    }
 
     @Inject(method = "handleComponentClicked(Lnet/minecraft/network/chat/Style;Z)Z", at = @At("HEAD"), cancellable = true)
     private void chatimage$handleComponentClicked(Style style, boolean insertion, CallbackInfoReturnable<Boolean> cir) {

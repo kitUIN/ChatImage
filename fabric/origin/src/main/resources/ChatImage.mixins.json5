@@ -21,6 +21,9 @@
     "ChatComponentMixin",
     "ClipboardMixin",
     "FileDragMixin",
+// IF >= fabric-26.1
+//    "LocalImageMixin",
+// END IF
 // IF >= fabric-1.20
 //    "DrawContextMixin",
 // END IF
