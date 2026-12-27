@@ -25,6 +25,12 @@ public class ChatImageStyle {
 // END IF
 
 
+    // ChatImageCode 0.12.2 writes the suffix into a second nsfw field for custom
+    // prefixes. Keep display decoration on the message, never in the hover payload.
+    private static String hoverCode(ChatImageCode code) {
+        return "[[CICode,nsfw=" + code.isNsfw() + ",url=" + code.getUrl() + "]]";
+    }
+
     /**
      * NSFW 确认点击标记
      */
@@ -40,7 +46,7 @@ public class ChatImageStyle {
     public static Style withImage(Style style, ChatImageCode code) {
         if (code == null) return style;
         Style result = style.withHoverEvent(
-                new HoverEvent.ShowText(Component.literal(code.toString()))
+                new HoverEvent.ShowText(Component.literal(hoverCode(code)))
         );
         if (code.isNsfw() && result.getClickEvent() == null) {
             result = result.withClickEvent(new ClickEvent.Custom(CONFIRM_NSFW, Optional.empty()));
