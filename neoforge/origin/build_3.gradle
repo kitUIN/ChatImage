@@ -3,6 +3,7 @@
 
 plugins {
     id 'java-library'
+    id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.146'
 }
 
@@ -165,6 +166,44 @@ tasks.named('jar') {
     archiveClassifier.set('')
     destinationDirectory = file("../../ChatImage-jar/${mod_version}")
     from('../../origin/LICENSE')
+}
+
+// Publish the packaged mod, without exposing the development runtime as dependencies.
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = project.maven_group
+            artifactId = project.mod_name
+            version = project.version.toString()
+            artifact tasks.named('jar')
+            artifact tasks.named('sourcesJar')
+            pom {
+                name = project.mod_name
+                description = project.mod_description
+                url = 'https://github.com/kitUIN/ChatImage'
+                licenses {
+                    license {
+                        name = 'MIT'
+                        url = 'https://github.com/kitUIN/ChatImage/blob/master/origin/LICENSE'
+                    }
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = project.mod_name
+            def channel = project.version.toString().endsWith('-SNAPSHOT') ? 'snapshots' : 'releases'
+            url = uri("https://maven.kituin.fun/" + channel)
+            credentials {
+                username = project.findProperty('user') ?: System.getenv('KITUIN_USERNAME')
+                password = project.findProperty('pwd') ?: System.getenv('KITUIN_PASSWORD')
+            }
+            authentication {
+                basic(BasicAuthentication)
+            }
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
