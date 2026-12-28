@@ -1,6 +1,7 @@
 package io.github.kituin.chatimage.mixin;
 
 import io.github.kituin.chatimage.client.ChatImageClient;
+import io.github.kituin.chatimage.tool.LocalImageAccess;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -34,9 +35,10 @@ public class FileDragMixin {
                 try {
                     Path o = Paths.get(p);
                     if (ChatImageClient.CONFIG.dragUseCicode) {
-                        sb.append("[[CICode,url=file:///").append(o).append("]]");
+                        sb.append("[[CICode,url=").append(LocalImageAccess.fileUri(o)).append("]]");
                     } else {
-                        sb.append("file:///").append(o);
+                        if (!sb.isEmpty()) sb.append(" ");
+                        sb.append(LocalImageAccess.fileUri(o));
                     }
                 } catch (Exception ignored) {
                 }
