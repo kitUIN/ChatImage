@@ -29,6 +29,10 @@ public TimeOutSlider() {
                 createLiteralComponent(String.valueOf(this.position)))
                 .append(" ")
                 .append(createTranslatableComponent("seconds.chatimage.gui")));
+    }
+
+    @Override
+    protected void saveValue() {
         CONFIG.timeout = this.position;
         ChatImageConfig.saveConfig(CONFIG);
     }

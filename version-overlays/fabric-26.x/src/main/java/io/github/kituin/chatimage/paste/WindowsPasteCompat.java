@@ -1,6 +1,7 @@
 package io.github.kituin.chatimage.paste;
 
 import io.github.kituin.chatimage.ChatImage;
+import io.github.kituin.chatimage.tool.LocalImageAccess;
 import org.apache.commons.codec.digest.DigestUtils;
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -26,9 +27,10 @@ public class WindowsPasteCompat implements IPasteCompat {
                 Object object = trans.getTransferData(DataFlavor.javaFileListFlavor);
                 if (object instanceof List<?>) {
                     for (Object o : (List<?>) object) {
-                        sb.append(getImageCICode(o));
+                        String code = getImageCICode(o);
+                        if (code != null) sb.append(code);
                     }
-                    return sb.toString();
+                    return sb.isEmpty() ? null : sb.toString();
                 }
             } else if (trans.isDataFlavorSupported(DataFlavor.imageFlavor)) {
                 Object object = trans.getTransferData(DataFlavor.imageFlavor);
@@ -45,7 +47,7 @@ public class WindowsPasteCompat implements IPasteCompat {
     private String getImageCICode(Object object) throws IOException {
         StringBuilder sb = new StringBuilder();
         if (object instanceof File) {
-            sb.append("[[CICode,url=file:///").append(((File) object).getPath()).append("]]");
+            sb.append("[[CICode,url=").append(LocalImageAccess.fileUri(((File) object).toPath())).append("]]");
         } else if (object instanceof BufferedImage) {
             BufferedImage image = (BufferedImage) object;
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -55,7 +57,7 @@ public class WindowsPasteCompat implements IPasteCompat {
             String fileName = io.github.kituin.chatimage.client.ChatImageClient.CONFIG.cachePath + "/" + DigestUtils.md5Hex(byteArr) + "." + TempFileType;
             File outputfile = new File(fileName);
             ImageIO.write(image, TempFileType, outputfile);
-            sb.append("[[CICode,url=file:///").append(outputfile.getAbsolutePath()).append("]]");
+            sb.append("[[CICode,url=").append(LocalImageAccess.fileUri(outputfile.toPath())).append("]]");
         } else {
             return null;
         }
