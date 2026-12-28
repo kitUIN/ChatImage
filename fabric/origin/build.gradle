@@ -1,5 +1,7 @@
 plugins {
-// IF >= fabric-26.1
+// IF >= fabric-26.2
+//    id 'net.fabricmc.fabric-loom' version '1.20.2'
+// ELSE IF >= fabric-26.1
 //    id 'net.fabricmc.fabric-loom' version '1.16.3'
 // ELSE
 //    id 'fabric-loom' version '1.14-SNAPSHOT'

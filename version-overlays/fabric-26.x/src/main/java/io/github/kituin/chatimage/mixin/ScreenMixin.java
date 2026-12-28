@@ -60,11 +60,11 @@ public abstract class ScreenMixin {
         if (url == null || url.isEmpty()) return;
         if (CONFIG.nsfw || ClientStorage.ContainNsfw(url)) return;
         ChatScreen original = (ChatScreen) (Object) this;
-        Minecraft.getInstance().setScreen(new ConfirmNsfwScreen(accepted -> {
+        io.github.kituin.chatimage.tool.SimpleUtil.setScreen(Minecraft.getInstance(), new ConfirmNsfwScreen(accepted -> {
             if (accepted) {
                 ClientStorage.AddNsfw(url, 1);
             }
-            Minecraft.getInstance().setScreen(original);
+            io.github.kituin.chatimage.tool.SimpleUtil.setScreen(Minecraft.getInstance(), original);
         }, url));
     }
 }

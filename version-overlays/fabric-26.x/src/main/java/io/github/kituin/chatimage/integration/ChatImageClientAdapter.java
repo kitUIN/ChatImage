@@ -38,7 +38,7 @@ public class ChatImageClientAdapter implements IClientAdapter {
 
          this.dynamicIdCounters.put(prefix, integer);
          Identifier identifier = Identifier.withDefaultNamespace(String.format(Locale.ROOT, "dynamic/%s_%d", prefix, integer));
-         Minecraft.getInstance().getTextureManager().register(identifier, texture);
+         NativeImageBackedTexture.register(identifier, texture);
          return identifier;
      }
 // END IF
