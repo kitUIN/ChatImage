@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "package": "io.github.kituin.chatimage.mixin",
+  "mixins": [
+    "HoverEventMixin"
+  ],
+  "client": [
+    "AWTHackMixin",
+    "ChatComponentMixin",
+    "ClipboardMixin",
+    "FileDragMixin",
+    "LocalImageMixin",
+    "HttpImageMixin",
+    "ImageUriMixin",
+    "ClientShutdownMixin",
+    "DrawContextMixin",
+    "ScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
