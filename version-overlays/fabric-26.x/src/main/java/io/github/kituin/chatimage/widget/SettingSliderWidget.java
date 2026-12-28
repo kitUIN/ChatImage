@@ -42,14 +42,21 @@ public abstract class SettingSliderWidget extends AbstractSliderButton {
         super(x, y, width, height, createLiteralComponent(""), 0.0);
         this.min = min;
         this.max = max;
-        this.value = ((Math.clamp((float) value, min, max) - min) / (max - min));
-        this.applyValue();
+        this.position = value;
+        this.value = Math.clamp((value - this.min) / (this.max - this.min), 0.0, 1.0);
     }
 // END IF
 
+    @Override
     public void applyValue() {
-        this.position = (int) Mth.lerp(Math.clamp(this.value, 0.0, 1.0), this.min, this.max);
+        int next = (int) Math.round(Mth.lerp(Math.clamp(this.value, 0.0, 1.0), min, max));
+        if (position != next) {
+            position = next;
+            saveValue();
+        }
     }
+
+    protected abstract void saveValue();
 
 // IF < fabric-1.19.3
 //    @Override

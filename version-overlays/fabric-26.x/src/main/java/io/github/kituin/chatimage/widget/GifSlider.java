@@ -27,6 +27,10 @@ public class GifSlider extends SettingSliderWidget {
     @Override
     protected void updateMessage() {
         this.setMessage(composeGenericOptionText(createTranslatableComponent("gif.chatimage.gui"), createLiteralComponent(String.valueOf(this.position))));
+    }
+
+    @Override
+    protected void saveValue() {
         ChatImageClient.CONFIG.gifSpeed = this.position;
         ChatImageConfig.saveConfig(ChatImageClient.CONFIG);
     }

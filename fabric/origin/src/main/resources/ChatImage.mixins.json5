@@ -27,6 +27,7 @@
 // IF >= fabric-26.1
 //    "LocalImageMixin",
 //    "HttpImageMixin",
+//    "ImageUriMixin",
 //    "ClientShutdownMixin",
 // END IF
 // IF >= fabric-1.20
