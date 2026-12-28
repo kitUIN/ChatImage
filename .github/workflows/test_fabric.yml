@@ -8,12 +8,24 @@ on:
     paths:
       - 'fabric/**'
       - 'origin/**'
+  pull_request:
+    paths:
+      - 'fabric/**'
+      - 'origin/**'
+      - 'version-overlays/**'
+      - 'code_version.txt'
+      - 'version.txt'
+      - 'init.sh'
+      - 'jdk_rules.sh'
+      - 'matrix.sh'
+      - '.github/workflows/test_fabric.yml'
 permissions:
-  contents: write
+  contents: read
 
 env:
-  JAVA_21_RULE: ">=fabric-1.20.5,>=neoforge-1.20.2"
-  JAVA_17_RULE: ">=fabric-1.16.5,>=forge-1.17"
+  JAVA_25_RULE: ">=fabric-26.1"
+  JAVA_21_RULE: ">=fabric-1.16.5,>=neoforge-1.20.2"
+  JAVA_17_RULE: ">=forge-1.17"
   JAVA_8_RULE: "=forge-1.16.5"
 
 jobs:
@@ -36,11 +48,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: generate-matrix
     strategy:
+      fail-fast: false
       matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Get JDK Version
-        run: chmod 777 jdk_rules.sh && ./jdk_rules.sh "${{ matrix.config.mc-loader }}" "${{ matrix.config.mc-version }}" "${{ env.JAVA_21_RULE }}" "${{ env.JAVA_17_RULE }}" "${{ env.JAVA_8_RULE }}"
+        run: chmod 777 jdk_rules.sh && ./jdk_rules.sh "${{ matrix.config.mc-loader }}" "${{ matrix.config.mc-version }}" "${{ env.JAVA_21_RULE }}" "${{ env.JAVA_17_RULE }}" "${{ env.JAVA_8_RULE }}" "${{ env.JAVA_25_RULE }}"
 
       - name: Chose JDK
         uses: actions/setup-java@v4
@@ -73,3 +86,8 @@ jobs:
       - name: Show Files
         run: |
           ls ChatImage-jar/${{ env.MOD_VERSION }}
+      - uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ChatImage-${{ env.MOD_VERSION }}+${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}.jar
+          path: ChatImage-jar/${{ env.MOD_VERSION }}/ChatImage-${{ env.MOD_VERSION }}+${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}.jar

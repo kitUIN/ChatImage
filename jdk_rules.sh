@@ -5,6 +5,7 @@ TARGET_VERSION="$2" # 1.16.5 / 1.18.2 / ...
 RULES_JDK21="$3"    # JDK 21 规则
 RULES_JDK17="$4"    # JDK 17 规则
 RULES_JDK8="$5"     # JDK 8 规则
+RULES_JDK25="$6"    # JDK 25 规则（可选）
 
 
 
@@ -28,8 +29,8 @@ matches_rule() {
   return 1
 }
 
-# **按照 JDK 21 → JDK 17 → JDK 8 顺序匹配**
-for jdk in 21 17 8; do
+# **按照 JDK 25 → JDK 21 → JDK 17 → JDK 8 顺序匹配**
+for jdk in 25 21 17 8; do
   eval "RULES=\$RULES_JDK$jdk"
   IFS=',' read -ra RULES_ARRAY <<< "$RULES"
   for rule in "${RULES_ARRAY[@]}"; do

@@ -7,27 +7,40 @@ $allFolderObjects = @()
 foreach ($path in $paths) {
     $folders = Get-ChildItem -Path $path -Directory
     $filteredFolders = $folders | Where-Object { $_.Name -ne "origin" }
-    $supportVersionFile = "$mcLoader\$mcLoader-$mcVersion\support_version.txt"
-
-    # 读取 support_version.txt 文件内容
-    if (Test-Path $supportVersionFile) {
-        $supportVersion = Get-Content -Path $supportVersionFile | Out-String
-        $supportVersion = $supportVersion.Trim()
-    } else {
-        $supportVersion = $mcVersion
-    }
-
-    # 根据 mcLoader 设置 publishLoaders
-    if ($mcLoader -eq "fabric") {
-        $publishLoaders = "fabric quilt"
-    } else {
-        $publishLoaders = $mcLoader
-    }
 
     $folderObjects = $filteredFolders | ForEach-Object {
+        $mcVersion = $_.Name.Replace("$path-", "")
+        $mcLoader = $path
+        $supportVersionFile = Join-Path (Join-Path $mcLoader "$mcLoader-$mcVersion") "support_version.txt"
+
+        # 读取 support_version.txt 文件内容
+        if (Test-Path $supportVersionFile) {
+            $supportVersion = Get-Content -Path $supportVersionFile -Raw
+            if ($null -eq $supportVersion) {
+                $supportVersion = ""
+            }
+            $supportVersion = $supportVersion.Trim()
+        } else {
+            $supportVersion = $mcVersion
+        }
+        if ([string]::IsNullOrEmpty($supportVersion)) {
+            $supportVersion = $mcVersion
+        }
+
+        # 根据 mcLoader 和 mcVersion 设置 publishLoaders
+        if ($mcLoader -eq "fabric") {
+            if ($mcVersion -like "26.*") {
+                $publishLoaders = "fabric"
+            } else {
+                $publishLoaders = "fabric quilt"
+            }
+        } else {
+            $publishLoaders = $mcLoader
+        }
+
         [PSCustomObject]@{
-            "mc-version" = $_.Name.Replace("$path-", "")
-            "mc-loader"  = $path
+            "mc-version" = $mcVersion
+            "mc-loader"  = $mcLoader
             "publish-loaders" = $publishLoaders
             "publish-version" = $supportVersion
         }

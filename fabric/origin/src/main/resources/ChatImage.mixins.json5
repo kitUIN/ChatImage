@@ -4,12 +4,17 @@
   "required": true,
   "minVersion": "0.8",
   "package": "io.github.kituin.chatimage.mixin",
-// IF fabric-1.16.5
+// IF >= fabric-26.1
+//  "compatibilityLevel": "JAVA_25",
+// ELSE IF fabric-1.16.5
 //  "compatibilityLevel": "JAVA_8",
 // ELSE
 //  "compatibilityLevel": "JAVA_17",
 // END IF
   "mixins": [
+// IF >= fabric-26.1
+//    "HoverEventMixin"
+// END IF
   ],
   "client": [
     "AWTHackMixin",
@@ -19,6 +24,12 @@
     "ChatComponentMixin",
     "ClipboardMixin",
     "FileDragMixin",
+// IF >= fabric-26.1
+//    "LocalImageMixin",
+//    "HttpImageMixin",
+//    "ImageUriMixin",
+//    "ClientShutdownMixin",
+// END IF
 // IF >= fabric-1.20
 //    "DrawContextMixin",
 // END IF
