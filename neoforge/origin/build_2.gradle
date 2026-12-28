@@ -1,4 +1,4 @@
-// ONLY >= neoforge-1.21.0
+// ONLY >= neoforge-1.21.0 && < neoforge-26.1
 // RENAME build.gradle
 
 plugins {

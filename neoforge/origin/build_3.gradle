@@ -1,0 +1,172 @@
+// ONLY >= neoforge-26.1
+// RENAME build.gradle
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.146'
+}
+
+def getVersionFromFile(String f) {
+    def versionFile = file(f)
+    if (versionFile.exists()) {
+        return versionFile.text.trim()
+    } else {
+        throw new Exception("Version file not found: ${versionFile.absolutePath}") as Throwable
+    }
+}
+
+def code_version = getVersionFromFile('../../code_version.txt')
+def mod_version = getVersionFromFile('../../version.txt')
+version = mod_version + "+" + project.minecraft_version + "+neoforge"
+group = mod_group_id
+
+repositories {
+    mavenCentral()
+    maven {
+        name = "kituinMavenReleases"
+        url = "https://maven.kituin.fun/releases"
+    }
+}
+
+base {
+    archivesName = mod_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(project.targetJavaVersion.toInteger())
+    }
+    withSourcesJar()
+}
+
+// Shared 26.x sources are taken from the Fabric overlays. Only the Fabric
+// client-only markers are stripped, because client-only loading is controlled
+// by NeoForge itself (client mixins / side information).
+def shared26Dir = layout.buildDirectory.dir('generated/shared26')
+
+// Pick the Fabric overlay matching the first two components of the Minecraft
+// version (26.1.2 -> fabric-26.1, 26.4.1 -> fabric-26.4).
+def fabricOverlay = 'fabric-' + project.minecraft_version.tokenize('.')[0..1].join('.')
+
+def syncShared26 = tasks.register('Sync', Sync) {
+    from('../../version-overlays/fabric-26.x/src/main/java')
+    from("../../version-overlays/${fabricOverlay}/src/main/java")
+    into(shared26Dir)
+    exclude '**/ChatImage.java'
+    exclude '**/ChatImageClient.java'
+    exclude '**/ChatImageCommand.java'
+    exclude '**/ChatImagePacket.java'
+    exclude '**/ModmenuIntegration.java'
+    filter { String line ->
+        def trimmed = line.trim()
+        if (trimmed == 'import net.fabricmc.api.Environment;' || trimmed == 'import net.fabricmc.api.EnvType;') {
+            return null
+        }
+        if (trimmed.startsWith('@Environment(EnvType.CLIENT)')) {
+            def rest = trimmed.substring('@Environment(EnvType.CLIENT)'.length()).trim()
+            if (rest.isEmpty()) {
+                return null
+            }
+            return line.replace('@Environment(EnvType.CLIENT)', '')
+        }
+        return line
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            setSrcDirs([])
+            srcDir syncShared26
+            srcDir '../../version-overlays/neoforge-26.1/src/main/java'
+        }
+        resources {
+            setSrcDirs([])
+            srcDir '../../origin/src/main/resources'
+            srcDir '../../version-overlays/neoforge-26.1/src/main/resources'
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn syncShared26
+}
+
+neoForge {
+    // Specify the version of NeoForge to use.
+    // Binary patch mode (disableRecompilation) avoids weaker access recompile
+    // errors (e.g. HolderSet.java) on Minecraft 26.2+; 26.1.2 keeps source recompilation.
+    enable {
+        version = project.neo_version
+        disableRecompilation = project.minecraft_version != '26.1.2'
+    }
+
+    // Default run configurations.
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        // define mod <-> source bindings
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// ChatImageCode must NOT be jarJar'd: JarJar loads it in FML's plugin layer,
+// which bypasses the LocalImageMixin / HttpImageMixin transformers. Instead the
+// unmodified jar is resolved once and bundled into the game mod scope, so it is
+// present for runClient and inside the built jar.
+configurations {
+    bundledDecoder {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+dependencies {
+    bundledDecoder("io.github.kituin:ChatImageCode:${code_version}")
+    compileOnly files(configurations.bundledDecoder)
+}
+
+// Expand the mod version declared in the NeoForge metadata file.
+tasks.named('processResources', ProcessResources) {
+    var replaceProperties = [
+            mod_version      : version,
+            minecraft_version: project.minecraft_version,
+            neo_version      : project.neo_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties
+    }
+    from({ zipTree(configurations.bundledDecoder.singleFile) }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+    }
+}
+
+tasks.named('jar') {
+    archiveClassifier.set('')
+    destinationDirectory = file("../../ChatImage-jar/${mod_version}")
+    from('../../origin/LICENSE')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}

@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  JAVA_25_RULE: ">=fabric-26.1"
+  JAVA_25_RULE: ">=fabric-26.1,>=neoforge-26.1"
   JAVA_21_RULE: ">=fabric-1.16.5,>=neoforge-1.20.2"
   JAVA_17_RULE: ">=forge-1.17"
   JAVA_8_RULE: "=forge-1.16.5"

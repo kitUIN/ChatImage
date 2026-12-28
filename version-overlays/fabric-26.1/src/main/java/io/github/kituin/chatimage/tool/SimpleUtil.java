@@ -7,6 +7,9 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class SimpleUtil {
 
+    public static Screen getScreen(Minecraft client) {
+        return client.screen;
+    }
     public static void setScreen(Minecraft client, Screen screen) {
 // IF fabric-1.16.5
 //        client.openScreen(screen);
