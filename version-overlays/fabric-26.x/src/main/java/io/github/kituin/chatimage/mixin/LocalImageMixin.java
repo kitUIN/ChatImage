@@ -1,7 +1,9 @@
 package io.github.kituin.chatimage.mixin;
 
+import io.github.kituin.chatimage.tool.ChatImageStyle;
 import io.github.kituin.chatimage.tool.LocalImageAccess;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -13,7 +15,15 @@ import java.io.File;
  * @author kitUIN
  */
 @Mixin(value = io.github.kituin.ChatImageCode.ChatImageCode.class, remap = false)
-public class LocalImageMixin {
+public class LocalImageMixin implements ChatImageStyle.OriginalUrl {
+
+    @Shadow
+    private String url;
+
+    @Override
+    public String chatimage$originalUrl() {
+        return this.url;
+    }
 
     @Redirect(
             method = "ClientLoadImage()V",

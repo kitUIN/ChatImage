@@ -17,6 +17,14 @@ import java.util.Optional;
  * @author kitUIN
  */
 public class ChatImageStyle {
+    /**
+     * 暴露 ChatImageCode 的原始 url（例如本地图片的 file: URI），
+     * 避免 getUrl() 返回解码后的 Windows 路径导致悬浮提示失效。
+     */
+    public interface OriginalUrl {
+        String chatimage$originalUrl();
+    }
+
 // IF >= fabric-1.20.3
     public static final com.mojang.serialization.MapCodec<ChatImageCode> MAP_CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(obj -> obj.group(
         com.mojang.serialization.Codec.STRING.fieldOf("url").forGetter(ChatImageCode::getUrl),
@@ -39,7 +47,13 @@ public class ChatImageStyle {
     // ChatImageCode 0.12.2 writes the suffix into a second nsfw field for custom
     // prefixes. Keep display decoration on the message, never in the hover payload.
     private static String hoverCode(ChatImageCode code) {
-        return "[[CICode,nsfw=" + code.isNsfw() + ",url=" + code.getUrl() + "]]";
+        String url = code.getUrl();
+        if (code instanceof OriginalUrl original
+                && original.chatimage$originalUrl() != null
+                && original.chatimage$originalUrl().startsWith("file:")) {
+            url = original.chatimage$originalUrl();
+        }
+        return "[[CICode,nsfw=" + code.isNsfw() + ",url=" + url + "]]";
     }
 
     /**
