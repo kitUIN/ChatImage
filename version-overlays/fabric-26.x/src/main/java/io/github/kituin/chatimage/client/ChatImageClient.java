@@ -112,7 +112,10 @@ public class ChatImageClient implements ClientModInitializer {
 //        ClientPlayNetworking.registerGlobalReceiver(DOWNLOAD_FILE_CHANNEL, (client, handler, buf, responseSender) -> ChatImagePacket.clientDownloadFileChannelReceived(buf));
 //        ClientPlayNetworking.registerGlobalReceiver(GET_FILE_CHANNEL, (client, handler, buf, responseSender) -> ChatImagePacket.clientGetFileChannelReceived(buf));
 // END IF
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> LocalImageAccess.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            LocalImageAccess.clear();
+            io.github.kituin.chatimage.tool.ImageTransfers.clear();
+        });
 
     }
 }

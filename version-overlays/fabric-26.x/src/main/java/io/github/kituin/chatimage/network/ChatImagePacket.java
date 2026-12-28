@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import io.github.kituin.ChatImageCode.ChatImageFrame;
 import io.github.kituin.ChatImageCode.ChatImageIndex;
+import io.github.kituin.chatimage.tool.ImageTransfers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -110,6 +111,9 @@ public class ChatImagePacket {
      */
     public static void loadFromServer(String url) {
         if (Minecraft.getInstance().player != null) {
+            if (!ImageTransfers.begin(url)) {
+                return;
+            }
             sendPacketAsync(new FileInfoChannelPacket(url));
             LOGGER.info("[GetFileChannel-Try]{}", url);
         } else {
@@ -268,6 +272,8 @@ public class ChatImagePacket {
             LOGGER.info("[GetFileChannel-NULL]{}", url);
             AddImageError(url, ChatImageFrame.FrameError.FILE_NOT_FOUND);
         } else if (data.startsWith("true")) {
+            // 服务端已有该图片,允许立即重新请求
+            ImageTransfers.forget(url);
             loadFromServer(url);
         }
     }
@@ -290,7 +296,7 @@ public class ChatImagePacket {
         CLIENT_CACHE_MAP.put(title.url, blocks);
         LOGGER.info("[DownloadFile({}/{})]{}", title.index, title.total, title.url);
         if (blocks.size() == title.total) {
-            LOGGER.info(String.valueOf(blocks));
+            CLIENT_CACHE_MAP.remove(title.url);
             mergeFileBlocks(title.url, blocks);
             LOGGER.info("[DownloadFileChannel-Merge]{}", title.url);
         }
