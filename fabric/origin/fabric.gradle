@@ -44,9 +44,10 @@ group = project.maven_group
 def targetJavaVersion = unobfuscatedMinecraft ? 25 : project.targetJavaVersion.toInteger()
 
 if (unobfuscatedMinecraft) {
+    def overlayDir = project.minecraft_version.startsWith('26.4') ? '26.4' : '26.1'
     sourceSets.main.java.setSrcDirs([
             "../../version-overlays/fabric-26.x/src/main/java",
-            "../../version-overlays/fabric-26.1/src/main/java"
+            "../../version-overlays/fabric-${overlayDir}/src/main/java"
     ])
 }
 
@@ -69,6 +70,9 @@ dependencies {
 // END IF
     includeMod "fabric-api", fabricApi.module("fabric-api-base", project.fabric_version)
     includeMod "fabric-api", fabricApi.module(unobfuscatedMinecraft ? "fabric-key-mapping-api-v1" : "fabric-key-binding-api-v1", project.fabric_version)
+    if (unobfuscatedMinecraft && project.minecraft_version.startsWith("26.4")) {
+        include fabricApi.module("fabric-screen-api-v1", project.fabric_version)
+    }
     includeMod "fabric-api", fabricApi.module("fabric-networking-api-v1", project.fabric_version)
     includeMod "fabric-api", fabricApi.module(project.command_api, project.fabric_version)
     includeMod "fabric-api", fabricApi.module("fabric-lifecycle-events-v1", project.fabric_version)
