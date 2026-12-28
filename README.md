@@ -39,7 +39,9 @@
   <a href="https://modrinth.com/mod/chatimage">⬇️Modrinth</a>
 </p>
 
-
+> [!TIP]  
+> 
+> 经过一年的“大睡理论”实践，现在开始重新恢复更新🤗
 
 > [!WARNING]  
 > 
