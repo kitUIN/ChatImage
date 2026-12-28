@@ -30,6 +30,11 @@ public final class LocalImageAccess {
 
     private static final Map<Path, Long> AUTHORIZED = new LinkedHashMap<>();
 
+    /** Encode the native path exactly once, including the CICode field separator. */
+    public static String fileUri(Path path) {
+        return path.toAbsolutePath().normalize().toUri().toASCIIString().replace(",", "%2C");
+    }
+
     private LocalImageAccess() {
     }
 
@@ -138,7 +143,8 @@ public final class LocalImageAccess {
             }
             return end;
         }
-        int end = text.length();
+        int next = text.indexOf(" " + FILE_SCHEME_PREFIX, start);
+        int end = next < 0 ? text.length() : next;
         while (end > start && Character.isWhitespace(text.charAt(end - 1))) {
             end--;
         }

@@ -34,6 +34,10 @@ public class PaddingSlider extends SettingSliderWidget {
     @Override
     protected void updateMessage() {
         this.setMessage(composeGenericOptionText(title, createLiteralComponent(String.valueOf(this.position))));
+    }
+
+    @Override
+    protected void saveValue() {
         switch (paddingType) {
             case TOP:
                 CONFIG.paddingTop = this.position;
