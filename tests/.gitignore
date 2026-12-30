@@ -1,0 +1,10 @@
+# Local Minecraft projects, worlds, logs, media and test evidence
+/.local/
+
+# Python environments and local overrides
+/.venv/
+/venv/
+__pycache__/
+/.pytest_cache/
+/.env
+/.env.*

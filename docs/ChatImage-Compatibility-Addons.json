@@ -1,0 +1,10 @@
+{
+  "V17": {
+    "minecraft": "1.21.2",
+    "loader": "Fabric",
+    "target": "Styled Chat 2.7.0+1.21.2",
+    "versionId": "5jN44RUy",
+    "file": "styled-chat-2.7.0+1.21.2.jar",
+    "sha512": "ff8aca75799c42969e647ea4a4f228ee4a2dfa022ed01bee37bd4169cefdad473dd9150923df4e7b105a7034c9e5b80a4505af027df099c1c893ca615070627a"
+  }
+}

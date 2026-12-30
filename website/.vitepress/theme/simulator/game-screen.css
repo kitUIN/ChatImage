@@ -1,0 +1,46 @@
+/* 1 GUI pixel = 2 CSS pixels in the reference viewport. */
+.stage .game-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: linear-gradient(#101010c0, #101010d0);
+  text-align: center;
+  color: #fcfcfc;
+  outline: none;
+}
+.stage .game-button, .stage .game-slider, .stage .game-thumb {
+  background: #6f6f6f url('/media/widget-grain.png') repeat;
+  background-size: 96px;
+  background-blend-mode: overlay;
+  image-rendering: pixelated;
+  box-shadow: inset 2px 2px #aaa, inset -2px -4px #565656;
+  border: 2px solid #000;
+}
+.stage .game-button, .stage .game-slider {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 300px;
+  height: 40px;
+  padding: 0 2px;
+  min-width: 0;
+  color: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none !important;
+}
+.stage .game-button:is(:hover,:focus-visible) { border-color: #fff; background-color: #797979 }
+.stage .game-button:active { background-color: #555 }
+.stage .game-slider { background-color: #2c2c2c; box-shadow: none }
+.stage .game-thumb {
+  position: absolute;
+  width: 16px;
+  height: 40px;
+  top: -2px;
+  left: calc(var(--thumb-offset) - 2px);
+  box-shadow: inset 2px 2px #aaa, inset -2px -2px #565656;
+}
+.stage .game-slider:is(:hover,:focus-within) .game-thumb { border-color: #fff }
+.stage .game-slider:focus-within { border-color: #fff }

@@ -1,8 +1,8 @@
 package io.github.kituin.chatimage.gui;
 
-import io.github.kituin.chatimage.widget.LimitSlider;
-import io.github.kituin.chatimage.widget.PaddingSlider;
-import io.github.kituin.chatimage.client.ChatImageClient;
+import io.github.kituin.chatimage.widget.SettingSliderWidget;
+import io.github.kituin.chatimage.settings.SliderSetting;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -24,13 +24,12 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 //import net.minecraft.client.gui.DrawContext;
 // ELSE
 //import net.minecraft.client.gui.widget.ClickableWidget;
-//import net.minecraft.client.util.math.MatrixStack;
+//import #MatrixStack#;
 // END IF
 import #Component#;
 
 import static io.github.kituin.chatimage.tool.SimpleUtil.createTranslatableComponent;
 import static io.github.kituin.chatimage.tool.SimpleUtil.setScreen;
-import static io.github.kituin.chatimage.widget.PaddingSlider.PaddingType.*;
 
 @Environment(EnvType.CLIENT)
 // IF < fabric-1.19.3
@@ -50,30 +49,18 @@ import static io.github.kituin.chatimage.widget.PaddingSlider.PaddingType.*;
     protected void init() {
         super.init();
 // IF < fabric-1.19.3
-//        addDrawableWeight(new PaddingSlider(
-//                this.width / 2 - 154, this.height / 4 + 24 + -16, 150, 20,
-//                createTranslatableComponent("left.padding.chatimage.gui"), ChatImageClient.CONFIG.paddingLeft,
-//                (float) this.width / 2, LEFT, getSliderTooltip(getPaddingTooltipText(LEFT))));
-//        addDrawableWeight(new PaddingSlider(
-//                this.width / 2 + 4, this.height / 4 + 24 + -16, 150, 20,
-//                createTranslatableComponent("right.padding.chatimage.gui"), ChatImageClient.CONFIG.paddingRight,
-//                (float) this.width / 2, RIGHT, getSliderTooltip(getPaddingTooltipText(RIGHT))));
-//        addDrawableWeight(new PaddingSlider(
-//                this.width / 2 - 154, this.height / 4 + 48 + -16, 150, 20,
-//                createTranslatableComponent("top.padding.chatimage.gui"), ChatImageClient.CONFIG.paddingTop,
-//                (float) this.height / 2, TOP, getSliderTooltip(getPaddingTooltipText(TOP))));
-//        addDrawableWeight(new PaddingSlider(
-//                this.width / 2 + 4, this.height / 4 + 48 + -16, 150, 20,
-//                createTranslatableComponent("bottom.padding.chatimage.gui"), ChatImageClient.CONFIG.paddingBottom,
-//                (float) this.height / 2, BOTTOM, getSliderTooltip(getPaddingTooltipText(BOTTOM))));
-//        addDrawableWeight(new LimitSlider(
-//                this.width / 2 - 154, this.height / 4 + 72 + -16, 150, 20,
-//                createTranslatableComponent("width.limit.chatimage.gui"), ChatImageClient.CONFIG.limitWidth,
-//                this.width, LimitSlider.LimitType.WIDTH, getSliderTooltip(getLimitTooltipText(LimitSlider.LimitType.WIDTH))));
-//        addDrawableWeight(new LimitSlider(
-//                this.width / 2 + 4, this.height / 4 + 72 + -16, 150, 20,
-//                createTranslatableComponent("height.limit.chatimage.gui"), ChatImageClient.CONFIG.limitHeight,
-//                this.height, LimitSlider.LimitType.HEIGHT, getSliderTooltip(getLimitTooltipText(LimitSlider.LimitType.HEIGHT))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 - 154, this.height / 4 + 24 - 16, SliderSetting.LEFT, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.LEFT.tooltip))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 + 4, this.height / 4 + 24 - 16, SliderSetting.RIGHT, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.RIGHT.tooltip))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 - 154, this.height / 4 + 48 - 16, SliderSetting.TOP, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.TOP.tooltip))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 + 4, this.height / 4 + 48 - 16, SliderSetting.BOTTOM, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.BOTTOM.tooltip))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 - 154, this.height / 4 + 72 - 16, SliderSetting.WIDTH, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.WIDTH.tooltip))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 + 4, this.height / 4 + 72 - 16, SliderSetting.HEIGHT, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.HEIGHT.tooltip))));
 //        addDrawableWeight(new ButtonWidget(
 //                this.width / 2 - 77, this.height / 4 + 96 + -16, 150, 20,
 //                createTranslatableComponent("gui.back"), (button) -> {
@@ -85,18 +72,12 @@ import static io.github.kituin.chatimage.widget.PaddingSlider.PaddingType.*;
 //        GridWidget gridWidget = new GridWidget();
 //        gridWidget.getMainPositioner().marginX(5).marginBottom(4).alignHorizontalCenter();
 //        GridWidget.Adder adder = gridWidget.createAdder(2);
-//        adder.add(new PaddingSlider(createTranslatableComponent("left.padding.chatimage.gui"),
-//                ChatImageClient.CONFIG.paddingLeft, 0F, (float) this.width / 2, PaddingSlider.PaddingType.LEFT));
-//        adder.add(new PaddingSlider(createTranslatableComponent("right.padding.chatimage.gui"),
-//                ChatImageClient.CONFIG.paddingRight, 0F, (float) this.width / 2, PaddingSlider.PaddingType.RIGHT));
-//        adder.add(new PaddingSlider(createTranslatableComponent("top.padding.chatimage.gui"),
-//                ChatImageClient.CONFIG.paddingTop, 0F, (float) this.height / 2, PaddingSlider.PaddingType.TOP));
-//        adder.add(new PaddingSlider(createTranslatableComponent("bottom.padding.chatimage.gui"),
-//                ChatImageClient.CONFIG.paddingBottom, 0F, (float) this.height / 2, PaddingSlider.PaddingType.BOTTOM));
-//        adder.add(new LimitSlider(createTranslatableComponent("width.limit.chatimage.gui"),
-//                ChatImageClient.CONFIG.limitWidth, 1F, this.width, LimitSlider.LimitType.WIDTH));
-//        adder.add(new LimitSlider(createTranslatableComponent("height.limit.chatimage.gui"),
-//                ChatImageClient.CONFIG.limitHeight, 1F, this.height, LimitSlider.LimitType.HEIGHT));
+//        adder.add(new SettingSliderWidget(SliderSetting.LEFT, this.width, this.height));
+//        adder.add(new SettingSliderWidget(SliderSetting.RIGHT, this.width, this.height));
+//        adder.add(new SettingSliderWidget(SliderSetting.TOP, this.width, this.height));
+//        adder.add(new SettingSliderWidget(SliderSetting.BOTTOM, this.width, this.height));
+//        adder.add(new SettingSliderWidget(SliderSetting.WIDTH, this.width, this.height));
+//        adder.add(new SettingSliderWidget(SliderSetting.HEIGHT, this.width, this.height));
 //        adder.add(ButtonWidget.builder(createTranslatableComponent("gui.back"), (button) -> {
 //            if (this.client != null) {
 //                this.client.setScreen(this.parent);
@@ -128,35 +109,6 @@ import static io.github.kituin.chatimage.widget.PaddingSlider.PaddingType.*;
 //    }
 // END IF
 
-// IF < fabric-1.19.3
-//    private Text getLimitTooltipText(LimitSlider.LimitType limitType) {
-//        if (limitType == LimitSlider.LimitType.WIDTH) {
-//            return createTranslatableComponent("width.limit.chatimage.tooltip");
-//        } else {
-//            return createTranslatableComponent("height.limit.chatimage.tooltip");
-//        }
-//    }
-//    private Text getPaddingTooltipText(PaddingSlider.PaddingType paddingType) {
-//        Text text;
-//        switch (paddingType) {
-//            case TOP:
-//                text = createTranslatableComponent("top.padding.chatimage.tooltip");
-//                break;
-//            case BOTTOM:
-//                text = createTranslatableComponent("bottom.padding.chatimage.tooltip");
-//                break;
-//            case LEFT:
-//                text = createTranslatableComponent("left.padding.chatimage.tooltip");
-//                break;
-//            case RIGHT:
-//                text = createTranslatableComponent("right.padding.chatimage.tooltip");
-//                break;
-//            default:
-//                return null;
-//        }
-//        return text;
-//    }
-// END IF
 // IF fabric-1.16.5
 //    public <T extends ClickableWidget> T addDrawableWeight(T element)
 //    {
@@ -164,7 +116,7 @@ import static io.github.kituin.chatimage.widget.PaddingSlider.PaddingType.*;
 // ELSE
 //    public <T extends Element & Drawable & Selectable> T addDrawableWeight(T element)
 //    {
-//        return addDrawableWeight(element);
+//        return this.addDrawableChild(element);
 // END IF
     }
 }

@@ -1,10 +1,12 @@
 package io.github.kituin.chatimage.widget;
 
+import io.github.kituin.chatimage.settings.SliderSetting;
+import static #kituin$ChatImageConfig#;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.SliderWidget;
 
-import net.minecraft.util.math.MathHelper;
 // IF < fabric-1.19.3
 //import net.minecraft.client.MinecraftClient;
 //import #MatrixStack#;
@@ -13,48 +15,46 @@ import net.minecraft.util.math.MathHelper;
 // ELSE
 //import net.minecraft.client.gui.tooltip.Tooltip;
 // END IF
-import static io.github.kituin.chatimage.tool.SimpleUtil.createLiteralComponent;
-
+import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 
 @Environment(EnvType.CLIENT)
-public abstract class SettingSliderWidget extends SliderWidget {
-    protected final double min;
-    protected final double max;
-    protected int position;
+public final class SettingSliderWidget extends SliderWidget {
+    private final SliderSetting setting;
+    private final int guiWidth;
+    private final int guiHeight;
 
 // IF < fabric-1.19.3
 //    public static final TooltipSupplier EMPTY = (button, matrices, mouseX, mouseY) -> {
 //    };
 //    protected final TooltipSupplier tooltipSupplier;
 //    protected boolean isClick = false;
-//    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max, TooltipSupplier tooltipSupplier) {
-//        super(x, y, width, height, createLiteralComponent(""), 0.0);
-//        this.min = min;
-//        this.max = max;
-//        this.value = ((MathHelper.clamp((float) value, min, max) - min) / (max - min));
-//        this.applyValue();
-//        this.tooltipSupplier = tooltipSupplier;
-//    }
-//    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max) {
-//        this(x, y, width, height, value, min, max, EMPTY);
-//    }
-//
 //    public void renderTooltip(MatrixStack matrices, int mouseX, int mouseY) {
 //        this.tooltipSupplier.onTooltip(this, matrices, mouseX, mouseY);
 //    }
 // ELSE
 //    protected Tooltip tip;
-//    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max) {
-//        super(x, y, width, height, createLiteralComponent(""), 0.0);
-//        this.min = min;
-//        this.max = max;
-//        this.value = ((MathHelper.clamp((float) value, min, max) - min) / (max - min));
-//        this.applyValue();
-//    }
 // END IF
 
+// IF < fabric-1.19.3
+//    public SettingSliderWidget(int x, int y, SliderSetting setting, int guiWidth, int guiHeight, TooltipSupplier supplier) {
+//        super(x, y, 150, 20, createLiteralComponent(""), 0.0);
+//        this.tooltipSupplier = supplier;
+// ELSE
+//    public SettingSliderWidget(SliderSetting setting, int guiWidth, int guiHeight) {
+//        super(100, 100, 150, 20, createLiteralComponent(""), 0.0);
+//        this.tip = Tooltip.of(createTranslatableComponent(setting.tooltip));
+//        this.setTooltip(tip);
+// END IF
+        this.setting = setting;
+        this.guiWidth = guiWidth;
+        this.guiHeight = guiHeight;
+        this.value = setting.initialValue(CONFIG, guiWidth, guiHeight);
+        updateMessage();
+    }
+
+    @Override
     public void applyValue() {
-        this.position = (int) MathHelper.lerp(MathHelper.clamp(this.value, 0.0, 1.0), this.min, this.max);
+        setting.apply(CONFIG, this.value, guiWidth, guiHeight);
     }
 
 // IF < fabric-1.19.3
@@ -73,7 +73,6 @@ public abstract class SettingSliderWidget extends SliderWidget {
 //        }
 //    }
 // END IF
-
 
 // IF >= fabric-1.21.9
 //    @Override
@@ -107,4 +106,12 @@ public abstract class SettingSliderWidget extends SliderWidget {
 // END IF
 //     }
 // END IF
+
+    @Override
+    protected void updateMessage() {
+        #MutableComponent# label = composeGenericOptionText(createTranslatableComponent(setting.title),
+                createLiteralComponent(setting.displayValue(CONFIG)));
+        if (setting == SliderSetting.TIMEOUT) label.append(" ").append(createTranslatableComponent("seconds.chatimage.gui"));
+        setMessage(label);
+    }
 }

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ChatImage 图片与 GIF 实测"
+  short_description: "生成可复现的测试图片，在游戏内检查悬浮、动图播放与确认流程"
+  default_prompt: "使用 $chatimage-media-test 在游戏内验证静态图片与 GIF 悬浮显示，保留画面证据。"

@@ -1,22 +1,22 @@
 package io.github.kituin.chatimage;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.github.kituin.chatimage.command.ImageCommands;
+import io.github.kituin.chatimage.integration.ClientRuntime;
+
 import io.github.kituin.chatimage.command.Help;
 import io.github.kituin.chatimage.command.ReloadConfig;
 import io.github.kituin.chatimage.command.SendChatImage;
 import io.github.kituin.chatimage.gui.ConfigScreen;
-import io.github.kituin.chatimage.integration.ChatImageClientAdapter;
 import io.github.kituin.chatimage.integration.ChatImageLogger;
-import io.github.kituin.chatimage.network.*;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import io.github.kituin.chatimage.network.ChatImagePacket;
+import io.github.kituin.chatimage.network.PlaySession;
+import io.github.kituin.ChatImageCode.protocol.V2;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import io.github.kituin.ChatImageCode.ChatImageCodeInstance;
 import io.github.kituin.ChatImageCode.ChatImageConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,16 +38,13 @@ import org.apache.logging.log4j.Logger;
 //import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 //import net.neoforged.neoforge.client.ConfigScreenHandler;
 // ELSE IF >= neoforge-1.20.5
-//import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 //import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 //import net.neoforged.fml.common.EventBusSubscriber;
 // ELSE
 // import net.neoforged.neoforge.client.ConfigScreenHandler;
 // END IF
 
-import java.io.File;
 
-import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
 
 @Mod(ChatImage.MOD_ID)
 public class ChatImage {
@@ -55,7 +52,7 @@ public class ChatImage {
 
     public static final String MOD_ID = "chatimage";
 
-    public static ChatImageConfig CONFIG;
+    public static volatile ChatImageConfig CONFIG;
 
     static {
         ChatImageCodeInstance.LOGGER = new ChatImageLogger();
@@ -63,63 +60,22 @@ public class ChatImage {
 
     public ChatImage(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent stopped) ->
+                V2.stopServer());
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) V2.serverDisconnect(player.connection);
+        });
 // IF <= neoforge-1.20.3
-//        modEventBus.addListener(ChatImage::init);
+//        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(ChatImagePacket::register));
 // ELSE
-//
-//        modEventBus.addListener(ChatImage::register);
+//        modEventBus.addListener(ChatImagePacket::register);
 // END IF
     }
-
-// IF <= neoforge-1.20.3
-//     public static void init(FMLCommonSetupEvent event) {
-//         event.enqueueWork(FileChannel::register);
-//         event.enqueueWork(FileInfoChannel::registerMessage);
-//         event.enqueueWork(FileBackChannel::register);
-//         event.enqueueWork(DownloadFileChannel::register);
-//         LOGGER.info("[ChatImage]Channel Register");
-//     }
-// ELSE
-//    public static void register(final #RegisterPayloadHandlerEvent# event) {
-//        final #IPayloadRegistrar# registrar = event.registrar(MOD_ID).optional();
-// IF >= neoforge-1.20.5
-//        registrar.playToClient(DownloadFileChannelPacket.TYPE,
-//                DownloadFileChannelPacket.CODEC,
-//                new DirectionalPayloadHandler<>(
-//                        DownloadFileChannelHandler.getInstance()::clientHandle,
-//                        null
-//                )
-//        );
-//        registrar.playToServer(FileChannelPacket.TYPE,
-//                FileChannelPacket.CODEC,
-//                new DirectionalPayloadHandler<>(
-//                        null,
-//                        FileChannelHandler.getInstance()::serverHandle
-//                )
-//        );
-//        registrar.playBidirectional(FileInfoChannelPacket.TYPE,
-//                FileInfoChannelPacket.CODEC,
-//                new DirectionalPayloadHandler<>(
-//                        FileInfoChannelHandler.getInstance()::clientHandle,
-//                        FileInfoChannelHandler.getInstance()::serverHandle
-//                )
-//        );
-// ELSE
-//         registrar.play(DownloadFileChannelPacket.DOWNLOAD_FILE_CHANNEL, DownloadFileChannelPacket::new, handler -> handler
-//                 .client(DownloadFileChannelHandler.getInstance()::clientHandle));
-//         registrar.play(FileChannelPacket.FILE_CHANNEL, FileChannelPacket::new, handler -> handler
-//                 .server(FileChannelHandler.getInstance()::serverHandle));
-//         registrar.play(FileInfoChannelPacket.FILE_INFO, FileInfoChannelPacket::new, handler -> handler
-//                 .client(FileInfoChannelHandler.getInstance()::clientHandle)
-//                 .server(FileInfoChannelHandler.getInstance()::serverHandle));
-// END IF
-//    }
-// END IF
 
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("[ChatImage]Server starting");
-
+        V2.startServer(FMLPaths.CONFIGDIR.get());
     }
 // IF >= neoforge-1.21.6
 //    @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
@@ -130,9 +86,7 @@ public class ChatImage {
 // END IF
     public static class ClientModEvents {
         static {
-            ChatImageConfig.configFile = new File(FMLPaths.CONFIGDIR.get().toFile(), "chatimageconfig.json");
-            CONFIG = ChatImageConfig.loadConfig();
-            ChatImageCodeInstance.CLIENT_ADAPTER = new ChatImageClientAdapter();
+            CONFIG = ClientRuntime.initialize(FMLPaths.CONFIGDIR.get());
         }
 
         @SubscribeEvent
@@ -150,6 +104,19 @@ public class ChatImage {
 // ELSE
 //             ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, screen) -> new ConfigScreen(screen)));
 // END IF
+            PlaySession play = ClientRuntime.sessions();
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn login) ->
+                    play.join(ChatImagePacket.key(login.getConnection())));
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut logout) ->
+                    play.leave(ChatImagePacket.key(logout.getConnection())));
+// IF <= neoforge-1.20.4
+//            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TickEvent.ClientTickEvent tick) -> {
+//                if (tick.phase == net.neoforged.neoforge.event.TickEvent.Phase.END) ChatImagePacket.connect(play);
+//            });
+// ELSE
+//            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post tick) ->
+//                    ChatImagePacket.connect(play));
+// END IF
             NeoForge.EVENT_BUS.addListener(ClientModEvents::onKeyInput);
             NeoForge.EVENT_BUS.addListener(ClientModEvents::onClientStaring);
             NeoForge.EVENT_BUS.addListener(ClientModEvents::onClientCommand);
@@ -157,29 +124,8 @@ public class ChatImage {
         }
 
         public static void onClientCommand(RegisterClientCommandsEvent event) {
-            CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-            LiteralCommandNode<CommandSourceStack> cmd = dispatcher.register(
-                    Commands.literal(MOD_ID)
-                            .then(Commands.literal("send")
-                                    .then(Commands.argument("name", StringArgumentType.string())
-                                            .then(Commands.argument("url", greedyString())
-                                                    .executes(SendChatImage.instance)
-                                            )
-                                    )
-                            )
-                            .then(Commands.literal("url")
-                                    .then(Commands.argument("url", greedyString())
-                                            .executes(SendChatImage.instance)
-                                    )
-                            )
-                            .then(Commands.literal("help")
-                                    .executes(Help.instance)
-                            )
-                            .then(Commands.literal("reload")
-                                    .executes(ReloadConfig.instance)
-                            )
-
-            );
+            ImageCommands.register(event.getDispatcher(), false, Help.instance, ReloadConfig.instance,
+                    SendChatImage::send);
         }
 
         public static void onKeyInput(InputEvent.Key event) {

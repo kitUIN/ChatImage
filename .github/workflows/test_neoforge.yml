@@ -8,6 +8,10 @@ on:
     paths:
       - 'neoforge/**'
       - 'origin/**'
+      - 'version-overlays/**'
+      - 'code_version.txt'
+      - 'version.txt'
+      - '.idea/ModAliasState.xml'
   pull_request:
     paths:
       - 'neoforge/**'
@@ -18,6 +22,7 @@ on:
       - 'code_version.txt'
       - 'jdk_rules.sh'
       - 'matrix.sh'
+      - '.idea/ModAliasState.xml'
       - '.github/workflows/test_neoforge.yml'
 permissions:
   contents: read

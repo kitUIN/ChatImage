@@ -15,23 +15,13 @@ public class Help implements Command<CommandSourceStack> {
     @Override
     public int run(CommandContext<CommandSourceStack> context) {
         context.getSource().sendSystemMessage(
-                getHelpText("/chatimage help", "", "help.chatimage.command")
-                        .append(getHelpText("/chatimage send ", "<name> <url>", "send.chatimage.command"))
-                        .append(getHelpText("/chatimage url ", "<url>", "url.chatimage.command"))
-                        .append(getHelpText("/chatimage reload ", "", "reload.chatimage.command"))
+                ImageCommands.help(30, Help::getHelpText, (left, right) -> left.append(right))
         );
         return Command.SINGLE_SUCCESS;
     }
 
-    private static MutableComponent getHelpText(String help, String arg, String usage) {
-        String all = help + arg;
-        StringBuilder sb = new StringBuilder(all);
-        if (all.length() <= 30) {
-            for (int i = 0; i < 30 - all.length(); i++) {
-                sb.append(" ");
-            }
-        }
-        MutableComponent text = Component.literal(sb.toString());
+    private static MutableComponent getHelpText(String help, String label, String usage) {
+        MutableComponent text = Component.literal(label);
         MutableComponent info = Component.translatable(usage);
         return text.setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withClickEvent(
 // IF >= neoforge-1.21.5

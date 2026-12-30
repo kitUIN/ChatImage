@@ -8,25 +8,16 @@ buildscript {
     dependencies {
         classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
         classpath 'org.parchmentmc:librarian:1.+'
-// IF forge-1.16.5
-//        classpath "com.gradleup.shadow:shadow-gradle-plugin:8.3.6"
-// END IF
     }
 }
 
 plugins {
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '6.+'
-// IF forge-1.16.5
-//    id 'com.gradleup.shadow' version '8.3.6'
-// END IF
 }
 
 apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'org.parchmentmc.librarian.forgegradle'
-// IF forge-1.16.5
-//apply plugin: 'com.gradleup.shadow'
-// END IF
 def getVersionFromFile(String f) {
     def versionFile = file(f)
     if (versionFile.exists()) {
@@ -53,7 +44,9 @@ java {
 }
 
 
-// IF > forge-1.16.5
+// The 1.18.2 artifact also runs on Forge 39 (no JarJar), and Forge 41.1.0
+// can fail to resolve the jij filesystem. Bundle the core directly on both.
+// IF > forge-1.19
 // jarJar.enable()
 // tasks.named ('jarJar') {
 //    archiveClassifier.set('')
@@ -146,6 +139,7 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    mavenLocal { content { includeModule("io.github.kituin", "ChatImageCode") } }
     // Put repositories for dependencies here
     // ForgeGradle automatically adds the Forge maven and Maven Central for you
     maven {
@@ -171,6 +165,13 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 
+// IF <= forge-1.19
+//configurations {
+//    bundledCore
+//    implementation.extendsFrom bundledCore
+//}
+// END IF
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     // Real mod deobf dependency examples - these get remapped to your current mappings
@@ -179,18 +180,14 @@ dependencies {
     // implementation fg.deobf("com.tterrag.registrate:Registrate:MC${mc_version}-${registrate_version}") // Adds registrate as a dependency
 
     
-// IF forge-1.16.5
-//    shadow(implementation "io.github.kituin:ChatImageCode:${code_version}")
+// IF <= forge-1.19
+//    bundledCore "io.github.kituin:ChatImageCode:${code_version}"
 // ELSE
 //    implementation "io.github.kituin:ChatImageCode:${code_version}"
 //    jarJar(group: 'io.github.kituin', name: 'ChatImageCode', version: "${code_version}"){
-//        jarJar.ranged(it, '[0.9.2,1.0)')
-//    }
-//    jarJar(group: 'io.github.kituin', name: 'ActionLib', version: "${project.action_version}-forge"){
-//        jarJar.ranged(it, '[0.9,1.0)')
+//        jarJar.ranged(it, "[${code_version},3.0.0)")
 //    }
 // END IF
-    implementation "io.github.kituin:ActionLib:${project.action_version}-forge"
     annotationProcessor('org.spongepowered:mixin:0.8.5:processor')
 }
 
@@ -230,22 +227,22 @@ jar {
     }
 }
 
-// IF forge-1.16.5
-//shadowJar {
-//    configurations = [project.configurations.shadow]
+// IF <= forge-1.19
+//// Reobfuscate only Minecraft code. ForgeGradle can rewrite stack map frames in
+//// already shaded libraries, so add the standalone core after reobfJar.
+//tasks.register('bundleJar', Jar) {
+//    dependsOn 'reobfJar'
 //    archiveClassifier.set('')
-//    dependencies {
-//        include(dependency("io.github.kituin:ChatImageCode:${code_version}"))
+//    manifest.from(tasks.jar.manifest)
+//    from({ zipTree(tasks.jar.archiveFile.get()) }) {
+//        exclude 'META-INF/MANIFEST.MF'
+//    }
+//    from({ zipTree(configurations.bundledCore.singleFile) }) {
+//        exclude 'META-INF/MANIFEST.MF'
 //    }
 //    destinationDirectory=file("../../ChatImage-jar/${mod_version}")
 //}
-//
-//reobf {
-//    shadowJar {}
-//}
-//
-//tasks.build.dependsOn shadowJar
-//tasks.build.dependsOn reobfShadowJar
+//tasks.build.dependsOn bundleJar
 // ELSE
 // tasks.jarJar.finalizedBy('reobfJarJar')
 // END IF
@@ -258,8 +255,8 @@ publishing {
             artifactId project.mod_name
             groupId maven_group
             version version
-// IF forge-1.16.5
-//            from components["shadow"]
+// IF <= forge-1.19
+//            artifact tasks.named("bundleJar")
 // ELSE
 //            from components.java
 // END IF

@@ -1,4 +1,8 @@
 {
+  "installCommand": "npm ci --prefix website",
+  "buildCommand": "npm run build --prefix website",
+  "outputDirectory": "website/.vitepress/dist",
+  "trailingSlash": true,
   "github": {
     "silent": true
   }

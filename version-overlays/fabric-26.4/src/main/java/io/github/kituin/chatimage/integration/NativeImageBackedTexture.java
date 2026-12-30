@@ -5,66 +5,38 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 
-public class NativeImageBackedTexture implements AutoCloseable {
-    @Nullable
-    private NativeImage image;
-    @Nullable
-    private TextureResources resources;
+/** All methods run on the render thread. ExternalTextureProvider does not own its GPU resources. */
+public final class NativeImageBackedTexture implements AutoCloseable {
+    private static final Map<Identifier, NativeImageBackedTexture> REGISTERED = new HashMap<>();
+    private final TextureResources resources;
 
     public NativeImageBackedTexture(NativeImage image) {
-        this.image = image;
-        this.initializeTexture();
-    }
-
-    private void initializeTexture() {
-        NativeImage currentImage = this.image;
-        if (currentImage == null) {
-            throw new IllegalStateException("Cannot initialize a disposed texture");
+        try (image) {
+            resources = TextureResources.from2dImage(() -> "chatimage_dynamic", image);
         }
-        this.resources = TextureResources.from2dImage(() -> "chatimage_dynamic", currentImage);
     }
 
     public static void register(Identifier id, NativeImageBackedTexture texture) {
-        if (texture.resources == null) {
-            throw new IllegalStateException("Cannot register a disposed texture");
-        }
         Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture.resources));
+        REGISTERED.put(id, texture);
     }
 
-    @Nullable
-    public NativeImage getImage() {
-        return this.image;
-    }
-
-    public void setImage(NativeImage image) {
-        if (this.image != null) {
-            this.image.close();
+    public static void release(Identifier id) {
+        NativeImageBackedTexture texture = REGISTERED.remove(id);
+        if (texture == null) return;
+        try {
+            Minecraft.getInstance().getTextureManager().release(id);
+        } finally {
+            texture.close();
         }
-        this.image = image;
     }
 
     @Override
     public void close() {
-        if (this.resources != null) {
-            this.resources.close();
-            this.resources = null;
-        }
-        if (this.image != null) {
-            this.image.close();
-            this.image = null;
-        }
-    }
-
-    public void dumpContents(Identifier id, Path path) throws IOException {
-        if (this.image != null) {
-            String string = id.toDebugFileName() + ".png";
-            Path path2 = path.resolve(string);
-            this.image.writeToFile(path2);
-        }
+        resources.close();
     }
 }

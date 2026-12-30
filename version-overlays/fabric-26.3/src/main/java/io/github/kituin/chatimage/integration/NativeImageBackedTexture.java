@@ -14,4 +14,8 @@ public class NativeImageBackedTexture extends DynamicTexture {
     public static void register(Identifier id, NativeImageBackedTexture texture) {
         Minecraft.getInstance().getTextureManager().register(id, texture);
     }
+
+    public static void release(Identifier id) {
+        Minecraft.getInstance().getTextureManager().release(id);
+    }
 }

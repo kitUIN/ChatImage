@@ -1,0 +1,4 @@
+interface:
+  display_name: "ChatImage 联机实测"
+  short_description: "用隔离的双客户端实测本地图片收发，核验分块、合并与接收端显示"
+  default_prompt: "使用 $chatimage-network-test 实测双客户端本地 GIF 传输，检查分块日志和接收端画面。"

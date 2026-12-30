@@ -13,7 +13,7 @@ public abstract class ConfigRawScreen extends #Screen# {
         this.parent = screen;
     }
     public void render(#GuiGraphics# matrixStack, int mouseX, int mouseY, float partialTicks) {
-// IF <= forge-1.19
+// IF < forge-1.20
 //        renderBackground(matrixStack);
 //        drawCenteredString(matrixStack, this.font,
 //                title, this.width / 2, this.height / 4 - 16, 16764108);
@@ -32,7 +32,7 @@ public abstract class ConfigRawScreen extends #Screen# {
         return new SettingSliderWidget.OnTooltip() {
             public void onTooltip(SettingSliderWidget p_93753_, #GuiGraphics# p_283427_, int p_281447_, int p_282852_) {
                 if (text != null) {
-// IF <= forge-1.19
+// IF < forge-1.20
 //                    ConfigRawScreen.this.renderTooltip(p_283427_, ConfigRawScreen.this.font.split(text, Math.max(ConfigRawScreen.this.width / 2 - 43, 170)), p_281447_, p_282852_);
 // ELSE
 //                    p_283427_.renderTooltip(ConfigRawScreen.this.font, ConfigRawScreen.this.font.split(text, Math.max(ConfigRawScreen.this.width / 2 - 43, 170)), p_281447_, p_282852_);
@@ -45,7 +45,7 @@ public abstract class ConfigRawScreen extends #Screen# {
             }
         };
     }
-// IF <= forge-1.19
+// IF < forge-1.19.3
 //    protected #Button.OnTooltip# #kituin$createButtonTooltip#(#Component# text) {
 //        return new #Button.OnTooltip#() {
 //            public void onTooltip(#Button# p_93753_, #GuiGraphics# p_93754_, int p_93755_, int p_93756_) {

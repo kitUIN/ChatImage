@@ -37,21 +37,8 @@ public class FileDragMixin {
         if (this.#kituin$clientCurrentScreen# != null &&
                 this.#kituin$clientCurrentScreen# instanceof ChatScreen &&
                 this.client.world != null && ChatImageClient.CONFIG.dragImage) {
-            StringBuilder sb = new StringBuilder();
-            for (Path o : paths) {
-                if (ChatImageClient.CONFIG.dragUseCicode) {
-                    sb.append("[[CICode,url=file:///").append(o).append("]]");
-                } else {
-                    sb.append("file:///").append(o);
-                }
-            }
-// IF >= fabric-1.21.9
-//            this.client.setScreen(new ChatScreen(sb.toString(), true));
-// ELSE IF fabric-1.16.5
-//            this.client.openScreen(new ChatScreen(sb.toString()));
-// ELSE
-//             this.client.setScreen(new ChatScreen(sb.toString()));
-// END IF
+            String draft = io.github.kituin.chatimage.paste.PasteToolkit.format(paths, ChatImageClient.CONFIG.dragUseCicode);
+            if (!draft.isEmpty()) ((io.github.kituin.chatimage.paste.ChatDraft) this.#kituin$clientCurrentScreen#).chatimage$insert(draft);
         }
     }
 }

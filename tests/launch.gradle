@@ -1,0 +1,58 @@
+// Only applied to generated instances by mc.py. Keep each game under its own run/.
+// Forge's development game layer does not load plain implementation jars.
+// Use the declared version of the library that jarJar embeds in release builds.
+gradle.beforeProject { p ->
+    def driver = System.getenv('CHATIMAGE_DRIVER')
+    if (driver) {
+        p.pluginManager.withPlugin('java') {
+            p.sourceSets.main.java.srcDir(driver)
+        }
+    }
+    p.pluginManager.withPlugin('net.minecraftforge.gradle') {
+        p.configurations.implementation.dependencies.all { dep ->
+            if (dep.group == 'io.github.kituin' && dep.name == 'ChatImageCode') {
+                p.dependencies.add('minecraftLibrary', dep.copy())
+            }
+        }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def project = gradle.rootProject
+    def role = System.getenv('CHATIMAGE_ROLE')
+    def server = role == 'server'
+    def task = graph.allTasks.find { it.project == project && it.name == (server ? 'runServer' : 'runClient') }
+    if (!task) return
+    if (!(task instanceof JavaExec)) {
+        throw new GradleException("Unsupported launch task " + task.class.name + ". Check its working directory before launching.")
+    }
+    def runDir = project.file(System.getenv('CHATIMAGE_GAME_DIR') ?: 'run')
+    task.workingDir = runDir
+    if (task.hasProperty('gameDirectory') && task.gameDirectory instanceof org.gradle.api.file.DirectoryProperty) {
+        task.gameDirectory.set(runDir)
+    }
+    if (System.getenv('CHATIMAGE_DRIVER')) {
+        task.maxHeapSize = '1792m'
+    }
+    task.systemProperty('chatimage.test.run', System.getenv('CHATIMAGE_RUN'))
+    if (server) {
+        task.standardInput = System.in
+    } else {
+        def player = System.getenv('CHATIMAGE_PLAYER')
+        def address = System.getenv('CHATIMAGE_JOIN')
+        if (player) {
+            def values = new ArrayList(task.args ?: [])
+            def i = values.indexOf('--username')
+            if (i >= 0) values[i + 1] = player
+            else values.addAll(['--username', player])
+            task.setArgs(values)
+        }
+        if (address) {
+            if (System.getenv('CHATIMAGE_QUICKPLAY') == '1') {
+                task.args '--quickPlayMultiplayer', address
+            } else {
+                task.args '--server', '127.0.0.1', '--port', address.split(':')[1]
+            }
+        }
+    }
+}

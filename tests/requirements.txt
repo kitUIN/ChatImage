@@ -1,0 +1,4 @@
+# Game process supervision and offline analysis of captured game frames.
+psutil>=5.9
+Pillow>=10
+tomli>=2; python_version < "3.11"

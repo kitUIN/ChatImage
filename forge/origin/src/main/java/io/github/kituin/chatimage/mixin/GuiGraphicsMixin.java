@@ -3,13 +3,14 @@ package io.github.kituin.chatimage.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.kituin.ChatImageCode.ChatImageCode;
-import io.github.kituin.ChatImageCode.ChatImageFrame;
-import io.github.kituin.ChatImageCode.ClientStorage;
+import io.github.kituin.chatimage.preview.ImagePreview;
+import io.github.kituin.chatimage.tool.ChatImageStyle;
+import io.github.kituin.chatimage.tool.SimpleUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import #GuiGraphics#;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-import net.minecraft.util.FormattedCharSequence;
+import #FormattedCharSequence#;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,10 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-import static io.github.kituin.chatimage.ChatImage.CONFIG;
-import static io.github.kituin.chatimage.tool.ChatImageStyle.SHOW_IMAGE;
-import static io.github.kituin.chatimage.tool.SimpleUtil.createLiteralComponent;
-import static io.github.kituin.chatimage.tool.SimpleUtil.createTranslatableComponent;
+import static #kituin$ChatImageConfig#;
 
 
 /**
@@ -32,7 +30,6 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.createTranslatableCompo
  *
  * @author kitUIN
  */
-@SuppressWarnings("t")
 @Mixin(GuiGraphics.class)
 public abstract class GuiGraphicsMixin implements net.minecraftforge.client.extensions.IForgeGuiGraphics {
 
@@ -67,58 +64,30 @@ public abstract class GuiGraphicsMixin implements net.minecraftforge.client.exte
     @Final
     private PoseStack pose;
 
+    @Inject(at = @At("HEAD"), method = "renderComponentHoverEffect", cancellable = true)
+    private void chatimage$drawHover(Font font, @Nullable #Style# style, int x, int y, CallbackInfo ci) {
+        if (style == null) return;
+        ChatImageCode code = ChatImageStyle.resolveHover(style.getHoverEvent());
+        if (code == null) return;
+        ci.cancel();
 
-    @Inject(at = @At("RETURN"),
-            method = "renderComponentHoverEffect")
-    protected void renderComponentHoverEffect(Font p_282584_, @Nullable #Style# p_282156_, int p_283623_, int p_282114_, CallbackInfo ci) {
-        if (p_282156_ != null && p_282156_.getHoverEvent() != null) {
-            #HoverEvent# hoverEvent = p_282156_.getHoverEvent();
-            ChatImageCode code = hoverEvent.getValue(SHOW_IMAGE);
-            if (code != null) {
-                if (CONFIG.nsfw || !code.isNsfw() || ClientStorage.ContainNsfw(code.getUrl())) {
-                    ChatImageFrame frame = code.getFrame();
-                    if (frame.loadImage(CONFIG.limitWidth, CONFIG.limitHeight)) {
-                        int viewWidth = frame.getWidth();
-                        int viewHeight = frame.getHeight();
-                        int i = viewWidth + CONFIG.paddingLeft + CONFIG.paddingRight; // 长度
-                        int j = viewHeight + CONFIG.paddingTop + CONFIG.paddingBottom; // 高度
-                        int left = p_283623_ + 6;
-                        int top = p_282114_ - 6;
-                        int width = guiWidth();
-                        int height = guiHeight();
-                        if (left + i + 6 > width) { // 若超出窗口
-                            left = width - i - 6;
-                        }
-                        if (top + j + 6 > height) { // 若超出窗口
-                            top = height - j - 6;
-                        }
-                        this.pose.pushPose();
-                        int finalL = left;
-                        int finalM = top;
-                        this.chatimage$drawManaged(() -> {
-                            TooltipRenderUtil.renderTooltipBackground(((GuiGraphics)(Object)this), finalL, finalM , i, j, 400);
-                        });
-                        this.pose.translate(0.0F, 0.0F, 400.0F);
-
-                        blit((#ResourceLocation#) frame.getId(), left + CONFIG.paddingLeft, top + CONFIG.paddingTop, 0, 0, viewWidth, viewHeight, viewWidth, viewHeight);
-                        pose.popPose();
-
-                        frame.gifLoop(CONFIG.gifSpeed);
-                    } else {
-                        #MutableComponent# text = (#MutableComponent#) frame.getErrorMessage(
-                                (str) -> createLiteralComponent((String) str),
-                                (str) -> createTranslatableComponent((String) str),
-                                (obj, s) -> ((#MutableComponent#) obj).append((#Component#) s), code);
-                        this.renderTooltip(p_282584_, this.minecraft.font.split(text, Math.max(guiWidth() / 2, 200)), p_283623_, p_282114_);
-                    }
-                } else {
-                    this.renderTooltip(p_282584_, this.minecraft.font.split(createTranslatableComponent("nsfw.chatimage.message"), Math.max(guiWidth() / 2, 200)), p_283623_, p_282114_);
-                }
-
-            }
-
+        ImagePreview preview = ImagePreview.prepare(code, CONFIG, guiWidth(), guiHeight());
+        if (preview.texture == null) {
+            #MutableComponent# text = preview.message(SimpleUtil::createLiteralComponent,
+                    SimpleUtil::createTranslatableComponent, #MutableComponent#::append);
+            renderTooltip(font, minecraft.font.split(text, ImagePreview.wrapWidth(guiWidth())), x, y);
+            return;
         }
 
+        int left = preview.boxLeft(x, guiWidth(), 6);
+        int top = preview.boxTop(y, guiHeight(), 6);
+        pose.pushPose();
+        chatimage$drawManaged(() -> TooltipRenderUtil.renderTooltipBackground((GuiGraphics) (Object) this,
+                left, top, preview.boxWidth, preview.boxHeight, 400));
+        pose.translate(0.0F, 0.0F, 400.0F);
+        blit((#ResourceLocation#) preview.texture, preview.imageX(left), preview.imageY(top), 0, 0,
+                preview.width, preview.height, preview.width, preview.height);
+        pose.popPose();
+        preview.drawn();
     }
-
 }

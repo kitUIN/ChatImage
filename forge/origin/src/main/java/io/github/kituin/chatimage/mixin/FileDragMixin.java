@@ -21,19 +21,12 @@ public class FileDragMixin {
 
     @Inject(at = @At("RETURN"), method = "onDrop")
     private void onFilesDropped(long window, List<Path> paths, CallbackInfo ci) {
-        if (this.minecraft.screen != null &&
-                this.minecraft.screen instanceof #ChatScreen# &&
+        if (this.#kituin$clientCurrentScreen# != null &&
+                this.#kituin$clientCurrentScreen# instanceof #ChatScreen# &&
                 ChatImage.CONFIG.dragImage &&
                 this.minecraft.player != null) {
-            StringBuilder sb = new StringBuilder();
-            for (Path o : paths) {
-                if (ChatImage.CONFIG.dragUseCicode) {
-                    sb.append("[[CICode,url=file:///").append(o).append("]]");
-                } else {
-                    sb.append("file:///").append(o);
-                }
-            }
-            this.minecraft.setScreen(new #ChatScreen#(sb.toString()));
+            String draft = io.github.kituin.chatimage.paste.PasteToolkit.format(paths, ChatImage.CONFIG.dragUseCicode);
+            if (!draft.isEmpty()) ((io.github.kituin.chatimage.paste.ChatDraft) this.#kituin$clientCurrentScreen#).chatimage$insert(draft);
         }
     }
 }

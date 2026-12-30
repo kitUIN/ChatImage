@@ -1,0 +1,4 @@
+interface:
+  display_name: "ChatImage 游戏实测"
+  short_description: "按实际版本启动独立 Minecraft 客户端，进世界验证并记录证据"
+  default_prompt: "使用 $chatimage-playtest 对当前改动做游戏实测，列出版本、操作、证据和未覆盖项。"

@@ -22,6 +22,7 @@ version = mod_version + "+" + project.minecraft_version + "+neoforge"
 group = mod_group_id
 
 repositories {
+    mavenLocal { content { includeModule("io.github.kituin", "ChatImageCode") } }
     mavenCentral()
     maven {
         name = "kituinMavenReleases"
@@ -50,6 +51,13 @@ def shared26Dir = layout.buildDirectory.dir('generated/shared26')
 def fabricOverlay = 'fabric-' + project.minecraft_version.tokenize('.')[0..1].join('.')
 
 def syncShared26 = tasks.register('Sync', Sync) {
+    from('src/main/java') {
+        include '**/chatimage/paste/**', '**/chatimage/preview/**', '**/chatimage/message/**',
+                    '**/chatimage/settings/**', '**/chatimage/command/ImageCommands.java',
+                    '**/chatimage/integration/ClientRuntime.java', '**/chatimage/network/PacketBytes.java',
+                    '**/chatimage/network/PlaySession.java', '**/chatimage/mixin/CommandSuggestionMixin.java',
+                    '**/chatimage/mixin/EditBoxAccessor.java', '**/chatimage/tool/ChatImageStyle.java'
+    }
     from('../../version-overlays/fabric-26.x/src/main/java')
     from("../../version-overlays/${fabricOverlay}/src/main/java")
     into(shared26Dir)
@@ -129,10 +137,7 @@ neoForge {
     }
 }
 
-// ChatImageCode must NOT be jarJar'd: JarJar loads it in FML's plugin layer,
-// which bypasses the LocalImageMixin / HttpImageMixin transformers. Instead the
-// unmodified jar is resolved once and bundled into the game mod scope, so it is
-// present for runClient and inside the built jar.
+// Keep the decoder in the game class loader alongside the client adapters.
 configurations {
     bundledDecoder {
         canBeConsumed = false

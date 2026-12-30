@@ -11,18 +11,22 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import io.github.kituin.chatimage.client.ChatImageClient;
+import io.github.kituin.chatimage.network.ChatImagePacket;
+import io.github.kituin.chatimage.network.PlaySession;
+import io.github.kituin.chatimage.integration.ClientRuntime;
 import io.github.kituin.chatimage.gui.ConfigScreen;
-import io.github.kituin.chatimage.tool.LocalImageAccess;
 @Mod(value="chatimage",dist=Dist.CLIENT)
 public final class ClientEntry {
     public ClientEntry(IEventBus bus, ModContainer container) {
         ChatImageClient.initialize(FMLPaths.CONFIGDIR.get());
         bus.addListener((RegisterKeyMappingsEvent event)->ChatImageClient.registerKeys(event::register));
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event)->ChatImageClient.registerCommands(event.getDispatcher()));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event)->ChatImageClient.tick());
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
-            LocalImageAccess.clear();
-            io.github.kituin.chatimage.tool.ImageTransfers.clear();
+        PlaySession play = ClientRuntime.sessions();
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> play.join(event.getConnection()));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> play.leave(event.getConnection()));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            ChatImagePacket.connect(play);
+            ChatImageClient.tick();
         });
         container.registerExtensionPoint(IConfigScreenFactory.class,(ignored,parent)->new ConfigScreen(parent));
     }

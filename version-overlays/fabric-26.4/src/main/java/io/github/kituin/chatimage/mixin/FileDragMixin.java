@@ -1,7 +1,6 @@
 package io.github.kituin.chatimage.mixin;
 
 import io.github.kituin.chatimage.client.ChatImageClient;
-import io.github.kituin.chatimage.tool.LocalImageAccess;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -14,8 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
@@ -30,20 +27,8 @@ public class FileDragMixin {
     private void onFilesDropped(List<String> paths, CallbackInfo ci) {
         if (this.minecraft.gui.screen() instanceof ChatScreen &&
                 this.minecraft.level != null && ChatImageClient.CONFIG.dragImage) {
-            StringBuilder sb = new StringBuilder();
-            for (String p : paths) {
-                try {
-                    Path o = Paths.get(p);
-                    if (ChatImageClient.CONFIG.dragUseCicode) {
-                        sb.append("[[CICode,url=").append(LocalImageAccess.fileUri(o)).append("]]");
-                    } else {
-                        if (!sb.isEmpty()) sb.append(" ");
-                        sb.append(LocalImageAccess.fileUri(o));
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-            this.minecraft.gui.setScreen(new ChatScreen(sb.toString(), true));
+            String draft = io.github.kituin.chatimage.paste.PasteToolkit.formatNames(paths, ChatImageClient.CONFIG.dragUseCicode);
+            if (!draft.isEmpty()) ((io.github.kituin.chatimage.paste.ChatDraft) this.minecraft.gui.screen()).chatimage$insert(draft);
         }
     }
 }

@@ -1,0 +1,5 @@
+name: ChatImage
+version: '${version}'
+main: io.github.kituin.chatimage.bukkit.ChatImagePlugin
+api-version: '${api_version}'
+description: ChatImage V2 attachment server

@@ -46,7 +46,7 @@ public class SimpleUtil {
     }
 
     public static #Button# createButton(int pX, int pY, int pWidth, int pHeight, #Component# pMessage, #Button.OnPress# pOnPress, #Button.OnTooltip# pOnTooltip){
-// IF >= forge-1.20
+// IF >= forge-1.19.3
 //        return #Button#.builder(pMessage, pOnPress).bounds(pX, pY, pWidth, pHeight).tooltip(pOnTooltip).build();
 // ELSE
 //        return new #Button#(pX, pY, pWidth, pHeight, pMessage, pOnPress, pOnTooltip);
@@ -54,7 +54,7 @@ public class SimpleUtil {
     }
 
     public static #Button# createButton(int pX, int pY, int pWidth, int pHeight, #Component# pMessage, #Button.OnPress# pOnPress){
-// IF >= forge-1.20
+// IF >= forge-1.19.3
 //        return #Button#.builder(pMessage, pOnPress).bounds(pX, pY, pWidth, pHeight).build();
 // ELSE
 //        return new #Button#(pX, pY, pWidth, pHeight, pMessage, pOnPress);

@@ -1,7 +1,9 @@
 package io.github.kituin.chatimage.gui;
 
-import io.github.kituin.chatimage.widget.GifSlider;
-import io.github.kituin.chatimage.widget.TimeOutSlider;
+import io.github.kituin.chatimage.message.MinecraftMessages;
+import io.github.kituin.chatimage.widget.SettingSliderWidget;
+import io.github.kituin.chatimage.settings.SliderSetting;
+
 import io.github.kituin.ChatImageCode.ChatImageConfig;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -11,7 +13,7 @@ import #MutableComponent#;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import static io.github.kituin.chatimage.ChatImage.CONFIG;
+import static #kituin$ChatImageConfig#;
 import static net.minecraft.network.chat.CommonComponents.optionNameValue;
 
 @OnlyIn(Dist.CLIENT)
@@ -29,8 +31,10 @@ public class ConfigScreen extends ConfigRawScreen {
             ChatImageConfig.saveConfig(CONFIG);
         }).bounds(this.width / 2 - 154, this.height / 4 + 24 - 16, 150, 20)
                 .tooltip(Tooltip.create(Component.translatable("nsfw.chatimage.tooltip"))).build());
-        this.addRenderableWidget(new GifSlider(this.width / 2 + 4, this.height / 4 + 24 - 16, 150, 20, createSliderTooltip(GifSlider.tooltip())));
-        this.addRenderableWidget(new TimeOutSlider(this.width / 2 - 154, this.height / 4 + 48 - 16, 150, 20, createSliderTooltip(TimeOutSlider.tooltip())));
+        this.addRenderableWidget(new SettingSliderWidget(this.width / 2 + 4, this.height / 4 + 24 - 16, SliderSetting.GIF, this.width, this.height,
+                createSliderTooltip(Component.translatable(SliderSetting.GIF.tooltip))));
+        this.addRenderableWidget(new SettingSliderWidget(this.width / 2 - 154, this.height / 4 + 48 - 16, SliderSetting.TIMEOUT, this.width, this.height,
+                createSliderTooltip(Component.translatable(SliderSetting.TIMEOUT.tooltip))));
         this.addRenderableWidget(Button.builder(Component.translatable("padding.chatimage.gui"),
                         (button) -> {
                             if (this.minecraft != null) {
@@ -42,12 +46,14 @@ public class ConfigScreen extends ConfigRawScreen {
                     CONFIG.cqCode = !CONFIG.cqCode;
                     button.setMessage(getCq(CONFIG.cqCode));
                     ChatImageConfig.saveConfig(CONFIG);
+                    MinecraftMessages.refresh();
                 }).bounds(this.width / 2 - 154, this.height / 4 + 72 - 16, 150, 20)
                 .tooltip(Tooltip.create(Component.translatable("cq.chatimage.tooltip"))).build());
         this.addRenderableWidget(Button.builder(getUri(CONFIG.checkImageUri), (button) -> {
                     CONFIG.checkImageUri = !CONFIG.checkImageUri;
                     button.setMessage(getUri(CONFIG.checkImageUri));
                     ChatImageConfig.saveConfig(CONFIG);
+                    MinecraftMessages.refresh();
                 }).bounds(this.width / 2 + 4, this.height / 4 + 72 - 16, 150, 20)
                 .build());
         this.addRenderableWidget(Button.builder(getDragImage(CONFIG.dragImage), (button) -> {
@@ -66,14 +72,23 @@ public class ConfigScreen extends ConfigRawScreen {
                     CONFIG.experimentalTextComponentCompatibility = !CONFIG.experimentalTextComponentCompatibility;
                     button.setMessage(getExperimentalTextComponentCompatibility(CONFIG.experimentalTextComponentCompatibility));
                     ChatImageConfig.saveConfig(CONFIG);
+                    MinecraftMessages.refresh();
                 }).bounds(this.width / 2 - 154, this.height / 4 + 120 - 16, 150, 20)
                 .tooltip(Tooltip.create(Component.translatable("experimental.component.chatimage.tooltip"))).build());
+        this.addRenderableWidget(Button.builder(getEnable("filename.chatimage.gui", CONFIG.autoUseFileName), button -> {
+                    CONFIG.autoUseFileName = !CONFIG.autoUseFileName;
+                    button.setMessage(getEnable("filename.chatimage.gui", CONFIG.autoUseFileName));
+                    CONFIG.save();
+                }).bounds(this.width / 2 + 4, this.height / 4 + 120 - 16, 150, 20)
+                .tooltip(Tooltip.create(Component.translatable("filename.chatimage.tooltip"))).build());
+        this.addRenderableWidget(new SettingSliderWidget(this.width / 2 - 154, this.height / 4 + 144 - 16, SliderSetting.FILE_SIZE, this.width, this.height,
+                createSliderTooltip(Component.translatable(SliderSetting.FILE_SIZE.tooltip))));
         this.addRenderableWidget(Button.builder(Component.translatable("gui.back"),
                         (button) -> {
                             if (this.minecraft != null) {
                                 this.minecraft.setScreen(this.parent);
                             }
-                        }).bounds(this.width / 2 - 77, this.height / 4 + 144 - 16, 150, 20)
+                        }).bounds(this.width / 2 + 4, this.height / 4 + 144 - 16, 150, 20)
                 .build());
     }
 

@@ -45,7 +45,18 @@ def targetJavaVersion = unobfuscatedMinecraft ? 25 : project.targetJavaVersion.t
 
 if (unobfuscatedMinecraft) {
     def overlayDir = project.minecraft_version.tokenize('.').take(2).join('.')
+    def sharedClient = tasks.register('syncSharedClient', Sync) {
+        from('src/main/java') {
+            include '**/chatimage/paste/**', '**/chatimage/preview/**', '**/chatimage/message/**',
+                    '**/chatimage/settings/**', '**/chatimage/command/ImageCommands.java',
+                    '**/chatimage/integration/ClientRuntime.java', '**/chatimage/network/PacketBytes.java',
+                    '**/chatimage/network/PlaySession.java', '**/chatimage/mixin/CommandSuggestionMixin.java',
+                    '**/chatimage/mixin/EditBoxAccessor.java', '**/chatimage/tool/ChatImageStyle.java'
+        }
+        into(layout.buildDirectory.dir('generated/sharedClient'))
+    }
     sourceSets.main.java.setSrcDirs([
+            sharedClient,
             "../../version-overlays/fabric-26.x/src/main/java",
             "../../version-overlays/fabric-${overlayDir}/src/main/java"
     ])
@@ -81,7 +92,6 @@ dependencies {
         compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive false }
     } else {
         include modImplementation("io.github.kituin:ChatImageCode:${code_version}")
-        include modImplementation("io.github.kituin:ActionLib:${project.action_version}-fabric")
         modApi("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive false }
     }
 }

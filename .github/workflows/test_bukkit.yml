@@ -1,0 +1,53 @@
+name: 测试 Bukkit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'bukkit/**'
+      - 'origin/**'
+      - 'tool/ModMultiVersionTool*.jar'
+      - '.idea/ModMultiLoaders.xml'
+      - 'code_version.txt'
+      - 'version.txt'
+      - 'init.sh'
+      - '.github/workflows/test_bukkit.yml'
+  pull_request:
+    paths:
+      - 'bukkit/**'
+      - 'origin/**'
+      - 'tool/ModMultiVersionTool*.jar'
+      - '.idea/ModMultiLoaders.xml'
+      - 'code_version.txt'
+      - 'version.txt'
+      - 'init.sh'
+      - '.github/workflows/test_bukkit.yml'
+
+permissions:
+  contents: read
+
+env:
+  JAVA_21_RULE: ">=bukkit-1.16.5"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Generate and build the plugin
+        run: |
+          bash init.sh
+          cd bukkit/bukkit-1.16.5
+          chmod +x gradlew
+          ./gradlew clean build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChatImage-Bukkit
+          path: ChatImage-jar/*/*+bukkit.jar
+          if-no-files-found: error

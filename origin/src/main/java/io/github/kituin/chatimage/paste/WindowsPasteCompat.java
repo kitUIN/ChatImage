@@ -1,64 +1,44 @@
 package io.github.kituin.chatimage.paste;
 
-import io.github.kituin.chatimage.ChatImage;
-import org.apache.commons.codec.digest.DigestUtils;
-import javax.imageio.ImageIO;
-import java.awt.*;
+import io.github.kituin.ChatImageCode.ChatImageConfig;
+import io.github.kituin.ChatImageCode.ChatImageCodeInstance;
+
+import java.awt.HeadlessException;
+import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
-
-import static io.github.kituin.ChatImageCode.ChatImageCodeInstance.CLIENT_ADAPTER;
 
 public class WindowsPasteCompat implements IPasteCompat {
     @Override
-    public String doPaste() {
+    public String doPaste(ChatDraft screen, ChatImageConfig config) {
         try {
-            Transferable trans = Toolkit.getDefaultToolkit().getSystemClipboard().getContents(null);
-            if (trans == null) return null;
-            if (trans.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
-                StringBuilder sb = new StringBuilder();
-                Object object = trans.getTransferData(DataFlavor.javaFileListFlavor);
-                if (object instanceof List<?>) {
-                    for (Object o : (List<?>) object) {
-                        sb.append(getImageCICode(o));
+            Transferable clipboard = Toolkit.getDefaultToolkit().getSystemClipboard().getContents(null);
+            if (clipboard == null) return null;
+            List<Path> paths = new ArrayList<>();
+            if (clipboard.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
+                Object files = clipboard.getTransferData(DataFlavor.javaFileListFlavor);
+                if (files instanceof List<?>) {
+                    for (Object entry : (List<?>) files) {
+                        if (entry instanceof File) paths.add(((File) entry).toPath());
                     }
-                    return sb.toString();
                 }
-            } else if (trans.isDataFlavorSupported(DataFlavor.imageFlavor)) {
-                Object object = trans.getTransferData(DataFlavor.imageFlavor);
-                return getImageCICode(object);
+            } else if (clipboard.isDataFlavorSupported(DataFlavor.imageFlavor)) {
+                Object image = clipboard.getTransferData(DataFlavor.imageFlavor);
+                if (!(image instanceof BufferedImage)) return null;
+                return screen.chatimage$controller().pasteImage(screen, (BufferedImage) image, config);
             }
-        } catch (IOException | UnsupportedFlavorException | IllegalStateException e) {
-            ChatImage.LOGGER.warn(e.getMessage());
-        }
-        return null;
-    }
-
-    private static final String TempFileType = "png";
-
-    private String getImageCICode(Object object) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        if (object instanceof File) {
-            sb.append("[[CICode,url=file:///").append(((File) object).getPath()).append("]]");
-        } else if (object instanceof BufferedImage) {
-            BufferedImage image = (BufferedImage) object;
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ImageIO.write(image, TempFileType, baos);
-            byte[] byteArr = baos.toByteArray();
-            CLIENT_ADAPTER.checkCachePath();
-            String fileName = #kituin$ChatImageConfig#.cachePath + "/" + DigestUtils.md5Hex(byteArr) + "." + TempFileType;
-            File outputfile = new File(fileName);
-            ImageIO.write(image, TempFileType, outputfile);
-            sb.append("[[CICode,url=file:///").append(outputfile.getAbsolutePath()).append("]]");
-        } else {
+            String text = PasteToolkit.format(paths, config.pasteImageUseCicode);
+            return text.isEmpty() ? null : screen.chatimage$selection(text, config.autoUseFileName);
+        } catch (IOException | UnsupportedFlavorException | HeadlessException | IllegalStateException | SecurityException e) {
+            ChatImageCodeInstance.LOGGER.warn("Clipboard image unavailable: {}", e.getClass().getSimpleName());
             return null;
         }
-        return sb.toString();
     }
 }

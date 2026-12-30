@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "chatimage.tests.input",
+  "plugin": "chatimage.tests.ChatImageInputPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["ChatImageInputVanilla", "ChatImageInputAwt"],
+  "injectors": { "defaultRequire": 1 }
+}

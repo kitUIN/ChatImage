@@ -8,6 +8,10 @@ on:
     paths:
       - 'fabric/**'
       - 'origin/**'
+      - 'version-overlays/**'
+      - 'code_version.txt'
+      - 'version.txt'
+      - '.idea/ModAliasState.xml'
   pull_request:
     paths:
       - 'fabric/**'
@@ -18,6 +22,7 @@ on:
       - 'init.sh'
       - 'jdk_rules.sh'
       - 'matrix.sh'
+      - '.idea/ModAliasState.xml'
       - '.github/workflows/test_fabric.yml'
 permissions:
   contents: read

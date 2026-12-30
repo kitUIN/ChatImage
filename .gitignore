@@ -1,5 +1,17 @@
 .gradle
 build/
+/ChatImage-jar/
+/tests/.local/
+
+# ModMultiVersion outputs. Only target declarations and the Forge wrappers are inputs.
+/bukkit/bukkit-*/*
+/fabric/fabric-*/*
+/forge/forge-*/*
+/neoforge/neoforge-*/*
+!/*/*-*/.placeholder
+!/*/*-*/support_version.txt
+!/forge/forge-*/gradle/
+
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/

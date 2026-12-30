@@ -1,32 +1,32 @@
 <div align="right">
-🌍<a href="https://github.com/kitUIN/ChatImage/blob/fabric-1.19.3/README_EN.md">English</a> / 中文
+🌍<a href="README_EN.md">English</a> / 中文
 </div>
 
 <p align="center">
-  <img src="https://github.com/kitUIN/ChatImage/assets/68675068/97d44fa0-ce85-4f6e-9ea9-91bbf7240fea" width="350" height="220" alt="ChatImage"></a>
+  <img src="https://github.com/kitUIN/ChatImage/assets/68675068/97d44fa0-ce85-4f6e-9ea9-91bbf7240fea" width="350" height="220" alt="ChatImage">
 </p>
 <div align="center">
 
 # ChatImage
 
-✨ 在Minecraft聊天栏中显示图片 ✨
+✨ 在 Minecraft 聊天栏中显示图片 ✨
 
 </div>
 <p align="center">
   <a>
     <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
   </a>
-  <a >
-    <img src="https://img.shields.io/badge/Forge-1.16--1.20-blue?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAA7VBMVEUdLUEcLEAbKz8aKj4sO04zQlQzQVM0QlQ2RFY2RVYlNEgqOUx0fouPl6GNlZ+Fjpl/iJO7wMbe4ePU19vLz9TEyM6dpK2Gjpk9S1weLkJZZXPS1dn////4+fni5Ofv8fL+/v7o6euDjJc1Q1UfL0MeLUEaKj+WnafX2t7j5ef19fb39/hyfIgbLEAbK0AvPlA3RVd3gY35+frX2t0rOk0nNkp8hZH4+Pnp6+1kb30oN0q3vMPg4uX3+Pjl5+nY296zub8+TF3JzdKTm6ReaXhTX25daXeLk57Hy9A8SlsgMEMrOkwkM0cjMkYgL0P3AqTmAAAAAWJLR0QcnARBBwAAAAd0SU1FB+AJFRIdHqqGUp8AAACMSURBVBjTY2AgFzBCAYjNxMzMzMjCysbKys7BycXAwM3Dy8cvICgkLCIqKCYuwcQgKSUtIysnLyOjoKikrKIK1KLGqa6hqSUjo62jqwcxUI9B38DQSMbYhAluB5OpmbmMhaUVI8xOFmsbOVs7ewcTqAiTo5Ozi6ubu4cnTJOXtw/QMb7cfgiHIpEEAQAlIg2L5ZmkuQAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAxNi0wOS0yMVQxODoyOTozMCswMjowMOts9rwAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMTYtMDktMjFUMTg6Mjk6MzArMDI6MDCaMU4AAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAFd6VFh0UmF3IHByb2ZpbGUgdHlwZSBpcHRjAAB4nOPyDAhxVigoyk/LzEnlUgADIwsuYwsTIxNLkxQDEyBEgDTDZAMjs1Qgy9jUyMTMxBzEB8uASKBKLgDqFxF08kI1lQAAAABJRU5ErkJggg==" alt="forge">
+  <a>
+    <img src="https://img.shields.io/badge/Forge-395879" alt="Forge">
   </a>
   <a>
-    <img src="https://img.shields.io/badge/Fabric-1.16--1.21-blue?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAASCAYAAACEnoQPAAAAAXNSR0IArs4c6QAAAgVJREFUOE9jZCAALEy0/p84c40RmzKsgjCFII2L53QxxKaUMTD//St99PzNZ8iGENQ8d1obw4SpCxjuP3oc/fXT18vHz964DDOAoOa+jmoGURF+hrySFoZ3Hz4vOnnmajxBzchObqkrYpCRFmM4fuo8w8y5KxlgYYBhs7WhutRfZuanMBtBtoD8XF6YxiAhIcogIswP5oMMQNFsaaJZyi/A75WWGOagrqrE8P37TwZ+fm6Gy1dvMWzfdZhBTkaSwcnekqG4qp3hPyPDThTN5ibaC4UEeOMm9dSAvfX6zUewf0EA5Gd5ORmGkAAPhpqmPrAYXDPIj+nJ4Qw2lsYoUQoyAAS+f//BcP7iVYY1G3YweLg5M+zYtReiGRY4IPa/f/8Y3r77DLcRJPbw0QuwARcuXQNrBgGwn0Eay4qyGHS1FLDaCHI2SHNn/yyGT5+/okYVSHNBTgqDuoosAzsHGwMrCzPYkI8fvzJ8/wEJsKPHzzOs27jzwJcvX7YdP3O9Gx7PIM1JcSEMIiJiDDLSIgyC/DxwF8CcCwognMkTZgAvLx8DDzc3g4aaLNgAkGaQRoIZA2SAnbUpg5qqIoOQkAgDHw8HXo0oUWVppO0uJilSwsPN6eLiZMOwb/8xhtt3H+C0FUUziANKJNxc7HERIT4M8xatgUcJSjQgcXCmbVhc4tIIEgcAl83Xiz8XILwAAAAASUVORK5CYII=" alt="fabric">
+    <img src="https://img.shields.io/badge/Fabric-527551" alt="Fabric">
   </a>
   <a>
-    <img src="https://img.shields.io/badge/NeoForge-1.20--1.21-blue?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAxlBMVEUAAAB0dICJjZMYGyFSNCBYVVZlZGZyXFV6UER6fIaCVkSCeHSCg42FfHiFh4+KgXyPhoKiqaulbl6nrrKpkoqrVDWrdWWueWmvtreyuruzWjK3v7+5fGm9gWS+ycm/dWC/hWjBh3jDzs3FZjHJ09PKbjTK1dPPs7/P2trY5OPafDDalWTioXLs498SFBklKTJlUkx0dH+KjZOMcGefpKijTTapr7K8xsa+YDPGorjG0NDU397Wcy7lizbl8fDm2NL9+/v///97b+YiAAAALnRSTlMAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAhlBwPgAAAAFiS0dEQYnebE4AAAKLSURBVHja7ZvbUlNBEEWD4o0oSlAUVFS8ogJBOScq8fL/X+XDXvOwp6amToLEoarXG53uzpqp6jkXKqNR0AjXVk4m8GXlhEAINCPAUGwZ2wPYuiBpGvE5N34N4PyCpI0IgRBoReBQPBVvxAfngfFOHIj7xkERmvNXJsCyejETP5ypQZBU/2xWxJuHQAi0JsDg7Qpy9uGeuCVcgBSCpIxFJvBElAV8zVkl3b8KF/Dd8ZRZjRAIgdYEuETtG0zTmOF6KOj+2CBIik/juDiN5fsB34ipr+u3INgZBEnxjZgWz6MQCIEQKJ8Dfh2+DYz1e0HwkUGQFApS/ZBzoHhYZcv7Lgh+MwiSkm3SAkdxCIRAowIb4oXYE28NgqRQUBZYYgx9sXPx0yBY3JZuyEEUAiHQpkC61L02agKemeqXFsjW7BQFnFQfAiFwBQWeizROn8Un4QIfBUFSKEj1tFtAIFv5H8E9twv4mkmhINuJEAiBRgXuiOoY0u+moKvPH5BCQap/KXjiRIAvHp2K6kFEvxMxr0AKBaneX6ghwBeHQAi0JsBz245IY3Qkrovi/SdBUihIH/I6l3/HVAX4kNvp7Hg5FsU7cIKk+JE1p11vhEAItC0wEbx32eNWc13UxpAUClI97RYQ8I3o5kvSFZceAiFwFQV84njwWzeyp0HxzwT8zOFif2xkdwD+kioEQiAElhbgMjrx/1HyXTcMgp45KV6HFxDId0L4w7o/kHtmXyMEQqA1AZ5KN0VfHkfxSjwzCHpm1sabZwIerap3FYasOQRCoG2Bu6LaZ1KhWujNywJnor8UvHkIhEAzAmuCKxWTsnkpeHO+OP3k7HTlZL+2C4EQ+O8CaysnfmzeCn8BujwDqaYp4wAAAAAASUVORK5CYII="  alt="neoforge"/>
+    <img src="https://img.shields.io/badge/NeoForge-cc6938" alt="NeoForge">
   </a>
-  <a >
-    <img  src="https://img.shields.io/github/v/release/kitUIN/ChatImage" alt="release">
+  <a>
+    <img src="https://img.shields.io/github/v/release/kitUIN/ChatImage" alt="release">
   </a>
 </p>
 <p align="center">
@@ -39,120 +39,64 @@
   <a href="https://modrinth.com/mod/chatimage">⬇️Modrinth</a>
 </p>
 
+> [!WARNING]
+> Forge 构建最高对应 Minecraft 1.20.3，更新的游戏版本请选用 Fabric 或 NeoForge。
 
+## 快速上手
 
-> [!WARNING]  
-> 
-> 不再支持Forge 1.20.4之后版本
+[2.0.0 更新日志](https://chatimage.kituin.fun/zh/2.0.0/releases/) · [从 1.x 升级](https://chatimage.kituin.fun/zh/2.0.0/start/upgrade/)
 
-<!-- TOC -->
-* [ChatImage](#chatimage)
-  * [快速开始](#快速开始)
-  * [兼容性](#兼容性)
-  * [额外支持](#额外支持)
-  * [规范](#规范)
-  * [使用命令发送 [[CICode]]](#使用命令发送-cicode)
-  * [配置文件设置](#配置文件设置)
-  * [支持方法](#支持方法)
-  * [支持格式](#支持格式)
-  * [参与项目](#参与项目)
-<!-- TOC -->
+装好 ChatImage 后，进游戏在聊天栏发送下面这行文字，再按 `T` 打开聊天，把鼠标移到绿色的 `[小屋]` 上就能看到图片：
 
-## 快速开始
+```text
+[[CICode,url=https://blog.kituin.fun/img/bg.png,name=小屋]]
+```
 
-聊天框输入 `[[CICode,url=https://blog.kituin.fun/img/bg.png,name=Image]]` 或者图片链接  即可自动转换为图片  
+- **支持的图片**：除了常见静图外，还支持 GIF 以及静态、动态 WebP。
+- **发送本地图片**：把图片直接拖进聊天栏或粘贴进来，按回车上传（macOS 目前需要拖入文件）；上传途中按 `Esc` 可以取消并保留草稿。
+- **联机要求**：ChatImage 2.0.0 的本地图片传输使用 [V2 协议](docs/ChatImage-Protocol-V2.md)，需要发图端、服务端和看图端同时支持 V2。服务端没装时，普通聊天和 HTTP(S) 图片链接依然可以正常使用。另外，同服里只要拿到图片引用（`ci://`）的玩家都可以请求原图，发私人截图前记得裁掉敏感信息。
+- **快捷设置**：游戏中按 `End` 打开设置界面。
+  - **动图倍速（`gifRate`）**：同时控制 GIF 和动态 WebP 的播放速度，默认 `1.0` 为原速（`0.5` 半速、`2.0` 双倍速），滑块范围 `0.10×`–`4.00×`、步进 `0.05×`。旧配置里的 `gifSpeed` 会自动按原速度换算，并在下次保存时转为 `gifRate`。
+  - **自动使用文件名**：默认关闭。开启后，拖入或粘贴 `海边.日落.png` 会自动在 CICode 中填入可编辑的 `海边.日落`（其他玩家也能看到这个名字）。直接粘贴剪贴板截图、使用裸引用，或加上文件名后消息超长时，仍会使用默认名称。
 
-支持显示GIF,本地图片
+更多用法请看文档站：[交互指南](https://chatimage.kituin.fun/zh/latest/guide/network-images/) · [安装与依赖](https://chatimage.kituin.fun/zh/latest/start/install/) · [配置说明](https://chatimage.kituin.fun/zh/latest/reference/config/) · [兼容性](https://chatimage.kituin.fun/zh/latest/compatibility/) · [常见问题](https://chatimage.kituin.fun/zh/latest/faq/)（也可以[在本地运行或维护双语文档站](website/README.md)）。
 
-![quick](https://github.com/kitUIN/ChatImage/assets/68675068/e2007819-850f-4a0d-b0e1-6ea2541c8704)
+## 服务端与插件服
 
-(图片来自画师[甘城なつき](https://www.pixiv.net/users/3036679))
+- **Bukkit 插件服**：把 `ChatImage-2.0.0+1.16.5+bukkit.jar` 放进服务端的 `plugins/` 目录重启即可。插件基于 1.16.5 API，只负责 V2 附件收发，不会改动聊天格式；玩家仍然需要安装支持 V2 的客户端模组才能收发本地图片。
+- **混合端（CatServer、Mohist 等）**：只装一份服务端实现就够了。如果 Bukkit 插件在启动时检测到已经加载了 ChatImage 模组，会自动打警告并停用自己，把附件交给模组处理；仅装了 Forge 而没装 ChatImage 模组时，插件会正常工作。
 
-## 兼容性
+### 附件大小与缓存配置
 
-- ✅[Chat Heads (Mod)](https://modrinth.com/mod/chat-heads)
-- ✅[McBot🔗 (Mod)](https://modrinth.com/mod/mcbot)
-- ✅[ChatBridge - CQCode](https://github.com/TISUnion/ChatBridge)
-- ✅[NoChatReports (Mod)](https://modrinth.com/mod/no-chat-reports)
-- ✅[ChatBridge - CQCode](https://github.com/TISUnion/ChatBridge)
-- ✅[QueQiao](https://github.com/17TheWord/QueQiao)
-- ✅[mc-plugin - Yunzai](https://github.com/CikeyQi/mc-plugin)
-- ✅️[Styled Chat (Mod)](https://www.curseforge.com/minecraft/mc-mods/styled-chat)
-- ✅[fuji (Mod)](https://modrinth.com/mod/fuji)
-- ✅[Leaves (Server)](https://github.com/LeavesMC/Leaves)
+模组服使用 `config/chatimageconfig.json`，Bukkit 插件使用 `plugins/ChatImage/chatimageconfig.json`，服务端启动时读取：
 
-## 额外支持
+```json
+{
+  "MaxFileSize": 10240,
+  "serverCache": {
+    "directory": "ChatImageCache/server",
+    "maxFiles": 1000
+  }
+}
+```
 
-- [CQCode](https://docs.go-cqhttp.org/cqcode/#%E8%BD%AC%E4%B9%89)识别
-- 图片Url(后缀为png!thumbnail|bmp|png|jpe?g|gif|ico),同时支持携带params
-- 支持[/tellraw](https://zh.minecraft.wiki/w/%E5%91%BD%E4%BB%A4/tellraw?variant=zh-cn)指令的 Json 格式(由[ActionLib](https://github.com/kitUIN/ActionLib)提供)
-- 支持[成书](https://zh.minecraft.wiki/w/%E6%88%90%E4%B9%A6?variant=zh-cn)内显示(由[ActionLib](https://github.com/kitUIN/ActionLib)提供)
-- 支持[hoverEvent.show_text](https://zh.minecraft.wiki/w/Tutorial:%E6%96%87%E6%9C%AC%E7%BB%84%E4%BB%B6?variant=zh-cn)中的CICode转换
+- **`MaxFileSize`**：单位为 KiB，默认 10 MiB，V2 协议硬上限为 16 MiB。联机上传受服务端上限控制（换服不会改写你的本地设置）；在客户端调低“文件上限”会立刻限制下载，调高接收上限需要重连，调整单人世界上传上限需要重进世界。遇到不支持分别协商上传/接收上限的旧版 V2 时，双向会取双方较小值。
+- **`directory`**：可填绝对路径，或相对于服务端工作目录的路径。校验通过后，服务端会直接以 `ci://` 后面的内容作为文件名存盘。外部工具可以只读访问原图，不要删改里面的 `.chatimage` 索引目录。
+- **`maxFiles`**：可设为 `1` 到 `32768`，每个有效引用计 1 个文件。附件最长保留 24 小时，已提交内容总占用上限为 512 MiB。超出数量或容量时，服务端会按最近访问时间清理，跳过正在读取或刚上传不到 120 秒的文件；如果一时腾不出空间，会提示繁忙并保留发送者的草稿。注意把数量上限设得足够装下同一条消息里的所有附件。只要还没过期或被清理，发图人离线、服务端重启后依然可以查看。
 
-## 规范
+## 参与开发
 
-本项目使用 [ChatImageCode](https://chatimage.kituin.fun/wiki/chatimage/code) (`[[CICode,<arg>=<value>]]`)
+想了解共享模板、加载器适配和 26.x 覆盖层的目录分工，可以先看[架构与修改入口](docs/Architecture.md)。
 
-| 参数                                                             | 必须 | 类型      | 备注                    |
-|----------------------------------------------------------------|----|---------|-----------------------|
-| [url](https://chatimage.kituin.fun/wiki/chatimage/code/#url)   | 是  | String  | 图片地址(本地文件请使用file:///) |
-| [nsfw](https://chatimage.kituin.fun/wiki/chatimage/code/#nsfw) | 否  | boolean | 是否为nsfw图像             |
-| [name](https://chatimage.kituin.fun/wiki/chatimage/code/#name) | 否  | String  | 在消息栏显示的名称             |
-| pre                                                            | 否  | String  | 前缀(默认`[`)(不能为,)       |
-| suf                                                            | 否  | String  | 后缀(默认`]`)(不能为,)       |
+核心库版本写在 [code_version.txt](code_version.txt) 里。如果用到了尚未发布的版本，请先在同级的 ChatImageCode 仓库切到对应的 `gradle` 分支，用 JDK 17 执行 `./gradlew build publishToMavenLocal`（Windows 下用 `.\gradlew.bat build publishToMavenLocal`）发布到本地 Maven 仓库；远程构建前同样需要确保该版本可用。
 
-- 网络图片 `[[CICode,url=<网络地址>,name=Image]]`
-    - 示例: `[[CICode,url=https://blog.kituin.fun/img/bg.png,name=Image]]`
+游戏内回归测试使用 **ChatImageTestRunner**，目前支持 Windows x64 上的 Minecraft 1.20.1（Forge 47.4.32、Java 17）。[本地测试指南](tests/README.md)介绍了如何用桌面程序或命令行测试当前源码，以及如何为其他版本运行构建检查。
 
-- 本地图片 `[[CICode,url=file:///<绝对路径>,name=Image]]`
-    - 示例: `[[CICode,url=file:///C:\blog\kituin\fun\img\bg.png,name=Image]]`
-
-`nsfw`将决定是否直接显示图片,如果设为`true`,则需要点击才能查看(或者配置文件中开启nsfw模式直接查看)
-
-![nsfw](https://github.com/kitUIN/ChatImage/assets/68675068/33a3531a-0b92-48d3-bcc7-a76907a19979)
-
-![nsfw2](https://github.com/kitUIN/ChatImage/assets/68675068/8f5fd75c-75d5-4550-ab13-e51d361276b6)
-
-
-## 使用命令发送 [[CICode]]
-
-`/chatimage send <display name> <url>`
-
-使用显示名称与Url发送CICode
-
-`/chatimage url <url>`
-
-使用Url发送CICode(使用默认显示名称)
-
-## 配置文件设置
-- 手动配置
-    - 配置文件位于：`.minecraft/conifg/fabric/chatimageconfig.json`
-    - 修改配置文件后，请使用 `/chatimage reload` 重载配置文件
-- 使用按键（默认为`End`键）
-- 使用[Mod Menu](https://github.com/TerraformersMC/ModMenu)，点击配置按钮进行配置
-
-## 支持方法
-
-- [X]  手动输入`CICode`
-- [x]  使用命令发送`CICode`
-- [x]  图片拖拽进聊天栏
-- [ ]  剪切板粘贴
-
-## 支持格式
-- [X] png
-- [X] jpg/jpeg
-- [X] jfif
-- [X] gif
-- [X] ico
-- [X] bmp
-
-## 参与项目
-
-- 环境要求
-  - IntelliJ IDEA Ultimate(建议2023.2.7及以上)
-  - [ModMultiVersion-0.14.0](https://plugins.jetbrains.com/plugin/24872-modmultiversion)及以上
+- **环境要求**
+  - IntelliJ IDEA Ultimate（建议 2023.2.7 及以上）
+  - [ModMultiVersion-0.14.0](https://plugins.jetbrains.com/plugin/24872-modmultiversion) 及以上
   - JDK 21
-- 初始化项目
-  ```bash
-    ./init.ps1
+- **初始化工程**
+  ```sh
+  ./init.ps1
   ```

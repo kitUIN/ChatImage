@@ -1,0 +1,41 @@
+buildscript {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        maven { url = 'https://maven.parchmentmc.org' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.parchmentmc:librarian:1.+'
+    }
+}
+
+plugins {
+    id 'net.minecraftforge.gradle' version '6.+'
+}
+
+apply plugin: 'org.parchmentmc.librarian.forgegradle'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // Both files come from the exact test input. Neither is shipped in this driver.
+    compileOnly files('input/release.jar', 'input/core.jar')
+}
+
+tasks.named('compileJava') {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += '-proc:none'
+}
+
+tasks.named('jar') {
+    manifest.attributes('MixinConfigs': 'chatimage-input.mixins.json')
+    archiveFileName = 'chatimage-test-forge-1.20.1.jar'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    finalizedBy 'reobfJar'
+}

@@ -4,16 +4,26 @@
   "required": true,
   "minVersion": "0.8",
   "package": "io.github.kituin.chatimage.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "refmap": "ChatImage.refmap.json",
   "mixins": [
   ],
   "client": [
+// IF neoforge-1.20.2
+//    "VanillaRegistrationMixin",
+//    "VanillaPayloadMixin",
+// END IF
     "AWTHackMixin",
+// IF < neoforge-1.21.6
+//    "BookViewScreenMixin",
+// END IF
     "ChatComponentMixin",
     "FileDragMixin",
     "GuiGraphicsMixin",
     "ClipboardMixin",
+    "EditBoxAccessor",
+    "CommandSuggestionMixin",
+    "OutgoingChatMixin",
     "ScreenMixin"
   ],
   "injectors": {

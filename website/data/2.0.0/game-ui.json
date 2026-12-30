@@ -1,0 +1,158 @@
+{
+  "zh": {
+    "title": "聊天栏图片显示",
+    "back": "返回",
+    "yes": "是",
+    "no": "否",
+    "on": "开",
+    "off": "关",
+    "seconds": "秒",
+    "warning": "这是一张nsfw图片,点击解除nsfw查看,或者在配置文件关闭NSFW警告",
+    "confirm": "你确定要查看来自以下链接的nsfw图片?",
+    "nsfw": {
+      "label": "NSFW警告",
+      "tooltip": "开:对于nsfw=true的图片进行查看警告\n关:不警告"
+    },
+    "gif": {
+      "label": "动图倍速",
+      "tooltip": "调整 GIF 和动态 WebP 的播放速度。1.00× 为原速，数值越大越快。"
+    },
+    "timeout": {
+      "label": "图片加载超时",
+      "tooltip": "图片加载超时时间,超过后将自动显示加载失败\n范围:3-60s"
+    },
+    "padding": {
+      "label": "图片大小设置",
+      "tooltip": "设置悬浮时图片展示的大小"
+    },
+    "cq": {
+      "label": "识别CQ码",
+      "tooltip": "开启后将识别[CQ:image]"
+    },
+    "uri": {
+      "label": "识别网络图片链接"
+    },
+    "drag": {
+      "label": "拖入使用CICode",
+      "tooltip": "开启时使用CICode,关闭时使用FileUrl"
+    },
+    "image.drag": {
+      "label": "拖入文件检测",
+      "tooltip": "开启时拖入文件将被识别"
+    },
+    "experimental.component": {
+      "label": "跨文本组件识别",
+      "tooltip": "（实验性）识别被聊天插件拆成多段的图片码和图片链接。\n如果聊天格式异常，请尝试关闭此选项。"
+    },
+    "filename": {
+      "label": "自动使用文件名",
+      "tooltip": "拖入或粘贴文件时，将文件名填入 CICode。其他玩家会看到名称，发送前可修改。截图不自动命名。"
+    },
+    "file.size": {
+      "label": "文件上限 (MiB)",
+      "tooltip": "限制本地接收图片和单人世界的附件上传。联机上传以服务器设置为准。"
+    },
+    "left.padding": {
+      "label": "左边距",
+      "tooltip": "图片距离左边框的距离\n范围:0-窗口横向长度的一半"
+    },
+    "right.padding": {
+      "label": "右边距",
+      "tooltip": "图片距离右边框的距离\n范围:0-窗口横向长度的一半"
+    },
+    "top.padding": {
+      "label": "上边距",
+      "tooltip": "图片距离上边框的距离\n范围:0-窗口纵向长度的一半"
+    },
+    "bottom.padding": {
+      "label": "下边距",
+      "tooltip": "图片距离下边框的距离\n范围:0-窗口纵向长度的一半"
+    },
+    "width.limit": {
+      "label": "横向长度限制",
+      "tooltip": "图片纵向长度限制\n范围:1-窗口纵向长度"
+    },
+    "height.limit": {
+      "label": "纵向长度限制",
+      "tooltip": "图片横向长度限制\n范围:1-窗口横向长度"
+    }
+  },
+  "en": {
+    "title": "Chat Image",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "on": "On",
+    "off": "Off",
+    "seconds": "seconds",
+    "warning": "This is a NSFW image, click to remove NSFW to view, or turn off the NSFW warning in the configuration file",
+    "confirm": "Are you sure you want to open the NSFW image from the link below?",
+    "nsfw": {
+      "label": "NSFW Warning",
+      "tooltip": "On: View warnings for \"NSFW=true\" pictures\nOff: No warning"
+    },
+    "gif": {
+      "label": "Playback rate",
+      "tooltip": "Adjust GIF and animated WebP playback. 1.00× is the original speed. Higher values play faster."
+    },
+    "timeout": {
+      "label": "Loading timed out",
+      "tooltip": "Image loading timeout, after exceeding, it will automatically display loading failure\nRange: 3 ~ 60s"
+    },
+    "padding": {
+      "label": "Image size setting",
+      "tooltip": "Set the size of the image display when hovering"
+    },
+    "cq": {
+      "label": "Recognize CQCode",
+      "tooltip": "When turned on, [CQ:image] will be recognized"
+    },
+    "uri": {
+      "label": "Recognize Image Uri"
+    },
+    "drag": {
+      "label": "Drag in With CICode",
+      "tooltip": "On: CICode, Off: FileUrl"
+    },
+    "image.drag": {
+      "label": "Drag File Detection",
+      "tooltip": "Drag files will be recognized when turned on"
+    },
+    "experimental.component": {
+      "label": "Compatible TextComponent",
+      "tooltip": "(Experimental) Used for compatibility with text components in certain special cases.\nIf text formatting errors occur, please try disabling this feature."
+    },
+    "filename": {
+      "label": "Use file names",
+      "tooltip": "Use the file name in CICode when dropping or pasting files. Other players can see the name. You can edit it before sending. Screenshots keep the default name."
+    },
+    "file.size": {
+      "label": "File limit (MiB)",
+      "tooltip": "Limits received images and uploads in local worlds. In multiplayer the server sets the upload limit."
+    },
+    "left.padding": {
+      "label": "Left padding",
+      "tooltip": "The distance between the image and the left border\nRange: 0-half the horizontal length of the window"
+    },
+    "right.padding": {
+      "label": "Right padding",
+      "tooltip": "The distance between the image and the right border\nRange: 0-half the horizontal length of the window"
+    },
+    "top.padding": {
+      "label": "Top padding",
+      "tooltip": "The distance between the picture and the top border\nRange: 0-half the vertical length of the window"
+    },
+    "bottom.padding": {
+      "label": "Bottom padding",
+      "tooltip": "The distance between the picture and the bottom border\nRange: 0-half the vertical length of the window"
+    },
+    "width.limit": {
+      "label": "Horizontal Length Limit",
+      "tooltip": "Picture vertical length limit\nRange: 1 ~ window vertical length"
+    },
+    "height.limit": {
+      "label": "Vertical Length Limit",
+      "tooltip": "Image horizontal length limit\nRange: 1 ~ window horizontal length"
+    }
+  }
+}

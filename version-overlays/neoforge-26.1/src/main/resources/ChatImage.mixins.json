@@ -3,17 +3,15 @@
   "minVersion": "0.8",
   "compatibilityLevel": "JAVA_25",
   "package": "io.github.kituin.chatimage.mixin",
-  "mixins": [
-    "HoverEventMixin"
-  ],
+  "mixins": [],
   "client": [
     "AWTHackMixin",
+    "BookViewScreenMixin",
     "ChatComponentMixin",
     "ClipboardMixin",
+    "EditBoxAccessor",
+    "CommandSuggestionMixin",
     "FileDragMixin",
-    "LocalImageMixin",
-    "HttpImageMixin",
-    "ImageUriMixin",
     "ClientShutdownMixin",
     "DrawContextMixin",
     "ScreenMixin"

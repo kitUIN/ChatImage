@@ -1,0 +1,47 @@
+{
+  "release_source": "docs/ChatImage-Server-Matrix.csv (2.0.0 release IDs in scope)",
+  "releases": [
+    "1.16.5", "1.18", "1.18.1", "1.18.2",
+    "1.19", "1.19.1", "1.19.2", "1.19.3", "1.19.4",
+    "1.20", "1.20.1", "1.20.2", "1.20.3", "1.20.4", "1.20.5", "1.20.6",
+    "1.21", "1.21.1", "1.21.2", "1.21.3", "1.21.4", "1.21.5",
+    "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10",
+    "26.1.2", "26.2", "26.3", "26.4", "26.4.1"
+  ],
+  "builds": [
+    {
+      "mc": "1.20.1", "loader": "forge", "loader_version": "47.4.32",
+      "server": "forge", "build": "47.4.32", "clients": ["47.4.32"],
+      "source": "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json",
+      "checked": "2026-12-29", "stability": "stable", "basis": "1.20.1-recommended",
+      "sha256": "bb9c8b89d6ec14ada5b9c7bd46c9465f6cda655e6dac5a9dd4ebf0d53d0c88c3", "java": 17
+    },
+    {
+      "mc": "1.20.1", "loader": "forge", "loader_version": "47.4.32", "build": "47.4.32",
+      "source": "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json",
+      "checked": "2026-12-29", "stability": "stable", "basis": "1.20.1-recommended",
+      "sha256": "bb9c8b89d6ec14ada5b9c7bd46c9465f6cda655e6dac5a9dd4ebf0d53d0c88c3", "java": 17
+    }
+  ],
+  "locks": [
+    {
+      "mc": "1.20.1", "loader": "forge", "loader_version": "47.4.32", "build": "47.4.32",
+      "sha256": "bb9c8b89d6ec14ada5b9c7bd46c9465f6cda655e6dac5a9dd4ebf0d53d0c88c3",
+      "driver_sha256": "428c5468522221842951f27c604b73f9ee94d24e4e586d55bdb2fcb7b9727278",
+      "dependencies": {
+        "libraries": "88620c62453d73d0c1530b9ecc3c947fa0a7250bb24e39c7da0855814d91dea5",
+        "version": "2fd6966ab8f75942995164e4e50e748e235869145c80a1b40a6b7e8819810fc4",
+        "client": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+        "assets": "710bcc681cb1acccd5c68c30be4a10a8515c52cdf319cd98b2b74ceb57905285",
+        "classpath": "f5c96b83204f41fe05e6a8448d7e42e3e2be0ec61a44e9b88984ef4b8da28d39"
+      }
+    },
+    {
+      "mc": "1.20.1", "loader": "forge", "loader_version": "47.4.32",
+      "server": "forge", "build": "47.4.32",
+      "sha256": "bb9c8b89d6ec14ada5b9c7bd46c9465f6cda655e6dac5a9dd4ebf0d53d0c88c3",
+      "dependencies": {"libraries": "af3170a8d5be7ec733c7ae73bcba7e52dc60f238f8a605f62a5d4aedc2bdf576"}
+    }
+  ],
+  "gaps": []
+}

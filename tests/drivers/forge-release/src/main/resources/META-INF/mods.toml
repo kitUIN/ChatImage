@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="chatimage_test"
+version="1.0.0"
+displayName="ChatImage client test driver"
+description="Runs isolated ChatImage acceptance checks in an explicitly configured test instance."
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.chatimage_test]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.chatimage_test]]
+modId="chatimage"
+mandatory=true
+versionRange="[2.0.0,)"
+ordering="AFTER"
+side="CLIENT"

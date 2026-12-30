@@ -1,8 +1,10 @@
 package io.github.kituin.chatimage.gui;
 
+import io.github.kituin.chatimage.message.MinecraftMessages;
+import io.github.kituin.chatimage.widget.SettingSliderWidget;
+import io.github.kituin.chatimage.settings.SliderSetting;
+
 import io.github.kituin.ChatImageCode.ChatImageConfig;
-import io.github.kituin.chatimage.widget.GifSlider;
-import io.github.kituin.chatimage.widget.TimeOutSlider;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 // IF != fabric-1.16.5
@@ -16,7 +18,7 @@ import net.minecraft.text.*;
 // IF >= fabric-1.20
 //import net.minecraft.client.gui.DrawContext;
 // ELSE
-//import net.minecraft.client.util.math.MatrixStack;
+//import #MatrixStack#;
 // END IF
 // IF fabric-1.16.5
 //import net.minecraft.client.gui.widget.ClickableWidget;
@@ -25,7 +27,7 @@ import net.minecraft.text.*;
 //import net.minecraft.client.gui.widget.GridWidget;
 //import net.minecraft.client.gui.widget.SimplePositioningWidget;
 // END IF
-import static io.github.kituin.chatimage.client.ChatImageClient.CONFIG;
+import static #kituin$ChatImageConfig#;
 import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 
 @Environment(EnvType.CLIENT)
@@ -69,8 +71,8 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 //            button.setMessage(getNsfw(CONFIG.nsfw));
 //            ChatImageConfig.saveConfig(CONFIG);
 //        }).tooltip(Tooltip.of(Text.translatable("nsfw.chatimage.tooltip"))).build());
-//        adder.add(new GifSlider());
-//        adder.add(new TimeOutSlider());
+//        adder.add(new SettingSliderWidget(SliderSetting.GIF, this.width, this.height));
+//        adder.add(new SettingSliderWidget(SliderSetting.TIMEOUT, this.width, this.height));
 //        adder.add(ButtonWidget.builder(Text.translatable("padding.chatimage.gui"), (button) -> {
 //            if (this.client != null) {
 //                setScreen(this.client, new LimitPaddingScreen(this));
@@ -80,11 +82,13 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 //            CONFIG.cqCode = !CONFIG.cqCode;
 //            button.setMessage(getCq(CONFIG.cqCode));
 //            ChatImageConfig.saveConfig(CONFIG);
+//            MinecraftMessages.refresh();
 //        }).tooltip(Tooltip.of(Text.translatable("cq.chatimage.tooltip"))).build());
 //        adder.add(ButtonWidget.builder(getUri(CONFIG.checkImageUri), (button) -> {
 //            CONFIG.checkImageUri = !CONFIG.checkImageUri;
 //            button.setMessage(getUri(CONFIG.checkImageUri));
 //            ChatImageConfig.saveConfig(CONFIG);
+//            MinecraftMessages.refresh();
 //        }).build());
 //        adder.add(ButtonWidget.builder(getDrag(CONFIG.dragUseCicode), (button) -> {
 //            CONFIG.dragUseCicode = !CONFIG.dragUseCicode;
@@ -100,12 +104,19 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 //            CONFIG.experimentalTextComponentCompatibility = !CONFIG.experimentalTextComponentCompatibility;
 //            button.setMessage(getExperimentalTextComponentCompatibility(CONFIG.experimentalTextComponentCompatibility));
 //            ChatImageConfig.saveConfig(CONFIG);
+//            MinecraftMessages.refresh();
 //        }).tooltip(Tooltip.of(Text.translatable("experimental.component.chatimage.tooltip"))).build());
+//        adder.add(ButtonWidget.builder(getEnable("filename.chatimage.gui", CONFIG.autoUseFileName), button -> {
+//            CONFIG.autoUseFileName = !CONFIG.autoUseFileName;
+//            button.setMessage(getEnable("filename.chatimage.gui", CONFIG.autoUseFileName));
+//            CONFIG.save();
+//        }).tooltip(Tooltip.of(Text.translatable("filename.chatimage.tooltip"))).build());
+//        adder.add(new SettingSliderWidget(SliderSetting.FILE_SIZE, this.width, this.height));
 //        adder.add(ButtonWidget.builder(Text.translatable("gui.back"), (button) -> {
 //            if (this.client != null) {
 //                setScreen(this.client, this.parent);
 //            }
-//        }).build(), 2);
+//        }).build());
 // IF > fabric-1.19.3
 //        gridWidget.refreshPositions();
 //        SimplePositioningWidget.setPos(gridWidget, 0, this.height / 3 - 12, this.width, this.height, 0.5F, 0.0F);
@@ -123,8 +134,10 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 //            button.setMessage(getNsfw(CONFIG.nsfw));
 //            ChatImageConfig.saveConfig(CONFIG);
 //        }, getButtonTooltip(createTranslatableComponent("nsfw.chatimage.tooltip"))));
-//        addDrawableWeight(new GifSlider(this.width / 2 + 4, this.height / 4 + 24 + -16, 150, 20, getSliderTooltip(createTranslatableComponent("gif.chatimage.tooltip"))));
-//        addDrawableWeight(new TimeOutSlider(this.width / 2 - 154, this.height / 4 + 48 + -16, 150, 20, getSliderTooltip(createTranslatableComponent("timeout.chatimage.tooltip"))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 + 4, this.height / 4 + 24 - 16, SliderSetting.GIF, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.GIF.tooltip))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 - 154, this.height / 4 + 48 - 16, SliderSetting.TIMEOUT, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.TIMEOUT.tooltip))));
 //        addDrawableWeight(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 48 + -16, 150, 20, createTranslatableComponent("padding.chatimage.gui"), (button) -> {
 //            if (this.client != null) {
 //                setScreen(this.client, new LimitPaddingScreen(this));
@@ -134,11 +147,13 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 //            CONFIG.cqCode = !CONFIG.cqCode;
 //            button.setMessage(getCq(CONFIG.cqCode));
 //            ChatImageConfig.saveConfig(CONFIG);
+//            MinecraftMessages.refresh();
 //        }, getButtonTooltip(createTranslatableComponent("cq.chatimage.tooltip"))));
 //        addDrawableWeight(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 72 - 16, 150, 20, getUri(CONFIG.checkImageUri), (button) -> {
 //            CONFIG.checkImageUri = !CONFIG.checkImageUri;
 //            button.setMessage(getUri(CONFIG.checkImageUri));
 //            ChatImageConfig.saveConfig(CONFIG);
+//            MinecraftMessages.refresh();
 //        }));
 //        addDrawableWeight(new ButtonWidget(this.width / 2 - 154, this.height / 4 + 96 - 16, 150, 20, getDrag(CONFIG.dragUseCicode), (button) -> {
 //            CONFIG.dragUseCicode = !CONFIG.dragUseCicode;
@@ -154,8 +169,16 @@ import static io.github.kituin.chatimage.tool.SimpleUtil.*;
 //            CONFIG.experimentalTextComponentCompatibility = !CONFIG.experimentalTextComponentCompatibility;
 //            button.setMessage(getExperimentalTextComponentCompatibility(CONFIG.experimentalTextComponentCompatibility));
 //            ChatImageConfig.saveConfig(CONFIG);
+//            MinecraftMessages.refresh();
 //        }, getButtonTooltip(createTranslatableComponent("experimental.component.chatimage.tooltip"))));
-//        addDrawableWeight(new ButtonWidget(this.width / 2 - 77, this.height / 4 + 144 + -16, 150, 20, createTranslatableComponent("gui.back"), (button) -> {
+//        addDrawableWeight(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 120 - 16, 150, 20, getEnable("filename.chatimage.gui", CONFIG.autoUseFileName), button -> {
+//            CONFIG.autoUseFileName = !CONFIG.autoUseFileName;
+//            button.setMessage(getEnable("filename.chatimage.gui", CONFIG.autoUseFileName));
+//            CONFIG.save();
+//        }, getButtonTooltip(createTranslatableComponent("filename.chatimage.tooltip"))));
+//        addDrawableWeight(new SettingSliderWidget(this.width / 2 - 154, this.height / 4 + 144 - 16, SliderSetting.FILE_SIZE, this.width, this.height,
+//                getSliderTooltip(createTranslatableComponent(SliderSetting.FILE_SIZE.tooltip))));
+//        addDrawableWeight(new ButtonWidget(this.width / 2 + 4, this.height / 4 + 144 - 16, 150, 20, createTranslatableComponent("gui.back"), (button) -> {
 //            if (this.client != null) {
 //                setScreen(this.client, this.parent);
 //            }

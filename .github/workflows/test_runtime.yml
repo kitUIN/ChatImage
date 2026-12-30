@@ -1,0 +1,49 @@
+name: Runner and protocol tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+      - name: Install test dependencies
+        run: |
+          python -m pip install -r tests/requirements.txt
+          mvn -B -ntp dependency:get -Dartifact=io.netty:netty-buffer:4.1.118.Final
+          mvn -B -ntp dependency:get -Dartifact=com.google.code.gson:gson:2.8.9
+          mvn -B -ntp dependency:get -Dartifact=com.github.luben:zstd-jni:1.5.5-11
+      - name: Resolve the matching packaged core
+        run: |
+          version=$(tr -d '\r\n' < code_version.txt)
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][a-zA-Z0-9.-]+)?$ ]]
+          path="io/github/kituin/ChatImageCode/$version/ChatImageCode-$version.jar"
+          file="$HOME/.m2/repository/$path"
+          mkdir -p "$(dirname "$file")"
+          status=$(curl -sSL --retry 2 -o "$file.tmp" -w '%{http_code}' "https://maven.kituin.fun/releases/$path")
+          case "$status" in
+            200) mv "$file.tmp" "$file" ;;
+            404) echo "::error::Missing required ChatImageCode $version. Protocol checks are blocked."; exit 1 ;;
+            *) echo "Core repository returned HTTP $status" >&2; exit 1 ;;
+          esac
+      - name: Run isolated tests
+        run: |
+          python -B tests/check_runner.py
+          python -B tests/mc.py client-test --all --plan > client-plan.json
+          python -B tests/mc.py server-test --all --plan > server-plan.json

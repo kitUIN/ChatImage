@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+}
+
+def pluginVersion = file('../../version.txt').text.trim()
+def codeVersion = file('../../code_version.txt').text.trim()
+group = 'io.github.kituin'
+version = "${pluginVersion}+${minecraft_version}+bukkit"
+
+repositories {
+    mavenLocal { content { includeModule('io.github.kituin', 'ChatImageCode') } }
+    maven {
+        url = 'https://maven.kituin.fun/releases'
+        content { includeModule('io.github.kituin', 'ChatImageCode') }
+    }
+    maven {
+        url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
+        content { includeModule('org.spigotmc', 'spigot-api') }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    def api = "org.spigotmc:spigot-api:${minecraft_version}-R0.1-SNAPSHOT"
+    compileOnly(api) { transitive = false }
+    implementation "io.github.kituin:ChatImageCode:${codeVersion}"
+
+    testImplementation("${api}:shaded") { transitive = false }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.3'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+}
+
+// ModMultiVersion also generates the shared Minecraft client templates.
+sourceSets.main {
+    java.include 'io/github/kituin/chatimage/bukkit/**'
+    resources.include 'plugin.yml'
+}
+
+compileJava {
+    options.encoding = 'UTF-8'
+    options.release = targetJavaVersion.toInteger()
+}
+
+test {
+    useJUnitPlatform()
+}
+
+processResources {
+    def props = [version: pluginVersion, api_version: api_version]
+    inputs.properties props
+    filesMatching('plugin.yml') { expand props }
+}
+
+jar {
+    archiveBaseName = 'ChatImage'
+    destinationDirectory = file("../../ChatImage-jar/${pluginVersion}")
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from('LICENSE')
+    from({ configurations.runtimeClasspath.collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF'
+    }
+}

@@ -22,7 +22,7 @@
         <entry key="#AbstractTexture#">
           <value>
             <map>
-              <entry key="&gt;= fabric-1.21.5" value="net.minecraft.client.texture.AbstractTexture" />
+              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.client.texture.AbstractTexture" />
               <entry key="&gt;= neoforge-1.21.5" value="net.minecraft.client.renderer.texture.AbstractTexture" />
             </map>
           </value>
@@ -62,8 +62,8 @@
         <entry key="#Button.OnTooltip#">
           <value>
             <map>
-              <entry key="&gt; forge-1.16.5 &amp;&amp; &lt; forge-1.20" value="net.minecraft.client.gui.components.Button.OnTooltip" />
-              <entry key="&gt;= forge-1.20" value="net.minecraft.client.gui.components.Tooltip" />
+              <entry key="&gt; forge-1.16.5 &amp;&amp; &lt; forge-1.19.3" value="net.minecraft.client.gui.components.Button.OnTooltip" />
+              <entry key="&gt;= forge-1.19.3" value="net.minecraft.client.gui.components.Tooltip" />
               <entry key="forge-1.16.5" value="net.minecraft.client.gui.widget.button.Button.ITooltip" />
             </map>
           </value>
@@ -90,7 +90,8 @@
         <entry key="#ChatFormatting#">
           <value>
             <map>
-              <entry key="&gt; forge-1.16.5" value="net.minecraft.ChatFormatting" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.util.Formatting" />
+              <entry key="&gt; forge-1.16.5 || &gt;= neoforge-1.20.2 || &gt;= fabric-26.1" value="net.minecraft.ChatFormatting" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.TextFormatting" />
             </map>
           </value>
@@ -106,8 +107,8 @@
         <entry key="#ClickEvent#">
           <value>
             <map>
-              <entry key="&gt; forge-1.16.5 || &gt;neoforge-1.20.1" value="net.minecraft.network.chat.ClickEvent" />
-              <entry key="&gt;=fabric-1.16.5" value="net.minecraft.text.ClickEvent" />
+              <entry key="&gt; forge-1.16.5 || &gt; neoforge-1.20.1 || &gt;= fabric-26.1" value="net.minecraft.network.chat.ClickEvent" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.text.ClickEvent" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.event.ClickEvent" />
             </map>
           </value>
@@ -133,7 +134,8 @@
             <map>
               <entry key="&gt; forge-1.16.5" value="net.minecraft.network.chat.Component" />
               <entry key="&gt; neoforge-1.20.1" value="net.minecraft.network.chat.Component" />
-              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.text.Text" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.text.Text" />
+              <entry key="&gt;= fabric-26.1" value="net.minecraft.network.chat.Component" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.ITextComponent" />
             </map>
           </value>
@@ -170,6 +172,23 @@
             </map>
           </value>
         </entry>
+        <entry key="#FormattedText#">
+          <value>
+            <map>
+              <entry key="&lt; fabric-26.1" value="net.minecraft.text.StringVisitable" />
+              <entry key="forge-1.16.5" value="net.minecraft.util.text.ITextProperties" />
+              <entry key="&gt; forge-1.16.5 || &gt;= neoforge-1.20.2 || &gt;= fabric-26.1" value="net.minecraft.network.chat.FormattedText" />
+            </map>
+          </value>
+        </entry>
+        <entry key="#ForgeConnection#">
+          <value>
+            <map>
+              <entry key="forge-1.16.5" value="net.minecraft.network.NetworkManager" />
+              <entry key="&gt; forge-1.16.5" value="net.minecraft.network.Connection" />
+            </map>
+          </value>
+        </entry>
         <entry key="#FriendlyByteBuf#">
           <value>
             <map>
@@ -189,8 +208,8 @@
         <entry key="#GuiGraphics#">
           <value>
             <map>
-              <entry key="&gt; forge-1.16.5 &amp;&amp; &lt;= forge-1.19" value="com.mojang.blaze3d.vertex.PoseStack" />
-              <entry key="&gt; forge-1.19" value="net.minecraft.client.gui.GuiGraphics" />
+              <entry key="&gt; forge-1.16.5 &amp;&amp; &lt; forge-1.20" value="com.mojang.blaze3d.vertex.PoseStack" />
+              <entry key="&gt;= forge-1.20" value="net.minecraft.client.gui.GuiGraphics" />
               <entry key="forge-1.16.5" value="com.mojang.blaze3d.matrix.MatrixStack" />
             </map>
           </value>
@@ -200,7 +219,8 @@
             <map>
               <entry key="&gt; forge-1.16.5" value="net.minecraft.network.chat.HoverEvent" />
               <entry key="&gt; neoforge-1.20.1" value="net.minecraft.network.chat.HoverEvent" />
-              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.text.HoverEvent" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.text.HoverEvent" />
+              <entry key="&gt;= fabric-26.1" value="net.minecraft.network.chat.HoverEvent" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.event.HoverEvent" />
             </map>
           </value>
@@ -251,7 +271,8 @@
           <value>
             <map>
               <entry key="&lt; forge-1.18.2" value="net.minecraft.util.math.vector.Matrix4f" />
-              <entry key="&gt;= forge-1.18.2" value="com.mojang.math.Matrix4f" />
+              <entry key="&gt;= forge-1.18.2 &amp;&amp; &lt; forge-1.19.3" value="com.mojang.math.Matrix4f" />
+              <entry key="&gt;= forge-1.19.3" value="org.joml.Matrix4f" />
             </map>
           </value>
         </entry>
@@ -294,7 +315,8 @@
             <map>
               <entry key="&gt; forge-1.16.5" value="net.minecraft.network.chat.MutableComponent" />
               <entry key="&gt; neoforge-1.20.1" value="net.minecraft.network.chat.MutableComponent" />
-              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.text.MutableText" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.text.MutableText" />
+              <entry key="&gt;= fabric-26.1" value="net.minecraft.network.chat.MutableComponent" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.IFormattableTextComponent" />
             </map>
           </value>
@@ -335,11 +357,12 @@
           <value>
             <map>
               <entry key="&lt; fabric-1.19" value="net.minecraft.text.LiteralText" />
-              <entry key="&gt; fabric-1.20" value="net.minecraft.text.PlainTextContent" />
+              <entry key="&gt; fabric-1.20 &amp;&amp; &lt; fabric-26.1" value="net.minecraft.text.PlainTextContent" />
               <entry key="&gt;= fabric-1.19 &amp;&amp; &lt;= fabric-1.20" value="net.minecraft.text.LiteralTextContent" />
               <entry key="&gt;= forge-1.19 &amp;&amp; &lt; forge-1.20.3" value="net.minecraft.network.chat.contents.LiteralContents" />
               <entry key="&gt;= forge-1.20.3" value="net.minecraft.network.chat.contents.PlainTextContents" />
-              <entry key="&gt;= neoforge-1.20.3" value="net.minecraft.network.chat.contents.PlainTextContents.LiteralContents" />
+              <entry key="&gt;= neoforge-1.20.3 &amp;&amp; &lt; neoforge-26.1" value="net.minecraft.network.chat.contents.PlainTextContents.LiteralContents" />
+              <entry key="&gt;= fabric-26.1 || &gt;= neoforge-26.1" value="net.minecraft.network.chat.contents.PlainTextContents" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.StringTextComponent" />
               <entry key="forge-1.18.2" value="net.minecraft.network.chat.TextComponent" />
               <entry key="neoforge-1.20.2" value="net.minecraft.network.chat.contents.LiteralContents" />
@@ -366,8 +389,8 @@
           <value>
             <map>
               <entry key="&lt;= forge-1.16.5" value="net.minecraft.client.gui.screen.IScreen, net.minecraft.client.gui.IRenderable" />
-              <entry key="&lt;= forge-1.19 &amp;&amp; &gt; forge-1.16.5" value="net.minecraft.client.gui.components.Widget" />
-              <entry key="&gt; forge-1.19" value="net.minecraft.client.gui.components.Renderable" />
+              <entry key="&lt; forge-1.19.3 &amp;&amp; &gt; forge-1.16.5" value="net.minecraft.client.gui.components.Widget" />
+              <entry key="&gt;= forge-1.19.3" value="net.minecraft.client.gui.components.Renderable" />
             </map>
           </value>
         </entry>
@@ -390,8 +413,8 @@
         <entry key="#Screen#">
           <value>
             <map>
-              <entry key="&gt; forge-1.16.5" value="net.minecraft.client.gui.screens.Screen" />
-              <entry key="forge-1.16.5" value="net.minecraft.client.gui.screen.Screen" />
+              <entry key="&gt; forge-1.16.5 || &gt; neoforge-1.20.1 || &gt;= fabric-26.1" value="net.minecraft.client.gui.screens.Screen" />
+              <entry key="forge-1.16.5 || &lt; fabric-26.1" value="net.minecraft.client.gui.screen.Screen" />
             </map>
           </value>
         </entry>
@@ -417,7 +440,8 @@
             <map>
               <entry key="&gt; forge-1.16.5" value="net.minecraft.network.chat.Style" />
               <entry key="&gt; neoforge-1.20.1" value="net.minecraft.network.chat.Style" />
-              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.text.Style" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.text.Style" />
+              <entry key="&gt;= fabric-26.1" value="net.minecraft.network.chat.Style" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.Style" />
             </map>
           </value>
@@ -435,7 +459,8 @@
             <map>
               <entry key="&lt; fabric-1.19" value="net.minecraft.text.TranslatableText" />
               <entry key="&gt; neoforge-1.20.1" value="net.minecraft.network.chat.contents.TranslatableContents" />
-              <entry key="&gt;= fabric-1.19" value="net.minecraft.text.TranslatableTextContent" />
+              <entry key="&gt;= fabric-1.19 &amp;&amp; &lt; fabric-26.1" value="net.minecraft.text.TranslatableTextContent" />
+              <entry key="&gt;= fabric-26.1" value="net.minecraft.network.chat.contents.TranslatableContents" />
               <entry key="&gt;= forge-1.19" value="net.minecraft.network.chat.contents.TranslatableContents" />
               <entry key="forge-1.16.5" value="net.minecraft.util.text.TranslationTextComponent" />
               <entry key="forge-1.18.2" value="net.minecraft.network.chat.TranslatableComponent" />
@@ -477,17 +502,25 @@
             </map>
           </value>
         </entry>
-        <entry key="#kituin$addMessageMixin#">
+        <entry key="#kituin$chatLayoutMethod#">
           <value>
             <map>
-              <entry key=" &lt; neoforge-1.20.5" value="addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;ILnet/minecraft/client/GuiMessageTag;Z)V" />
-              <entry key="&lt; fabric-1.19" value="addMessage(Lnet/minecraft/text/Text;IIZ)V" />
-              <entry key="&gt; forge-1.18.2 &amp;&amp; &lt; forge-1.20.5" value="addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;ILnet/minecraft/client/GuiMessageTag;Z)V" />
-              <entry key="&gt;= fabric-1.19" value="addMessage(Lnet/minecraft/text/Text;Lnet/minecraft/network/message/MessageSignatureData;Lnet/minecraft/client/gui/hud/MessageIndicator;)V" />
-              <entry key="&gt;= forge-1.20.5" value="addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V" />
-              <entry key="&gt;= neoforge-1.20.5" value="addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V" />
+              <entry key="&lt;= fabric-1.19" value="addMessage(Lnet/minecraft/text/Text;IIZ)V" />
+              <entry key="&gt; fabric-1.19 &amp;&amp; &lt; fabric-1.20.5" value="addMessage(Lnet/minecraft/text/Text;Lnet/minecraft/network/message/MessageSignatureData;ILnet/minecraft/client/gui/hud/MessageIndicator;Z)V" />
+              <entry key="&gt;= fabric-1.20.5 &amp;&amp; &lt; fabric-26.1" value="addVisibleMessage(Lnet/minecraft/client/gui/hud/ChatHudLine;)V" />
               <entry key="forge-1.16.5" value="addMessage(Lnet/minecraft/util/text/ITextComponent;IIZ)V" />
-              <entry key="forge-1.18.2" value="addMessage(Lnet/minecraft/network/chat/Component;IIZ)V" />
+              <entry key="forge-1.18.2 || forge-1.19" value="addMessage(Lnet/minecraft/network/chat/Component;IIZ)V" />
+              <entry key="(&gt; forge-1.19 &amp;&amp; &lt; forge-1.20.5) || &lt; neoforge-1.20.5" value="addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;ILnet/minecraft/client/GuiMessageTag;Z)V" />
+              <entry key="&gt;= neoforge-1.20.5 &amp;&amp; &lt; neoforge-26.1" value="addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V" />
+            </map>
+          </value>
+        </entry>
+        <entry key="#kituin$wrapComponents#">
+          <value>
+            <map>
+              <entry key="&lt; fabric-26.1" value="Lnet/minecraft/client/util/ChatMessages;breakRenderedChatMessageLines(Lnet/minecraft/text/StringVisitable;ILnet/minecraft/client/font/TextRenderer;)Ljava/util/List;" />
+              <entry key="forge-1.16.5" value="Lnet/minecraft/client/gui/RenderComponentsUtil;wrapComponents(Lnet/minecraft/util/text/ITextProperties;ILnet/minecraft/client/gui/FontRenderer;)Ljava/util/List;" />
+              <entry key="&gt; forge-1.16.5 || &gt;= neoforge-1.20.2" value="Lnet/minecraft/client/gui/components/ComponentRenderUtils;wrapComponents(Lnet/minecraft/network/chat/FormattedText;ILnet/minecraft/client/gui/Font;)Ljava/util/List;" />
             </map>
           </value>
         </entry>
@@ -510,16 +543,16 @@
         <entry key="#kituin$createButtonTooltip#">
           <value>
             <map>
-              <entry key="&lt; forge-1.20" value="createButtonTooltip" />
-              <entry key="&gt;= forge-1.20" value="net.minecraft.client.gui.components.Tooltip.create" />
+              <entry key="&lt; forge-1.19.3" value="createButtonTooltip" />
+              <entry key="&gt;= forge-1.19.3" value="net.minecraft.client.gui.components.Tooltip.create" />
             </map>
           </value>
         </entry>
         <entry key="#sendSystemMessage#">
           <value>
             <map>
-              <entry key="&lt;= forge-1.18.2" value="sendSuccess" />
-              <entry key="&gt; forge-1.18.2" value="sendSystemMessage" />
+              <entry key="&lt;= forge-1.19" value="sendSuccess" />
+              <entry key="&gt; forge-1.19" value="sendSystemMessage" />
             </map>
           </value>
         </entry>

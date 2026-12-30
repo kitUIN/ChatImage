@@ -4,9 +4,16 @@
   "required": true,
   "minVersion": "0.8",
   "package": "io.github.kituin.chatimage.mixin",
-  "compatibilityLevel": "JAVA_8",
+// IF forge-1.16.5
+//  "compatibilityLevel": "JAVA_8",
+// ELSE
+//  "compatibilityLevel": "JAVA_17",
+// END IF
   "refmap": "chatimage.refmap.json",
   "mixins": [
+// IF <= forge-1.19
+//    "ChannelRegistrationMixin"
+// END IF
   ],
   "client": [
     "AWTHackMixin",
@@ -14,6 +21,9 @@
     "ChatComponentMixin",
     "FileDragMixin",
     "ClipboardMixin",
+    "EditBoxAccessor",
+    "CommandSuggestionMixin",
+    "OutgoingChatMixin",
 // IF >= forge-1.20
 //    "GuiGraphicsMixin",
 // END IF

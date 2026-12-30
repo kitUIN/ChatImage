@@ -1,42 +1,38 @@
 package io.github.kituin.chatimage.widget;
 
+import io.github.kituin.chatimage.settings.SliderSetting;
+import static #kituin$ChatImageConfig#;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import #Component#;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-
 import java.util.function.Consumer;
 
-
 @OnlyIn(Dist.CLIENT)
-public abstract class SettingSliderWidget extends AbstractSliderButton {
-    public static final OnTooltip NO_TOOLTIP = (p_93740_, p_93741_, p_93742_, p_93743_) -> {
-    };
+public final class SettingSliderWidget extends AbstractSliderButton {
     protected final OnTooltip onTooltip;
-    protected final double min;
-    protected final double max;
-    protected int position;
+    private final SliderSetting setting;
+    private final int guiWidth;
+    private final int guiHeight;
     protected boolean canTooltip = true;
 
-    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max) {
-        this(x, y, width, height, value, min, max, NO_TOOLTIP);
-    }
-
-    public SettingSliderWidget(int x, int y, int width, int height, int value, float min, float max, OnTooltip tooltip) {
-        super(x, y, width, height, CommonComponents.EMPTY, 0.0);
-        this.min = min;
-        this.max = max;
-        this.value = ((Mth.clamp((float) value, min, max) - min) / (max - min));
-        this.applyValue();
+    public SettingSliderWidget(int x, int y, SliderSetting setting, int guiWidth, int guiHeight, OnTooltip tooltip) {
+        super(x, y, 150, 20, CommonComponents.EMPTY, 0.0);
+        this.setting = setting;
+        this.guiWidth = guiWidth;
+        this.guiHeight = guiHeight;
+        this.value = setting.initialValue(CONFIG, guiWidth, guiHeight);
         this.onTooltip = tooltip;
+        updateMessage();
     }
 
+    @Override
     public void applyValue() {
-        this.position = (int) Mth.lerp(Mth.clamp(this.value, 0.0, 1.0), this.min, this.max);
+        setting.apply(CONFIG, this.value, guiWidth, guiHeight);
     }
 
     public void renderToolTip(GuiGraphics p_283427_, int p_281447_, int p_282852_) {
@@ -56,7 +52,7 @@ public abstract class SettingSliderWidget extends AbstractSliderButton {
     }
 
     public void onRelease(double p_93609_, double p_93610_) {
-        // super.onClick(p_93609_, p_93610_);
+        super.onRelease(p_93609_, p_93610_);
         this.canTooltip = true;
     }
     @OnlyIn(Dist.CLIENT)
@@ -65,5 +61,13 @@ public abstract class SettingSliderWidget extends AbstractSliderButton {
 
         default void narrateTooltip(Consumer<Component> p_168842_) {
         }
+    }
+
+    @Override
+    protected void updateMessage() {
+        #MutableComponent# label = CommonComponents.optionNameValue(Component.translatable(setting.title),
+                Component.literal(setting.displayValue(CONFIG)));
+        if (setting == SliderSetting.TIMEOUT) label.append(" ").append(Component.translatable("seconds.chatimage.gui"));
+        setMessage(label);
     }
 }

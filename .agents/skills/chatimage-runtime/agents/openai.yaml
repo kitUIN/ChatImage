@@ -1,0 +1,4 @@
+interface:
+  display_name: "ChatImage 测试环境"
+  short_description: "检查 JDK 和受影响版本，调度独立的 Minecraft 测试实例"
+  default_prompt: "使用 $chatimage-runtime 检查当前改动，准备合适的版本并调度隔离测试实例。"

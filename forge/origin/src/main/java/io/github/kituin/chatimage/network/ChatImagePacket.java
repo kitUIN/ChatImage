@@ -1,127 +1,148 @@
 package io.github.kituin.chatimage.network;
 
-import com.google.common.collect.Lists;
-import com.google.gson.Gson;
-import io.github.kituin.ChatImageCode.ChatImageFrame;
-import io.github.kituin.ChatImageCode.ChatImageIndex;
+import io.github.kituin.ChatImageCode.protocol.V2;
 import net.minecraft.client.Minecraft;
+// IF <= forge-1.20
+//import java.util.function.Supplier;
+// ELSE
+//import net.minecraftforge.event.network.CustomPayloadEvent;
+// END IF
 
+import static io.github.kituin.chatimage.ChatImage.MOD_ID;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+/** SimpleChannel consumes and restores the V2 version byte as its discriminator. */
+public final class ChatImagePacket {
+    private static #SimpleChannel# c2s;
+    private static #SimpleChannel# s2c;
+    private final byte[] frame;
 
-import static io.github.kituin.ChatImageCode.ChatImageCodeInstance.LOGGER;
-import static io.github.kituin.ChatImageCode.ClientStorage.AddImageError;
-import static io.github.kituin.ChatImageCode.ClientStorage.CLIENT_CACHE_MAP;
-import static io.github.kituin.ChatImageCode.NetworkHelper.mergeFileBlocks;
-import static io.github.kituin.ChatImageCode.ServerStorage.*;
-
-public class ChatImagePacket {
-
-    public static Gson gson = new Gson();
-
-
-    /**
-     * 发送给服务器一连串网络包(异步)
-     * 文件频道
-     *
-     * @param bufs 网络包数据列表
-     */
-    public static void sendFilePackets(List<String> bufs) {
-        for (String buf : bufs) {
-            FileChannel.sendToServer(new FileChannelPacket(buf));
-        }
+    private ChatImagePacket(byte[] frame) {
+        this.frame = frame;
     }
 
-    /**
-     * 尝试从服务器获取图片
-     *
-     * @param url 图片url
-     */
-    public static void loadFromServer(String url) {
-        if (Minecraft.getInstance().player != null) {
-            FileInfoChannel.sendToServer(new FileInfoChannelPacket(url));
-            LOGGER.info("[try get from server]" + url);
-
-        } else {
-            AddImageError(url, ChatImageFrame.FrameError.FILE_NOT_FOUND);
-        }
+    private ChatImagePacket(#FriendlyByteBuf# buffer) {
+        this(PacketBytes.readAfterDiscriminator(buffer));
     }
 
-
-    /**
-     * 服务端接收 图片文件分块 的处理
-     *
-     * @param player #ServerPlayer#
-     * @param res    String
-     */
-    public static void serverFileChannelReceived(#ServerPlayer# player, String res) {
-        ChatImageIndex title = gson.fromJson(res, ChatImageIndex.class);
-        HashMap<Integer, String> blocks = SERVER_BLOCK_CACHE.createBlock(title, res);
-        LOGGER.info("[FileChannel->Server:" + title.index + "/" + title.total + "]" + title.url);
-        if (title.total == blocks.size()) {
-            List<String> names = SERVER_BLOCK_CACHE.getUsers(title.url);
-            if (names == null) return;
-            // 通知之前请求但是没图片的客户端
-            for (String uuid : names) {
-                FileBackChannel.sendToPlayer(new FileInfoChannelPacket("true->" + title.url), player.server.getPlayerList().getPlayer(UUID.fromString(uuid)));
-                LOGGER.info("[echo to client(" + uuid + ")]" + title.url);
-            }
-            LOGGER.info("[FileChannel->Server]" + title.url);
-        }
+    private void write(#FriendlyByteBuf# buffer) {
+        PacketBytes.writeAfterDiscriminator(buffer, frame);
     }
 
-    /**
-     * 客户端接收 下载文件分块 处理
-     *
-     * @param res String
-     */
-    public static void clientDownloadFileChannelReceived(String res) {
-        ChatImageIndex title = gson.fromJson(res, ChatImageIndex.class);
-        HashMap<Integer, ChatImageIndex> blocks = CLIENT_CACHE_MAP.containsKey(title.url) ? CLIENT_CACHE_MAP.get(title.url) : new HashMap<>();
-        blocks.put(title.index, title);
-        CLIENT_CACHE_MAP.put(title.url, blocks);
-        LOGGER.info("[DownloadFile(" + title.index + "/" + title.total + ")]" + title.url);
-        if (blocks.size() == title.total) {
-            mergeFileBlocks(title.url, blocks);
-            LOGGER.info("[DownloadFileChannel-Merge]" + title.url);
-        }
+    private static #SimpleChannel# channel(String name) {
+        return #ChannelBuilder#.named(new #ResourceLocation#(MOD_ID, name))
+// IF <= forge-1.20
+//                .networkProtocolVersion(() -> "2")
+//                .clientAcceptedVersions(version -> true)
+//                .serverAcceptedVersions(version -> true)
+// ELSE
+//                .networkProtocolVersion(2)
+//                .optional()
+// END IF
+                .simpleChannel();
     }
 
-
-    public static void clientFileInfoChannelReceived(String data) {
-        String url = data.substring(6);
-        LOGGER.info(url);
-        if (data.startsWith("null")) {
-            LOGGER.info("[GetFileChannel-NULL]{}", url);
-            AddImageError(url, ChatImageFrame.FrameError.FILE_NOT_FOUND);
-        } else if (data.startsWith("true")) {
-            LOGGER.info("[GetFileChannel-Retry]{}", url);
-            loadFromServer(url);
-        }
+    public static void register() {
+        c2s = channel("v2_c2s");
+        s2c = channel("v2_s2c");
+        c2s.messageBuilder(ChatImagePacket.class, PacketBytes.DISCRIMINATOR, #NetworkDirection#.PLAY_TO_SERVER)
+                .encoder(ChatImagePacket::write).decoder(ChatImagePacket::new)
+// IF < forge-1.19
+//                .consumer(ChatImagePacket::toServer)
+// ELSE
+//                .consumerNetworkThread(ChatImagePacket::toServer)
+// END IF
+                .add();
+        s2c.messageBuilder(ChatImagePacket.class, PacketBytes.DISCRIMINATOR, #NetworkDirection#.PLAY_TO_CLIENT)
+                .encoder(ChatImagePacket::write).decoder(ChatImagePacket::new)
+// IF < forge-1.19
+//                .consumer(ChatImagePacket::toClient)
+// ELSE
+//                .consumerNetworkThread(ChatImagePacket::toClient)
+// END IF
+                .add();
     }
 
-    public static void serverFileInfoChannelReceived(#ServerPlayer# player, String url) {
-        HashMap<Integer, String> list = SERVER_BLOCK_CACHE.getBlock(url);
-        if (list != null) {
-            // 服务器存在缓存图片,直接发送给客户端
-            for (Map.Entry<Integer, String> entry : list.entrySet()) {
-                LOGGER.debug("[GetFileChannel->Client:{}/{}]{}", entry.getKey(), list.size() - 1, url);
-                DownloadFileChannel.sendToPlayer(new DownloadFileChannelPacket(entry.getValue()), player);
-            }
-            LOGGER.info("[GetFileChannel->Client]{}", url);
-            return;
+// IF <= forge-1.20
+//    private boolean toServer(Supplier<#NetworkEvent#.Context> supplier) {
+//        #NetworkEvent#.Context context = supplier.get();
+// IF <= forge-1.19
+//        if (frame.length != 0 && canReplyV2(context.getNetworkManager())) {
+// ELSE
+//        if (frame.length != 0 && (context.getNetworkManager().isMemoryConnection()
+//                || s2c.isRemotePresent(context.getNetworkManager()))) {
+// END IF
+// ELSE
+//    private boolean toServer(CustomPayloadEvent.Context context) {
+//        if (frame.length != 0 && (context.getConnection().isMemoryConnection()
+//                || s2c.isRemotePresent(context.getConnection()))) {
+// END IF
+            context.enqueueWork(() -> receive(context.getSender(), frame));
         }
-        // 通知客户端无文件
-        FileBackChannel.sendToPlayer(new FileInfoChannelPacket("null->" + url), player);
-        LOGGER.error("[GetFileChannel]not found in server:{}", url);
-        // 记录uuid,后续有文件了推送
-        if (player != null) {
-            SERVER_BLOCK_CACHE.tryAddUser(url, player.getStringUUID());
-        }
-        LOGGER.info("[GetFileChannel]记录uuid:{}", player.getStringUUID());
-        LOGGER.info("[not found in server]{}", url);
+        return true;
+    }
+
+// IF <= forge-1.20
+//    private boolean toClient(Supplier<#NetworkEvent#.Context> supplier) {
+//        V2.clientReceive(supplier.get().getNetworkManager(), frame);
+// ELSE
+//    private boolean toClient(CustomPayloadEvent.Context context) {
+//        V2.clientReceive(context.getConnection(), frame);
+// END IF
+        return true;
+    }
+
+    private static void receive(#ServerPlayer# player, byte[] frame) {
+        if (player == null || player.hasDisconnected()) return;
+        // The play listener survives respawn, but never a reconnect with the same UUID.
+        V2.serverReceive(player.connection, frame, reply -> player.server.execute(() -> {
+            #ServerPlayer# target = player.connection.player;
+            if (target.hasDisconnected()) return;
+// IF <= forge-1.19
+//            if (!canReplyV2(target.connection.getConnection())) return;
+// END IF
+// IF <= forge-1.20
+//            s2c.send(#PacketDistributor#.PLAYER.with(() -> target), new ChatImagePacket(reply));
+// ELSE
+//            s2c.send(new ChatImagePacket(reply), #PacketDistributor#.PLAYER.with(target));
+// END IF
+        }));
+    }
+
+// IF <= forge-1.19
+//    private static boolean canReplyV2(#ForgeConnection# connection) {
+//        return connection.isMemoryConnection() || s2c.isRemotePresent(connection)
+//                || V2ChannelRegistration.S2C.isRegistered(connection.channel());
+//    }
+//
+//    private static boolean canSendV2(#ForgeConnection# connection) {
+//        return connection.isMemoryConnection() || c2s.isRemotePresent(connection)
+//                || V2ChannelRegistration.C2S.isRegistered(connection.channel());
+//    }
+// END IF
+
+    public static void connect(PlaySession play) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.getConnection() == null) return;
+        // Other loaders advertise only inbound channels. The server checks S2C before replying.
+        #ForgeConnection# connection = client.getConnection().getConnection();
+// IF <= forge-1.19
+//        if (!play.start(connection, () -> canSendV2(connection))) return;
+// ELSE
+//        if (!play.start(connection, () -> connection.isMemoryConnection() || c2s.isRemotePresent(connection))) return;
+// END IF
+        V2.connect(connection, frame -> client.execute(() -> {
+            if (!play.active(connection) || client.getConnection() == null
+                    || client.getConnection().getConnection() != connection) return;
+// IF <= forge-1.19
+//            if (!canSendV2(connection)) return;
+// ELSE
+//            if (!connection.isMemoryConnection() && !c2s.isRemotePresent(connection)) return;
+// END IF
+// IF <= forge-1.20
+//            c2s.sendTo(new ChatImagePacket(frame), connection, #NetworkDirection#.PLAY_TO_SERVER);
+// ELSE
+//            c2s.send(new ChatImagePacket(frame), connection);
+// END IF
+        }));
     }
 }

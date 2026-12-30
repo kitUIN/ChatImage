@@ -1,7 +1,6 @@
 package io.github.kituin.chatimage.mixin;
 
 import io.github.kituin.chatimage.client.ChatImageClient;
-import io.github.kituin.chatimage.tool.LocalImageAccess;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -37,22 +36,8 @@ public class FileDragMixin {
                                 CallbackInfo ci) {
         if (this.minecraft.gui.screen() instanceof ChatScreen &&
                 this.minecraft.level != null && ChatImageClient.CONFIG.dragImage) {
-            StringBuilder sb = new StringBuilder();
-            for (Path o : paths) {
-                if (ChatImageClient.CONFIG.dragUseCicode) {
-                    sb.append("[[CICode,url=").append(LocalImageAccess.fileUri(o)).append("]]");
-                } else {
-                    if (!sb.isEmpty()) sb.append(" ");
-                    sb.append(LocalImageAccess.fileUri(o));
-                }
-            }
-// IF >= fabric-1.21.9
-            this.minecraft.gui.setScreen(new ChatScreen(sb.toString(), true));
-// ELSE IF fabric-1.16.5
-//            this.client.openScreen(new ChatScreen(sb.toString()));
-// ELSE
-//             this.client.setScreen(new ChatScreen(sb.toString()));
-// END IF
+            String draft = io.github.kituin.chatimage.paste.PasteToolkit.format(paths, ChatImageClient.CONFIG.dragUseCicode);
+            if (!draft.isEmpty()) ((io.github.kituin.chatimage.paste.ChatDraft) this.minecraft.gui.screen()).chatimage$insert(draft);
         }
     }
 }

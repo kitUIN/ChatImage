@@ -1,0 +1,8 @@
+node_modules/
+.generated/
+.vitepress/cache/
+.vitepress/dist/
+.vitepress/dist-preview/
+.vitepress/.temp/
+test-results/
+playwright-report/

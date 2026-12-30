@@ -1,151 +1,139 @@
 package io.github.kituin.chatimage.network;
 
-import com.google.common.collect.Lists;
-import com.google.gson.Gson;
-import io.github.kituin.ChatImageCode.ChatImageFrame;
-import io.github.kituin.ChatImageCode.ChatImageIndex;
+import io.github.kituin.ChatImageCode.protocol.V2;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
-import static io.github.kituin.ChatImageCode.ClientStorage.AddImageError;
-import static io.github.kituin.ChatImageCode.ClientStorage.CLIENT_CACHE_MAP;
-import static io.github.kituin.ChatImageCode.NetworkHelper.mergeFileBlocks;
-import static io.github.kituin.ChatImageCode.ServerStorage.*;
-
-public class ChatImagePacket {
-
-    public static Gson gson = new Gson();
-
-
-    private static final Logger LOGGER = LogManager.getLogger();
-
-    /**
-     * 发送给服务器一连串网络包(异步)
-     * 文件频道
-     *
-     * @param bufs 网络包数据列表
-     */
-    public static void sendFilePackets(List<String> bufs) {
-        for (String buf : bufs) {
 // IF <= neoforge-1.20.3
-//             FileChannel.sendToServer(new FileChannelPacket(buf));
-// ELSE IF < neoforge-1.20.5
-//            PacketDistributor.SERVER.noArg().send(new FileChannelPacket(buf));
-// ELSE
-//            PacketDistributor.sendToServer(new FileChannelPacket(buf));
+//import net.minecraft.resources.ResourceLocation;
+//import net.neoforged.neoforge.network.NetworkRegistry;
+//import net.neoforged.neoforge.network.PlayNetworkDirection;
+//import net.neoforged.neoforge.network.simple.SimpleChannel;
 // END IF
-        }
+
+import static io.github.kituin.chatimage.network.V2Payload.*;
+
+public final class ChatImagePacket {
+// IF <= neoforge-1.20.3
+//    private static SimpleChannel c2s;
+//    private static SimpleChannel s2c;
+//
+//    private static SimpleChannel channel(ResourceLocation name) {
+//        return NetworkRegistry.ChannelBuilder.named(name)
+//                .networkProtocolVersion(() -> "2")
+//                .clientAcceptedVersions(version -> true)
+//                .serverAcceptedVersions(version -> true)
+//                .simpleChannel();
+//    }
+//
+//    public static void register() {
+//        c2s = channel(C2S);
+//        s2c = channel(S2C);
+//        c2s.messageBuilder(V2Payload.class, PacketBytes.DISCRIMINATOR, PlayNetworkDirection.PLAY_TO_SERVER)
+//                .encoder(V2Payload::write).decoder(buffer -> new V2Payload(C2S, PacketBytes.readAfterDiscriminator(buffer)))
+//                .consumerNetworkThread((packet, context) -> {
+//                    var connection = context.getNetworkManager();
+//                    if (packet.frame().length != 0 && (connection.isMemoryConnection() || s2c.isRemotePresent(connection))) {
+//                        context.enqueueWork(() -> receive(context.getSender(), packet.frame()));
+//                    }
+//                })
+//                .add();
+//        s2c.messageBuilder(V2Payload.class, PacketBytes.DISCRIMINATOR, PlayNetworkDirection.PLAY_TO_CLIENT)
+//                .encoder(V2Payload::write).decoder(buffer -> new V2Payload(S2C, PacketBytes.readAfterDiscriminator(buffer)))
+//                .consumerNetworkThread((packet, context) ->
+//                        V2.clientReceive(context.getNetworkManager(), packet.frame()))
+//                .add();
+//    }
+// ELSE IF neoforge-1.20.4
+//    public static void register(#RegisterPayloadHandlerEvent# event) {
+//        var registrar = event.registrar("chatimage").optional();
+//        registrar.play(C2S, buffer -> new V2Payload(C2S, PacketBytes.read(buffer)), handler ->
+//                handler.server((packet, context) -> context.workHandler().execute(() ->
+//                        context.player().ifPresent(player -> receive((ServerPlayer) player, packet.frame())))));
+//        registrar.play(S2C, buffer -> new V2Payload(S2C, PacketBytes.read(buffer)), handler ->
+//                handler.client((packet, context) -> {
+//                    // A delayed payload can outlive its connection's pipeline.
+//                    var inbound = context.channelHandlerContext();
+//                    if (inbound == null || !inbound.channel().isActive()) return;
+//                    V2.clientReceive(inbound.channel(), packet.frame());
+//                }));
+//    }
+// ELSE
+//    public static void register(#RegisterPayloadHandlerEvent# event) {
+//        var registrar = event.registrar("2").optional();
+//        registrar.playToServer(C2S, codec(C2S), (packet, context) ->
+//                receive((ServerPlayer) context.player(), packet.frame()));
+//        registrar.playToClient(S2C, codec(S2C), (packet, context) ->
+//                V2.clientReceive(context.connection(), packet.frame()));
+//    }
+// END IF
+
+    private static void receive(ServerPlayer player, byte[] frame) {
+        if (player == null || player.hasDisconnected()) return;
+        var server = player.getServer();
+        if (server == null) return;
+        var handler = player.connection;
+// IF neoforge-1.20.4
+//        if (!handler.isConnected(S2C)) return;
+// ELSE IF >= neoforge-1.20.5
+//        if (!handler.hasChannel(S2C)) return;
+// END IF
+        V2.serverReceive(handler, frame, reply -> server.execute(() -> {
+            if (handler.player.hasDisconnected()) return;
+            V2Payload packet = new V2Payload(S2C, reply);
+// IF <= neoforge-1.20.3
+//            s2c.send(PacketDistributor.PLAYER.with(() -> handler.player), packet);
+// ELSE IF neoforge-1.20.4
+//            if (handler.isConnected(S2C)) handler.send(packet);
+// ELSE
+//            if (handler.hasChannel(S2C)) PacketDistributor.sendToPlayer(handler.player, packet);
+// END IF
+        }));
     }
 
-    /**
-     * 尝试从服务器获取图片
-     *
-     * @param url 图片url
-     */
-    public static void loadFromServer(String url) {
-        if (Minecraft.getInstance().player != null) {
-// IF <= neoforge-1.20.3
-//             FileInfoChannel.sendToServer(new FileInfoChannelPacket(url));
-// ELSE IF < neoforge-1.20.5
-//            PacketDistributor.SERVER.noArg().send(new FileInfoChannelPacket(url));
+    public static Object key(Connection connection) {
+// IF neoforge-1.20.4
+//        // This release exposes the inbound channel, not the Connection, in its context.
+//        return connection == null ? null : connection.channel();
 // ELSE
-//            PacketDistributor.sendToServer(new FileInfoChannelPacket(url));
+//        return connection;
 // END IF
-            LOGGER.info("[try get from server]" + url);
-
-        } else {
-            AddImageError(url, ChatImageFrame.FrameError.FILE_NOT_FOUND);
-        }
     }
 
-
-    /**
-     * 服务端接收 图片文件分块 的处理
-     *
-     * @param player ServerPlayer
-     * @param res    String
-     */
-    public static void serverFileChannelReceived(ServerPlayer player, String res) {
-        ChatImageIndex title = gson.fromJson(res, ChatImageIndex.class);
-        HashMap<Integer, String> blocks = SERVER_BLOCK_CACHE.createBlock(title, res);
-        LOGGER.info("[FileChannel->Server:{}/{}]{}", title.index, title.total, title.url);
-        if (title.total == blocks.size()) {
-            List<String> names = SERVER_BLOCK_CACHE.getUsers(title.url);
-            if (names != null) {
-                // 通知之前请求但是没图片的客户端
-                for (String uuid : names) {
-                    ServerPlayer serverPlayer = player.getServer().getPlayerList().getPlayer(UUID.fromString(uuid));
+    public static void connect(PlaySession play) {
+        Minecraft client = Minecraft.getInstance();
+        var handler = client.getConnection();
+        if (handler == null) return;
+        Connection connection = handler.getConnection();
+        Object key = key(connection);
+        // Only the receiving end advertises its channel on non-NeoForge connections.
 // IF <= neoforge-1.20.3
-//             FileBackChannel.sendToPlayer(new FileInfoChannelPacket("true->" + title.url), serverPlayer);
-// ELSE IF < neoforge-1.20.5
-//            serverPlayer.connection.send(new FileInfoChannelPacket("true->" + title.url));
+//        if (!play.start(key, () -> connection.isMemoryConnection() || c2s.isRemotePresent(connection))) return;
+// ELSE IF neoforge-1.20.4
+//        if (!play.start(key, () -> handler.isConnected(C2S))) return;
 // ELSE
-//                    PacketDistributor.sendToPlayer(serverPlayer, new FileInfoChannelPacket("true->" + title.url));
+//        if (!play.start(key, () -> handler.hasChannel(C2S))) return;
 // END IF
-                    LOGGER.info("[echo to client(" + uuid + ")]" + title.url);
-                }
-            }
-            LOGGER.info("[FileChannel->Server]" + title.url);
-        }
-    }
-
-    /**
-     * 客户端接收 下载文件分块 处理
-     *
-     * @param res String
-     */
-    public static void clientDownloadFileChannelReceived(String res) {
-        ChatImageIndex title = gson.fromJson(res, ChatImageIndex.class);
-        HashMap<Integer, ChatImageIndex> blocks = CLIENT_CACHE_MAP.containsKey(title.url) ? CLIENT_CACHE_MAP.get(title.url) : new HashMap<>();
-        blocks.put(title.index, title);
-        CLIENT_CACHE_MAP.put(title.url, blocks);
-        LOGGER.info("[DownloadFile(" + title.index + "/" + title.total + ")]" + title.url);
-        if (blocks.size() == title.total) {
-            mergeFileBlocks(title.url, blocks);
-            LOGGER.info("[DownloadFileChannel-Merge]" + title.url);
-        }
-    }
-
-    public static void serverFileInfoChannelReceived(net.minecraft.server.level.ServerPlayer player, String url) {
-        HashMap<Integer, String> list = SERVER_BLOCK_CACHE.getBlock(url);
-        if (list != null) {
-            // 服务器存在缓存图片,直接发送给客户端
-            for (Map.Entry<Integer, String> entry : list.entrySet()) {
-                LOGGER.debug("[GetFileChannel->Client:{}/{}]{}", entry.getKey(), list.size() - 1, url);
+        V2.connect(key, frame -> client.execute(() -> {
+            if (!play.active(key) || client.getConnection() != handler) return;
+            V2Payload packet = new V2Payload(C2S, frame);
 // IF <= neoforge-1.20.3
-//             DownloadFileChannel.sendToPlayer(new DownloadFileChannelPacket(entry.getValue()), player);
-// ELSE IF < neoforge-1.20.5
-//            player.connection.send(new DownloadFileChannelPacket(entry.getValue()));
-// ELSE
-//                PacketDistributor.sendToPlayer(player, new DownloadFileChannelPacket(entry.getValue()));
+//            if (connection.isMemoryConnection() || c2s.isRemotePresent(connection)) {
+// IF neoforge-1.20.2
+//                if (net.neoforged.neoforge.network.NetworkHooks.isVanillaConnection(connection)) {
+//                    connection.send(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(
+//                            new VanillaPayload(C2S, frame)));
+//                    return;
+//                }
 // END IF
-            }
-            LOGGER.info("[GetFileChannel->Client]{}", url);
-            return;
-        }
-
-        // 通知客户端无文件
-// IF <= neoforge-1.20.3
-//             FileBackChannel.sendToPlayer(new FileInfoChannelPacket("null->" + url), player);
-// ELSE IF < neoforge-1.20.5
-//            player.connection.send(new FileInfoChannelPacket("null->" + url));
+//                c2s.sendTo(packet, connection, PlayNetworkDirection.PLAY_TO_SERVER);
+//            }
+// ELSE IF neoforge-1.20.4
+//            if (handler.isConnected(C2S)) PacketDistributor.SERVER.noArg().send(packet);
 // ELSE
-//        PacketDistributor.sendToPlayer(player, new FileInfoChannelPacket("null->" + url));
+//            if (handler.hasChannel(C2S)) PacketDistributor.sendToServer(packet);
 // END IF
-        LOGGER.error("[GetFileChannel]not found in server:{}", url);
-        // 记录uuid,后续有文件了推送
-        if (player != null) {
-            SERVER_BLOCK_CACHE.tryAddUser(url, player.getStringUUID());
-        }
-        LOGGER.info("[GetFileChannel]记录uuid:{}", player.getStringUUID());
-        LOGGER.info("[not found in server]{}", url);
+        }));
     }
 }

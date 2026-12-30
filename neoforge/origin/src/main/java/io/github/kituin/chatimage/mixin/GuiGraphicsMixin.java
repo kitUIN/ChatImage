@@ -1,15 +1,13 @@
 package io.github.kituin.chatimage.mixin;
 
 import io.github.kituin.ChatImageCode.ChatImageCode;
-import io.github.kituin.ChatImageCode.ChatImageFrame;
-import io.github.kituin.ChatImageCode.ClientStorage;
+import io.github.kituin.chatimage.preview.ImagePreview;
 import io.github.kituin.chatimage.tool.ChatImageStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import #Component#;
-import #HoverEvent#;
 import #MutableComponent#;
 import #Style#;
 import net.minecraft.resources.ResourceLocation;
@@ -78,87 +76,54 @@ public abstract class GuiGraphicsMixin implements net.neoforged.neoforge.client.
     @Final
     private #MatrixStack# pose;
 
+    @Inject(at = @At("HEAD"), method = "renderComponentHoverEffect", cancellable = true)
+    private void chatimage$drawHover(Font font, @Nullable Style style, int x, int y, CallbackInfo ci) {
+        if (style == null) return;
+        ChatImageCode code = ChatImageStyle.resolveHover(style.getHoverEvent());
+        if (code == null) return;
+        ci.cancel();
 
-    @Inject(at = @At("RETURN"),
-            method = "renderComponentHoverEffect")
-    protected void renderComponentHoverEffect(Font p_282584_, @Nullable Style p_282156_, int p_283623_, int p_282114_, CallbackInfo ci) {
-        if (p_282156_ != null && p_282156_.getHoverEvent() != null) {
-            HoverEvent hoverEvent = p_282156_.getHoverEvent();
-// IF >= neoforge-1.21.5
-//            if (!(hoverEvent instanceof ChatImageStyle.ShowImage(ChatImageCode code))) return;
-// ELSE
-//             ChatImageCode code = hoverEvent.getValue(ChatImageStyle.SHOW_IMAGE);
-// END IF
-            if (code != null) {
-                if (CONFIG.nsfw || !code.isNsfw() || ClientStorage.ContainNsfw(code.getUrl())) {
-                    ChatImageFrame frame = code.getFrame();
-                    if (frame.loadImage(CONFIG.limitWidth, CONFIG.limitHeight)) {
-                        int viewWidth = frame.getWidth();
-                        int viewHeight = frame.getHeight();
-                        int i = viewWidth + CONFIG.paddingLeft + CONFIG.paddingRight; // 长度
-                        int j = viewHeight + CONFIG.paddingTop + CONFIG.paddingBottom; // 高度
-                        int left = p_283623_ + 6;
-                        int top = p_282114_ - 6;
-                        int width = guiWidth();
-                        int height = guiHeight();
-                        if (left + i + 6 > width) { // 若超出窗口
-                            left = width - i - 6;
-                        }
-                        if (top + j + 6 > height) { // 若超出窗口
-                            top = height - j - 6;
-                        }
-// IF < neoforge-1.21.6
-//                        this.pose.pushPose();
-// ELSE
-//                        this.pose.pushMatrix();
-// END IF
-                        int finalL = left;
-                        int finalM = top;
-// IF >= neoforge-1.21.2
-//                        TooltipRenderUtil.renderTooltipBackground(((GuiGraphics) (Object) this), finalL, finalM, i, j,
-// IF < neoforge-1.21.6
-//                                 400,
-// END IF
-//                                null);
-// ELSE
-//                         this.drawManaged(() -> {
-//                             TooltipRenderUtil.renderTooltipBackground(((GuiGraphics)(Object)this), finalL, finalM , i, j, 400);
-//                         });
-// END IF
-                        this.pose.translate(0.0F, 0.0F
-// IF < neoforge-1.21.6
-//                                 , 400.0F
-// END IF
-                        );
-                        blit(
-// IF >= neoforge-1.21.6
-//                                net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-// ELSE IF >= neoforge-1.21.2
-//                                 RenderType::guiTextured,
-// END IF
-                                (ResourceLocation) frame.getId(), left + CONFIG.paddingLeft, top + CONFIG.paddingTop, 0, 0, viewWidth, viewHeight, viewWidth, viewHeight);
-
-// IF < neoforge-1.21.6
-//                        pose.popPose();
-// ELSE
-//                        this.pose.popMatrix();
-// END IF
-                        frame.gifLoop(CONFIG.gifSpeed);
-                    } else {
-                        MutableComponent text = (MutableComponent) frame.getErrorMessage(
-                                (str) -> Component.literal((String) str),
-                                (str) -> Component.translatable((String) str),
-                                (obj, s) -> ((MutableComponent) obj).append((Component) s), code);
-                        this.renderTooltip(p_282584_, this.minecraft.font.split(text, Math.max(guiWidth() / 2, 200)), p_283623_, p_282114_);
-                    }
-                } else {
-                    this.renderTooltip(p_282584_, this.minecraft.font.split(Component.translatable("nsfw.chatimage.message"), Math.max(guiWidth() / 2, 200)), p_283623_, p_282114_);
-                }
-
-            }
-
+        ImagePreview preview = ImagePreview.prepare(code, CONFIG, guiWidth(), guiHeight());
+        if (preview.texture == null) {
+            MutableComponent text = preview.message(Component::literal, Component::translatable, MutableComponent::append);
+            renderTooltip(font, minecraft.font.split(text, ImagePreview.wrapWidth(guiWidth())), x, y);
+            return;
         }
 
+        int left = preview.boxLeft(x, guiWidth(), 6);
+        int top = preview.boxTop(y, guiHeight(), 6);
+// IF >= neoforge-1.21.6
+//        pose.pushMatrix();
+// ELSE
+//        pose.pushPose();
+// END IF
+// IF >= neoforge-1.21.2
+//        TooltipRenderUtil.renderTooltipBackground((GuiGraphics) (Object) this,
+//                left, top, preview.boxWidth, preview.boxHeight,
+// IF < neoforge-1.21.6
+//                400,
+// END IF
+//                null);
+// ELSE
+//        drawManaged(() -> TooltipRenderUtil.renderTooltipBackground((GuiGraphics) (Object) this,
+//                left, top, preview.boxWidth, preview.boxHeight, 400));
+// END IF
+// IF < neoforge-1.21.6
+//        pose.translate(0.0F, 0.0F, 400.0F);
+// END IF
+        blit(
+// IF >= neoforge-1.21.6
+//                net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+// ELSE IF >= neoforge-1.21.2
+//                RenderType::guiTextured,
+// END IF
+                (ResourceLocation) preview.texture, preview.imageX(left), preview.imageY(top), 0, 0,
+                preview.width, preview.height, preview.width, preview.height);
+// IF >= neoforge-1.21.6
+//        pose.popMatrix();
+// ELSE
+//        pose.popPose();
+// END IF
+        preview.drawn();
     }
-
 }
