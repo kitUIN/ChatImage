@@ -1,0 +1,25 @@
+// ONEWAY
+// ONLY >= neoforge-26.1
+// RENAME ChatImage.mixins.json
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "package": "io.github.kituin.chatimage.mixin",
+  "mixins": [],
+  "client": [
+    "AWTHackMixin",
+    "BookViewScreenMixin",
+    "ChatComponentMixin",
+    "ClipboardMixin",
+    "EditBoxAccessor",
+    "CommandSuggestionMixin",
+    "FileDragMixin",
+    "ClientShutdownMixin",
+    "DrawContextMixin",
+    "ScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

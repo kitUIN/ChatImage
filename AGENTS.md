@@ -2,11 +2,11 @@
 
 ## ModMultiVersion and Project Structure
 
-ChatImage relies on **ModMultiVersion** for compatibility across Minecraft versions and loaders. Edit templates and overlays. ModMultiVersionTool overwrites generated files in targets such as `forge/forge-1.20/`.
+ChatImage relies on **ModMultiVersion** for compatibility across Minecraft versions and loaders. Edit the source templates. ModMultiVersionTool overwrites generated files in targets such as `forge/forge-1.20/`.
 
 - `origin/src/main/` holds shared Java and resources, including translations under `resources/assets/chatimage/lang/`.
 - Templates in `fabric/origin/`, `forge/origin/`, and `neoforge/origin/` override entire shared files at matching paths.
-- `version-overlays/` holds Minecraft 26.x sources. NeoForge reuses Fabric client code here. Check both loaders after shared changes.
+- Fabric and NeoForge share 26.x client templates in `origin/`. Where implementations differ, `*Legacy.java` and `*26.java` use mutually exclusive `ONLY` conditions and `RENAME` to generate the same class name. Check both loaders after shared changes.
 
 Commit target markers such as `.placeholder` and `support_version.txt`. Exclude generated sources, `ChatImage-jar/`, and `tests/.local/`.
 

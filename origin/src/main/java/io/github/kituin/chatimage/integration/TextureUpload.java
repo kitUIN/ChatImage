@@ -1,3 +1,4 @@
+// ONLY < *-26.1
 package io.github.kituin.chatimage.integration;
 
 import com.mojang.blaze3d.systems.RenderSystem;

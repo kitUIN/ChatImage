@@ -86,7 +86,7 @@ Modded servers read `config/chatimageconfig.json`, while the Bukkit plugin reads
 
 ## Contributing
 
-See the [architecture guide](docs/Architecture.md) (Chinese) for how shared templates, loader integrations and 26.x overlays fit together.
+See the [architecture guide](docs/Architecture.md) (Chinese) for how ModMultiVersion generates each target from shared and loader-specific templates.
 
 The core library version is pinned in [code_version.txt](code_version.txt). When working with an unpublished core version, switch the sibling `ChatImageCode` repository to the matching `gradle` branch and run `./gradlew build publishToMavenLocal` with JDK 17 (`.\gradlew.bat build publishToMavenLocal` on Windows). All targets resolve from your local Maven repo; remote builds need access to the same version.
 

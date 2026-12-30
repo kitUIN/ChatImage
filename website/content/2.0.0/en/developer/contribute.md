@@ -6,7 +6,7 @@ Check [GitHub Issues](https://github.com/kitUIN/ChatImage/issues) first to see i
 
 ## Working on the mod {#build}
 
-1. Grab the matching template files in the [ChatImage repository](https://github.com/kitUIN/ChatImage). ModMultiVersion regenerates target directories from scratch, so edit shared templates, loader templates, or the 26.x overlays rather than generated folders.
+1. Grab the matching template files in the [ChatImage repository](https://github.com/kitUIN/ChatImage). Edit the shared or loader-specific templates. ModMultiVersion regenerates each target from these files. Fabric and NeoForge share the 26.x client templates.
 2. Make sure the mod version and core library version match. If you're building against an unpublished ChatImageCode version, build the matching branch with JDK 17 and publish it to your local Maven repo first.
 3. Run `./init.ps1` (or `bash init.sh`) from the repo root using JDK 21, then switch into a target project and run Gradle `clean build`. Forge 1.20 uses JDK 17, and Minecraft 26.x uses JDK 25.
 4. Whenever you touch version conditions, build targets on both sides of the branch; after changing shared 26.x client code, test both Fabric and NeoForge. You can use the [integration checklist](doc:developer.integration#check) for quick manual verification.

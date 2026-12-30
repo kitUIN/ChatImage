@@ -41,66 +41,6 @@ java {
     withSourcesJar()
 }
 
-// Shared 26.x sources are taken from the Fabric overlays. Only the Fabric
-// client-only markers are stripped, because client-only loading is controlled
-// by NeoForge itself (client mixins / side information).
-def shared26Dir = layout.buildDirectory.dir('generated/shared26')
-
-// Pick the Fabric overlay matching the first two components of the Minecraft
-// version (26.1.2 -> fabric-26.1, 26.4.1 -> fabric-26.4).
-def fabricOverlay = 'fabric-' + project.minecraft_version.tokenize('.')[0..1].join('.')
-
-def syncShared26 = tasks.register('Sync', Sync) {
-    from('src/main/java') {
-        include '**/chatimage/paste/**', '**/chatimage/preview/**', '**/chatimage/message/**',
-                    '**/chatimage/settings/**', '**/chatimage/command/ImageCommands.java',
-                    '**/chatimage/integration/ClientRuntime.java', '**/chatimage/network/PacketBytes.java',
-                    '**/chatimage/network/PlaySession.java', '**/chatimage/mixin/CommandSuggestionMixin.java',
-                    '**/chatimage/mixin/EditBoxAccessor.java', '**/chatimage/tool/ChatImageStyle.java'
-    }
-    from('../../version-overlays/fabric-26.x/src/main/java')
-    from("../../version-overlays/${fabricOverlay}/src/main/java")
-    into(shared26Dir)
-    exclude '**/ChatImage.java'
-    exclude '**/ChatImageClient.java'
-    exclude '**/ChatImageCommand.java'
-    exclude '**/ChatImagePacket.java'
-    exclude '**/ModmenuIntegration.java'
-    filter { String line ->
-        def trimmed = line.trim()
-        if (trimmed == 'import net.fabricmc.api.Environment;' || trimmed == 'import net.fabricmc.api.EnvType;') {
-            return null
-        }
-        if (trimmed.startsWith('@Environment(EnvType.CLIENT)')) {
-            def rest = trimmed.substring('@Environment(EnvType.CLIENT)'.length()).trim()
-            if (rest.isEmpty()) {
-                return null
-            }
-            return line.replace('@Environment(EnvType.CLIENT)', '')
-        }
-        return line
-    }
-}
-
-sourceSets {
-    main {
-        java {
-            setSrcDirs([])
-            srcDir syncShared26
-            srcDir '../../version-overlays/neoforge-26.1/src/main/java'
-        }
-        resources {
-            setSrcDirs([])
-            srcDir '../../origin/src/main/resources'
-            srcDir '../../version-overlays/neoforge-26.1/src/main/resources'
-        }
-    }
-}
-
-tasks.named('compileJava') {
-    dependsOn syncShared26
-}
-
 neoForge {
     // Specify the version of NeoForge to use.
     // Binary patch mode (disableRecompilation) avoids weaker access recompile

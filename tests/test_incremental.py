@@ -53,7 +53,7 @@ class Incremental(unittest.TestCase):
 
     def test_source_and_generation_unknowns_use_conservative_fallback(self):
         for name in ("code_version.txt", "version.txt", ".idea/ModAliasState.xml", ".idea/ModMultiLoaders.xml",
-                     "tool/ModMultiVersionTool-1.2.3.jar", "init.sh", "version-overlays/unknown/X.java",
+                     "tool/ModMultiVersionTool-1.2.3.jar", "init.sh",
                      SHARED + "NewClass.java"):
             with self.subTest(name=name):
                 row = impact(name)
@@ -69,14 +69,17 @@ class Incremental(unittest.TestCase):
         self.assertFalse(impact("forge/forge-1.20/build.gradle"))
         self.assertFalse(impact("fabric/fabric-1.19/.placeholder"))
 
-    def test_both_26x_loaders_minor_boundaries_and_target_filter(self):
-        path = "version-overlays/fabric-26.4/src/main/java/preview/ImagePreview.java"
+    def test_paired_templates_preserve_class_rules_and_target_filter(self):
+        path = SHARED + "integration/NativeImageBackedTexture26_4.java"
         self.assertCountEqual(impact(path), ["fabric-26.4.1", "neoforge-26.4"])
+        self.assertIn("history", impact(path)["fabric-26.4.1"]["client"])
         self.assertFalse(impact(path, targets=["forge-1.20"]))
-        self.assertCountEqual(impact(path.replace("26.4", "26.x")),
-                              ["fabric-26.3", "fabric-26.4.1", "neoforge-26.3", "neoforge-26.4"])
-        self.assertCountEqual(impact("version-overlays/neoforge-26.1/src/main/java/ChatImage.java"),
+        rows = impact(SHARED + "mixin/DrawContextMixin26.java")
+        self.assertCountEqual(rows, ["fabric-26.3", "fabric-26.4.1", "neoforge-26.3", "neoforge-26.4"])
+        self.assertEqual(rows["fabric-26.3"]["client"], ["media", "gif"])
+        self.assertCountEqual(impact("neoforge/" + SHARED + "ChatImage26.java"),
                               ["neoforge-26.3", "neoforge-26.4"])
+        self.assertEqual(list(impact("fabric/" + SHARED + "mixin/DrawContextMixinLegacy.java")), ["fabric-1.20"])
 
     def test_explain_union_and_deduplicate_by_target(self):
         changes = [LANG, LANG, "fabric/" + SHARED + "preview/ImagePreview.java",
@@ -98,7 +101,7 @@ class Incremental(unittest.TestCase):
                                 "bukkit/origin/build.gradle", "bukkit/bukkit-1.16.5/.placeholder",
                                 "website/src/main/java/ChatImage.java", "tests/.local/reports/result.json",
                                 "tests/test_runtime.py", "tests/mc.py", "tests/drivers/network/V2Trace.java",
-                                "tests/drivers/forge-release/README.md", "version-overlays/fabric-26.3/README.md"))
+                                "tests/drivers/forge-release/README.md", "origin/README.md"))
         rows = impact("tests/drivers/forge-release/src/main/java/chatimage/tests/ChatImageWire.java")
         self.assertEqual(list(rows), ["forge-1.20"])
         self.assertFalse(rows["forge-1.20"]["client"])

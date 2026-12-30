@@ -11,7 +11,7 @@ import tempfile
 import time
 import uuid
 
-from mc_env import BUILD_LOADERS, LOCAL, ROOT, VERSIONS, WRAPPER, files, git, overlays
+from mc_env import BUILD_LOADERS, LOCAL, ROOT, VERSIONS, WRAPPER, files, git
 
 CACHE_SCENARIOS = ("history", "attachment")
 SCENARIOS = ("chat", "media", *CACHE_SCENARIOS)
@@ -99,7 +99,7 @@ def reset(target, instances):
 def inputs(target, markers):
     loader = target.split("-")[0]
     paths = files("--cached", "--others", "--exclude-standard", "--",
-                  "origin", f"{loader}/origin", *[f"version-overlays/{d}" for d in overlays(target)], *VERSIONS,
+                  "origin", f"{loader}/origin", *VERSIONS,
                   ".idea/ModAliasState.xml", ".idea/ModMultiLoaders.xml",
                   "tool/ModMultiVersionTool*.jar")
     for name in sorted(paths | markers):
@@ -117,18 +117,17 @@ def sync_project(stage, workspace, relative):
     # outputs, game configuration, worlds and logs across source edits.
     manifest = workspace / "generated.txt"
     previous = set(manifest.read_text(encoding="utf-8").splitlines()) if manifest.exists() else set()
-    # 26.x Gradle source sets also reference sibling directories outside the
-    # generated module. Track them in the same manifest so deleted sources expire.
-    roots = (relative, Path("version-overlays"), Path("origin/src/main/resources"))
-    generated = {p.relative_to(stage).as_posix() for root in roots
-                 for p in (stage / root).rglob("*") if p.is_file()}
+    generated = {p.relative_to(stage).as_posix() for p in (stage / relative).rglob("*") if p.is_file()}
     generated.update(VERSIONS)
     if (stage / "origin/LICENSE").is_file():
         generated.add("origin/LICENSE")
-    prefixes = tuple(root.as_posix() + "/" for root in roots)
-    for name in generated | previous:
+    # Older manifests also tracked external source trees. Retire those entries
+    # without touching files outside the generated module or reading them again.
+    previous = {name for name in previous if not name.startswith(("version-overlays/", "origin/src/main/resources/"))}
+    # Delete stale outputs first, including case-only renames on Windows.
+    for name in sorted(previous | generated, key=generated.__contains__):
         dest = workspace / name
-        allowed = name in VERSIONS or name == "origin/LICENSE" or name.startswith(prefixes)
+        allowed = name in VERSIONS or name == "origin/LICENSE" or name.startswith(relative.as_posix() + "/")
         if not allowed or ".." in Path(name).parts or dest.resolve() != dest:
             raise SystemExit(f"Unexpected generated path: {dest}")
         if name not in generated:

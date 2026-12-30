@@ -1,4 +1,5 @@
 // ONEWAY
+// ONLY < neoforge-26.1
 // RENAME chatimage.mixins.json
 {
   "required": true,

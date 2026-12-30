@@ -2,7 +2,6 @@
 from collections import defaultdict
 import csv
 from pathlib import PurePosixPath
-import re
 
 from clients.forge import SCENARIOS
 import mc_env
@@ -60,7 +59,9 @@ def changed_files(base):
 
 def _rule(path):
     """Narrow only known inputs. Unknown code, packaging and generation changes run everything."""
-    name = path.name.lower()
+    # Match both templates of a RENAME pair to the generated class.
+    variant = mc_env.template_variant(path.as_posix())
+    name = (variant[1] + ".java" if variant else path.name).lower()
     dirs = path.parts[:-1]
     if "resources" in dirs:
         if "lang" in dirs and name.endswith(".json"):
@@ -115,12 +116,6 @@ def _impact(name, targets):
         # Generated code is disposable. Only declarations and target wrappers are inputs.
         if "/".join(path.parts[2:]) not in mc_env.MARKERS:
             return (), None
-    if name.startswith("version-overlays/"):
-        directory = path.parts[1]
-        # affected() intentionally rebuilds all for an unknown overlay. A known
-        # overlay outside a user-supplied target subset must not trigger that fallback.
-        if re.fullmatch(r"fabric-26\.(?:x|\d+)|neoforge-26\.1", directory):
-            return [t for t in targets if directory in mc_env.overlays(t)], _rule(path)
     return mc_env.affected(targets, {name}), _rule(path)
 
 

@@ -25,7 +25,11 @@ public class ClipboardMixin {
 
     @Inject(at = @At("RETURN"), method = "getClipboard", cancellable = true)
     public void getClipboard(CallbackInfoReturnable<String> cir) {
-        Object screen = this.#kituin$clientCurrentScreen#;
+// IF >= *-26.1
+//        Object screen = io.github.kituin.chatimage.tool.SimpleUtil.getScreen(this.minecraft);
+// ELSE
+//        Object screen = this.#kituin$clientCurrentScreen#;
+// END IF
         if (!(screen instanceof ChatDraft)) return;
         String pasteImage = PasteToolkit.paste((ChatDraft) screen, #kituin$ChatImageConfig#);
         if (pasteImage == null) return;

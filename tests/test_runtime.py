@@ -37,15 +37,14 @@ class Selection(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, "server plugin"):
                 mc.main()
 
-    def test_overlay_consumers(self):
+    def test_template_consumers(self):
         targets = ["forge-1.20", "fabric-26.3", "neoforge-26.3", "fabric-26.4.1", "neoforge-26.4.1"]
-        def affected(directory):
-            return mc_env.affected(targets, {f"version-overlays/{directory}/src/main/file"})
-        self.assertEqual(targets[1:3], affected("fabric-26.3"))
-        self.assertEqual(targets[3:], affected("fabric-26.4"))
-        self.assertEqual(targets[1:], affected("fabric-26.x"))
-        self.assertEqual(targets[2::2], affected("neoforge-26.1"))
-        self.assertEqual(targets, affected("unknown"))
+        root = "origin/src/main/java/io/github/kituin/chatimage/"
+        self.assertEqual(targets[3:], mc_env.affected(targets, {root + "integration/NativeImageBackedTexture26_4.java"}))
+        self.assertEqual(targets[1:], mc_env.affected(targets, {root + "mixin/ScreenMixin26.java"}))
+        self.assertEqual(targets[2::2], mc_env.affected(targets, {"neoforge/" + root + "ChatImage26.java"}))
+        self.assertEqual(targets[:1], mc_env.affected(targets, {root + "tool/PreviewClicksLegacy.java"}))
+        self.assertEqual(targets, mc_env.affected(targets, {root + "network/V2Payload.java"}))
 
     def test_jdk_boundaries(self):
         targets = mc_env.projects()
@@ -87,27 +86,45 @@ class Instances(unittest.TestCase):
             delay.assert_called()
         self.assertEqual(mc_project.read_state(state), {"phase": "running"})
 
-    def test_sync_overlay_inputs_and_remove_stale_sources(self):
+    def test_sync_generated_module_and_remove_stale_sources(self):
         stage, workspace = self.local / "stage", self.local / "instance"
         relative = Path("neoforge/neoforge-26.4.1")
-        overlay = Path("version-overlays/fabric-26.x/src/main/java/Test.java")
-        resource = Path("origin/src/main/resources/logo.png")
-        for name in (relative / "gradlew", overlay, resource, "origin/LICENSE", *mc_env.VERSIONS):
+        source = relative / "src/main/java/Test.java"
+        resource = relative / "src/main/resources/logo.png"
+        for name in (relative / "gradlew", source, resource, "origin/LICENSE", *mc_env.VERSIONS):
             path = stage / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"source")
         mc_project.sync_project(stage, workspace, relative)
-        for name in (overlay, resource, "origin/LICENSE"):
+        for name in (source, resource, "origin/LICENSE"):
             self.assertEqual((workspace / name).read_bytes(), b"source")
-        (stage / overlay).unlink()
+        (stage / source).unlink()
         (stage / resource).write_bytes(b"updated")
         world = workspace / relative / "run/saves/test"
         world.parent.mkdir(parents=True)
         world.write_bytes(b"world")
         mc_project.sync_project(stage, workspace, relative)
-        self.assertFalse((workspace / overlay).exists())
+        self.assertFalse((workspace / source).exists())
         self.assertEqual((workspace / resource).read_bytes(), b"updated")
         self.assertEqual(world.read_bytes(), b"world")
+
+    def test_upgrade_manifest_and_case_only_mixin_rename(self):
+        stage, workspace = self.local / "stage", self.local / "instance"
+        relative = Path("neoforge/neoforge-26.4.1")
+        assets = relative / "src/main/resources"
+        (workspace / assets).mkdir(parents=True)
+        (workspace / assets / "chatimage.mixins.json").write_bytes(b"old")
+        manifest = workspace / "generated.txt"
+        manifest.write_text(f"{assets.as_posix()}/chatimage.mixins.json\n"
+                            "version-overlays/fabric-26.x/src/main/java/Test.java\n"
+                            "origin/src/main/resources/logo.png\n", encoding="utf-8")
+        for name in (relative / "gradlew", assets / "ChatImage.mixins.json", *mc_env.VERSIONS):
+            (stage / name).parent.mkdir(parents=True, exist_ok=True)
+            (stage / name).write_bytes(b"new")
+        mc_project.sync_project(stage, workspace, relative)
+        self.assertEqual([p.name for p in (workspace / assets).iterdir()], ["ChatImage.mixins.json"])
+        self.assertEqual((workspace / assets / "ChatImage.mixins.json").read_bytes(), b"new")
+        self.assertNotIn("version-overlays", manifest.read_text(encoding="utf-8"))
 
     def test_preserve_world_on_reset_and_exclude_other_instances(self):
         def world(role):

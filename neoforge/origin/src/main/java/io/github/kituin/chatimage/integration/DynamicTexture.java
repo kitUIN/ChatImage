@@ -1,4 +1,4 @@
-// ONLY >= neoforge-1.21.5
+// ONLY >= neoforge-1.21.5 && < neoforge-26.1
 package io.github.kituin.chatimage.integration;
 
 import com.mojang.blaze3d.platform.NativeImage;

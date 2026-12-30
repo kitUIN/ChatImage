@@ -29,13 +29,17 @@ def target_for(name):
             return parts[1]
 
 
-def input_file(name, target):
+def input_file(name, target, historical=False):
     if name in ROOT_FILES or target_for(name) == target:
         return True
     if re.fullmatch(r"tool/ModMultiVersionTool[^/]*\.jar|\.github/workflows/test_\w+\.yml", name):
         return True
     loader = target.split("-")[0]
-    return (name.startswith(("origin/", f"{loader}/origin/", "version-overlays/"))
+    # A historical snapshot may predate the 26.x template migration.
+    roots = ("origin/", f"{loader}/origin/")
+    if historical:
+        roots += ("version-overlays/",)
+    return (name.startswith(roots)
             and not {".gradle", "build", "run", "out", "saves", "logs"}.intersection(name.split("/")))
 
 
@@ -89,7 +93,7 @@ def main():
     evidence.mkdir()
     source = session / "source"
     fingerprint = hashlib.sha256()
-    for name in sorted(n for n in files if input_file(n, args.target)):
+    for name in sorted(n for n in files if input_file(n, args.target, historical=bool(args.ref))):
         dest = (source / name).resolve()
         if not dest.is_relative_to(source) or "\\" in name or ":" in name:
             raise SystemExit(f"Unexpected source path: {name}")

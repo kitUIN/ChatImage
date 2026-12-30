@@ -3,6 +3,8 @@
 file=$(find tool -name "ModMultiVersionTool*.jar" | head -n 1)
 
 if [ -n "$file" ]; then
+    # Expire the old lowercase resource before generating ChatImage.mixins.json.
+    rm -f -- neoforge/neoforge-26.*/src/main/resources/chatimage.mixins.json
     java -jar "$file" || exit $?
 
     # The generator does not expire outputs of deleted templates.

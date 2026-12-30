@@ -60,32 +60,34 @@ def changed_files(base):
     changes = git("diff", "--name-only", "--no-renames", "-z", ancestor, "--")
     # Generated Gradle projects in the checkout contain many untracked files.
     # Only new templates, markers and tools can enter a generated test project.
-    roots = ["origin", "tool", "version-overlays", ".idea/ModMultiLoaders.xml"]
+    roots = ["origin", "tool", ".idea/ModMultiLoaders.xml"]
     for loader in BUILD_LOADERS:
         roots.extend([loader + "/origin", loader + "/*/.placeholder", loader + "/*/support_version.txt"])
     return {os.fsdecode(p) for p in changes.split(b"\0") if p} | files(
         "--others", "--exclude-standard", "--", *roots)
 
 
-def overlays(target):
-    """Match the source sets in fabric.gradle and NeoForge build_3.gradle."""
-    loader, version = version_key(target)
-    if version[0] != 26 or loader not in ("fabric", "neoforge"):
-        return ()
-    shared = ("fabric-26.x", f"fabric-26.{version[1]}")
-    # The NeoForge entry points still live in the original 26.1 directory.
-    return (*shared, "neoforge-26.1") if loader == "neoforge" else shared
+def template_variant(path):
+    """Return the generated class and version family for paired Java templates."""
+    match = re.fullmatch(r"(?:(fabric|neoforge)/)?origin/src/main/java/.*/(\w+?)(Legacy|26|26_4)\.java", path)
+    return match.groups() if match else None
 
 
 def affected(targets, changes):
     selected = set()
     for path in changes:
-        if path.startswith("version-overlays/"):
-            directory = path.split("/")[1]
-            matches = [target for target in targets if directory in overlays(target)]
-            if not matches:  # New or renamed source sets need a conservative rebuild.
-                return list(targets)
-            selected.update(matches)
+        variant = template_variant(path)
+        if variant:
+            loader, _, family = variant
+            for target in targets:
+                platform, version = version_key(target)
+                if loader and loader != platform:
+                    continue
+                if family == "Legacy":
+                    if version < (26, 1):
+                        selected.add(target)
+                elif platform in ("fabric", "neoforge") and version >= (26, 4 if family == "26_4" else 1):
+                    selected.add(target)
             continue
         if (path in (*VERSIONS, "init.sh", "init.ps1", "jdk_rules.sh", "matrix.sh", "matrix.ps1",
                      ".idea/ModAliasState.xml", ".idea/ModMultiLoaders.xml")

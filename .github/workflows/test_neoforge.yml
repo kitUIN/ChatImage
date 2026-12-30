@@ -8,7 +8,6 @@ on:
     paths:
       - 'neoforge/**'
       - 'origin/**'
-      - 'version-overlays/**'
       - 'code_version.txt'
       - 'version.txt'
       - '.idea/ModAliasState.xml'
@@ -16,7 +15,6 @@ on:
     paths:
       - 'neoforge/**'
       - 'origin/**'
-      - 'version-overlays/**'
       - 'init.sh'
       - 'version.txt'
       - 'code_version.txt'

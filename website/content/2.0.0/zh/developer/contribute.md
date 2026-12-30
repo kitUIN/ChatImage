@@ -6,7 +6,7 @@
 
 ## 修改模组代码与构建 {#build}
 
-1. 在 [ChatImage 仓库](https://github.com/kitUIN/ChatImage) 里找到对应的模板源码。因为 ModMultiVersion 会覆盖重建各个版本的生成目录，请直接修改共享模板、加载器模板或 26.x 覆盖层，不要只改生成目录。
+1. 在 [ChatImage 仓库](https://github.com/kitUIN/ChatImage) 里找到对应的模板源码。ModMultiVersion 会重新生成各个版本的源码。请修改共享模板或加载器模板。26.x 的客户端代码由 Fabric 和 NeoForge 共用。
 2. 确认模组版本和核心库版本匹配。如果你用到的是还没公开发布的 ChatImageCode 版本，先用 JDK 17 构建对应分支并发布到本地 Maven 仓库。
 3. 在仓库根目录用 JDK 21 执行 `./init.ps1`（或 `bash init.sh`）重新生成工程，再切进具体目标目录跑 Gradle `clean build`。注意 Forge 1.20 用 JDK 17，Minecraft 26.x 用 JDK 25。
 4. 改到了版本条件分支时，把条件两侧的目标都编一遍；改了共享的 26.x 客户端代码，则 Fabric 和 NeoForge 两边都要验证。行为自测可以参考[接入检查清单](doc:developer.integration#check)。

@@ -1,3 +1,4 @@
+// ONLY < neoforge-26.1
 package io.github.kituin.chatimage;
 
 import com.mojang.blaze3d.platform.InputConstants;

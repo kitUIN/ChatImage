@@ -3,6 +3,31 @@
   <component name="AliasState">
     <option name="alias">
       <map>
+        <entry key="#ClientCommandSource26#">
+          <value>
+            <map>
+              <entry key="&gt;= fabric-26.1" value="FabricClientCommandSource" />
+              <entry key="&gt;= neoforge-26.1" value="CommandSourceStack" />
+            </map>
+          </value>
+        </entry>
+        <entry key="#kituin$commandFeedback26#">
+          <value>
+            <map>
+              <entry key="&gt;= fabric-26.1" value="sendFeedback" />
+              <entry key="&gt;= neoforge-26.1" value="sendSystemMessage" />
+            </map>
+          </value>
+        </entry>
+        <entry key="#GuiRenderPipeline#">
+          <value>
+            <map>
+              <entry key="&gt;= *-26.4" value="net.minecraft.client.gui.GuiPipeline" />
+              <entry key="&gt;= *-26.3 &amp;&amp; &lt; *-26.4" value="com.mojang.renderpearl.api.pipeline.RenderPipeline" />
+              <entry key="&gt;= *-26.1 &amp;&amp; &lt; *-26.3" value="com.mojang.blaze3d.pipeline.RenderPipeline" />
+            </map>
+          </value>
+        </entry>
         <entry key="#AbstractContainerEventHandler#">
           <value>
             <map>
@@ -261,8 +286,8 @@
         <entry key="#Keyboard#">
           <value>
             <map>
-              <entry key="&gt; forge-1.16.5 || &gt; neoforge-1.20.1" value="net.minecraft.client.KeyboardHandler" />
-              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.client.Keyboard" />
+              <entry key="&gt; forge-1.16.5 || &gt; neoforge-1.20.1 || &gt;= fabric-26.1" value="net.minecraft.client.KeyboardHandler" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.client.Keyboard" />
               <entry key="forge-1.16.5" value="net.minecraft.client.KeyboardListener" />
             </map>
           </value>
@@ -289,8 +314,8 @@
         <entry key="#MinecraftClient#">
           <value>
             <map>
-              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.client.MinecraftClient client" />
-              <entry key="&gt;= forge-1.16.5 || &gt; neoforge-1.20.1" value="net.minecraft.client.Minecraft minecraft" />
+              <entry key="&lt; fabric-26.1" value="net.minecraft.client.MinecraftClient client" />
+              <entry key="&gt;= forge-1.16.5 || &gt; neoforge-1.20.1 || &gt;= fabric-26.1" value="net.minecraft.client.Minecraft minecraft" />
             </map>
           </value>
         </entry>
@@ -406,7 +431,8 @@
           <value>
             <map>
               <entry key="&lt;neoforge-1.21.0" value="new ResourceLocation" />
-              <entry key="&gt;= neoforge-1.21.0" value="ResourceLocation.fromNamespaceAndPath" />
+              <entry key="&gt;= neoforge-1.21.0 &amp;&amp; &lt; neoforge-26.1" value="ResourceLocation.fromNamespaceAndPath" />
+              <entry key="&gt;= *-26.1" value="Identifier.fromNamespaceAndPath" />
             </map>
           </value>
         </entry>
@@ -497,8 +523,8 @@
         <entry key="#kituin$ChatImageConfig#">
           <value>
             <map>
-              <entry key="&gt;= fabric-1.16.5" value="io.github.kituin.chatimage.client.ChatImageClient.CONFIG" />
-              <entry key="&gt;= forge-1.16.5 || &gt; neoforge-1.20.1" value="io.github.kituin.chatimage.ChatImage.CONFIG" />
+              <entry key="&gt;= fabric-1.16.5 || &gt;= neoforge-26.1" value="io.github.kituin.chatimage.client.ChatImageClient.CONFIG" />
+              <entry key="&gt;= forge-1.16.5 || &lt; neoforge-26.1" value="io.github.kituin.chatimage.ChatImage.CONFIG" />
             </map>
           </value>
         </entry>

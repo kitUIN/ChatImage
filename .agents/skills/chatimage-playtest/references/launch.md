@@ -2,7 +2,7 @@
 
 ## 选择范围
 
-- 先看本次 diff 和目标提交中的 `origin/`、`fabric/origin/`、`forge/origin/`、`neoforge/origin/`、`version-overlays/`（若有）及 `code_version.txt`。逐个加载器的改动测该加载器，公共聊天、解码器、资源和网络改动覆盖所有实际引用它的加载器。检查 Gradle 的 sourceSets 和 Sync，某些 NeoForge 覆盖层复用 Fabric 代码。
+- 先看本次 diff 和目标提交中的 `origin/`、`fabric/origin/`、`forge/origin/`、`neoforge/origin/`及 `code_version.txt`。逐个加载器的改动测该加载器，公共聊天、解码器、资源和网络改动覆盖所有实际引用它的加载器。26.x 的客户端模板由 Fabric 和 NeoForge 共用，检查两边生成的有效代码和资源。
 - 未指定版本时，先跑能复现的一个目标。再从受影响的条件分支各选一个代表，优先边界两侧、用户常用版本及最新目标。幂等回归使用相同游戏配置和同种素材，基线与候选各建新实例。明确标注抽样和剩余版本。
 - 以每个版本目录的标记文件、`support_version.txt`、生成后的 `gradle.properties` 和运行日志交叉确认。支持范围里的其他补丁版本需另用对应游戏加载成品验证。Fabric 的 Quilt 发布标签不代表在 Quilt 上运行过。
 - 例如 `forge-1.19.2` 默认运行 1.19.2，`forge-1.20` 运行 1.20.1。已声明支持其他版本时不要用开发环境的默认版本冒充。模板存在条件分支也不表示该分支有构建目录。
@@ -25,13 +25,13 @@ if ($LASTEXITCODE -ne 0 -or !$info.module) { throw '生成失败' }
 $info
 ```
 
-脚本保留共享源码、加载器模板、别名映射、版本标记、工具和覆盖层，执行仓库 `init.sh` / `init.ps1` 使用的 ModMultiVersionTool。默认读取已跟踪文件与未忽略的新源码。直接改在生成目录、忽略文件或本地 Gradle 覆盖里的内容不会带入，先核实改动来源。新建会话时可指定 `--parent` 为仓库外短路径目录，`--java` 为生成器使用的 java 可执行文件。每次都会分配新目录。
+脚本保留共享源码、加载器模板、别名映射、版本标记和工具，执行仓库 `init.sh` / `init.ps1` 使用的 ModMultiVersionTool。默认读取已跟踪文件与未忽略的新源码。直接改在生成目录、忽略文件或本地 Gradle 覆盖里的内容不会带入，先核实改动来源。新建会话时可指定 `--parent` 为仓库外短路径目录，`--java` 为生成器使用的 java 可执行文件。每次都会分配新目录。
 
 生成结果中 `module` 是独立 Gradle 项目，`evidence` 的同级有 `session.json` 和 `source/`。保留输入指纹。实际版本以 `minecraft_version` 为准，`minecraft_version_name` 可能只是产物名的一部分。遇到缺文件、未知模块、未替换的别名或无活动版本时检查 `evidence/generate.log`、`.idea/ModAliasState.xml` 和目标标记，不能借旧目录补齐测试结果。
 
 ## 启动独立快照客户端
 
-根据本次快照 `.github/workflows/test_<loader>.yml` 的规则、`jdk_rules.sh` 和模块 Wrapper 选择 Gradle 运行 JDK。`targetJavaVersion` 表示编译目标。两者可能不同，例如旧版 Fabric 的 Loom 可能需要 JDK 21，26.x 覆盖层可要求 JDK 25。用子进程环境设置 JAVA_HOME 和 PATH，避免修改系统默认值。
+根据本次快照 `.github/workflows/test_<loader>.yml` 的规则、`jdk_rules.sh` 和模块 Wrapper 选择 Gradle 运行 JDK。`targetJavaVersion` 表示编译目标。两者可能不同，例如旧版 Fabric 的 Loom 可能需要 JDK 21，26.x 使用 JDK 25。用子进程环境设置 JAVA_HOME 和 PATH，避免修改系统默认值。
 
 ```powershell
 Push-Location -LiteralPath $info.module

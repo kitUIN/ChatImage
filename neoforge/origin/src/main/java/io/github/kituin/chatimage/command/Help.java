@@ -1,3 +1,4 @@
+// ONLY < neoforge-26.1
 package io.github.kituin.chatimage.command;
 
 import com.mojang.brigadier.Command;

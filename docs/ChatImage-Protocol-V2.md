@@ -63,7 +63,7 @@
 
 `get_file_channel` 在不同版本上甚至承担相反的业务。V2 必须使用独立频道，不向任何 V1 频道发送探测字节。旧频道可用也不能证明对端认识 `ci://`。
 
-当前 V2 入口包括 [Fabric](../fabric/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacket.java)、[Forge](../forge/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacket.java)、[NeoForge](../neoforge/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacket.java) 和 [26.x 共享载荷](../version-overlays/fabric-26.x/src/main/java/io/github/kituin/chatimage/network/V2Payload.java)。使用 SimpleChannel 的版本以 `0x02` 兼作判别码和帧首字节，由 [PacketBytes](../origin/src/main/java/io/github/kituin/chatimage/network/PacketBytes.java) 在解码时还原完整帧。
+26.x 的 [Fabric](../fabric/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacket26.java) 和 [NeoForge](../neoforge/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacket26.java) 使用[共享载荷](../origin/src/main/java/io/github/kituin/chatimage/network/V2Payload.java)。较早版本的入口见 [Fabric](../fabric/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacketLegacy.java)、[Forge](../forge/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacket.java) 和 [NeoForge](../neoforge/origin/src/main/java/io/github/kituin/chatimage/network/ChatImagePacketLegacy.java)。使用 SimpleChannel 的版本以 `0x02` 兼作判别码和帧首字节，由 [PacketBytes](../origin/src/main/java/io/github/kituin/chatimage/network/PacketBytes.java) 在解码时还原完整帧。
 
 ## 3. 用户操作与传输时序
 
@@ -360,8 +360,8 @@ V2 服务端可由模组或 Bukkit 插件提供。模组读取 `config/chatimage
 | `ImageAccess.Draft`、`IClientAdapter` | 草稿校验、选图、异步确认、取消、失败提示与提交 |
 | `V2`、`Peer`、`Transfer`、`AttachmentStore` | 连接隔离、工作队列、流量窗口、临时对象和已提交内容的生命周期 |
 | `ImageCache`、`ImageOriginals` | 继续持有会话原图，提供受限流或临时文件接收入口，避免合并时重复创建完整大数组 |
-| [共享发送入口](../origin/src/main/java/io/github/kituin/chatimage/mixin/OutgoingChatMixin.java) 与 [26.x 发送入口](../version-overlays/fabric-26.x/src/main/java/io/github/kituin/chatimage/mixin/ScreenMixin.java) | 暂缓用户提交、恢复草稿、回到游戏线程发送一次、维持聊天签名和命令语义 |
-| Fabric、Forge、NeoForge 的 `network` 模板与覆盖层 | 注册可选频道、判断连接能力、转交有界字节、处理断线。保留加载器差异，不重复实现协议 |
+| [共享发送入口](../origin/src/main/java/io/github/kituin/chatimage/mixin/OutgoingChatMixin.java) 与 [26.x 发送入口](../origin/src/main/java/io/github/kituin/chatimage/mixin/ScreenMixin26.java) | 暂缓用户提交、恢复草稿、回到游戏线程发送一次、维持聊天签名和命令语义 |
+| Fabric、Forge、NeoForge 的 `network` 模板 | 注册可选频道、判断连接能力、转交有界字节、处理断线。保留加载器差异，不重复实现协议 |
 | [Bukkit 插件](../bukkit/origin/src/main/java/io/github/kituin/chatimage/bukkit/ChatImagePlugin.java) | 检测已加载的 ChatImage 模组以避免重复回复。按玩家连接收发完整帧，在主线程核对当前玩家和下行频道监听状态后回包 |
 | [NeoForge 26.x 构建](../neoforge/origin/build_3.gradle) | 复核复用的 Fabric 26.x 包定义及可选依赖打包，防止重复注册或缺失原生库 |
 

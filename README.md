@@ -86,7 +86,7 @@
 
 ## 参与开发
 
-想了解共享模板、加载器适配和 26.x 覆盖层的目录分工，可以先看[架构与修改入口](docs/Architecture.md)。
+想了解共享模板、加载器适配和 26.x 版本条件的分工，可以先看[架构与修改入口](docs/Architecture.md)。
 
 核心库版本写在 [code_version.txt](code_version.txt) 里。如果用到了尚未发布的版本，请先在同级的 ChatImageCode 仓库切到对应的 `gradle` 分支，用 JDK 17 执行 `./gradlew build publishToMavenLocal`（Windows 下用 `.\gradlew.bat build publishToMavenLocal`）发布到本地 Maven 仓库；远程构建前同样需要确保该版本可用。
 

@@ -8,9 +8,13 @@
 | 共享客户端 | 聊天输入、预览交互、聊天组件改写、配置数值和连接生命周期 | [公共 Java 模板](../origin/src/main/java/io/github/kituin/chatimage/) |
 | 加载器 | 注册事件、转发游戏包、处理不同版本的控件和渲染 API | [Fabric](../fabric/origin/)、[Forge](../forge/origin/)、[NeoForge](../neoforge/origin/) |
 | Bukkit 插件 | 只注册 V2 插件消息频道，以当前玩家连接标识会话，在主线程发送回复 | [ChatImagePlugin](../bukkit/origin/src/main/java/io/github/kituin/chatimage/bukkit/ChatImagePlugin.java)、[构建模板](../bukkit/origin/build.gradle) |
-| 26.x | 共用 Mojang 命名的客户端实现和按次版本切换的绘制 API | [共享覆盖层](../version-overlays/fabric-26.x/)、[NeoForge 入口](../version-overlays/neoforge-26.1/) |
+| 26.x | 共用 Mojang 命名的客户端实现和按次版本切换的绘制 API | [绘制模板](../origin/src/main/java/io/github/kituin/chatimage/mixin/DrawContextMixin26.java)、[NeoForge 入口](../neoforge/origin/src/main/java/io/github/kituin/chatimage/ChatImage26.java) |
 
-ModMultiVersion 先生成每个目标的源码。加载器下的同名模板会覆盖整个公共文件。26.x 由 [Fabric 构建脚本](../fabric/origin/fabric.gradle) 和 [NeoForge 构建脚本](../neoforge/origin/build_3.gradle) 选择共享源码。新增共享包时检查两边的 `include`，并用 [输入选择器](../tests/mc_env.py) 核对受影响目标。
+ModMultiVersion 从根目录和加载器目录的 `origin/` 模板生成目标工程。Fabric 和 NeoForge 的 26.x 工程都直接编译各自的 `src/main/java`，并打包 `src/main/resources`。修改模板后在仓库根目录用 JDK 21 执行 `./init.ps1` 或 `bash init.sh`。
+
+- 少量 API 差异用 `IF` 分支，例如 [设置界面](../origin/src/main/java/io/github/kituin/chatimage/gui/SettingsScreen.java) 在 26.4 切换绘制方法签名。重复出现的类型名放入[别名表](../.idea/ModAliasState.xml)。
+- 实现差异大时，使用互斥的 `ONLY` 和相同的 `RENAME`。以[共享聊天界面](../origin/src/main/java/io/github/kituin/chatimage/mixin/ScreenMixin26.java)为例，26.x 生成 `ScreenMixin.java`，旧版从各加载器的 `ScreenMixinLegacy.java` 生成同名文件。不要让任一模板直接占用输出文件名，加载器的同路径文件会遮蔽公共模板。
+- 共享代码中的 Fabric 客户端注解和导入只在 Fabric 条件内生成。加载器入口、网络注册和模组元数据留在各加载器模板中。改动后用[生成回归测试](../tests/test_templates.py)检查两个加载器的版本边界。
 
 ## 发送附件
 

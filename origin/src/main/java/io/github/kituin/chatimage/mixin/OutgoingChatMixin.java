@@ -1,3 +1,4 @@
+// ONLY < *-26.1
 package io.github.kituin.chatimage.mixin;
 
 import io.github.kituin.ChatImageCode.ImageAccess;
