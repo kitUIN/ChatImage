@@ -8,6 +8,17 @@ test.beforeEach(({ page }) => {
   page.on('pageerror', error => { throw error })
 })
 
+test('Tab wraps between the first and last controls of the open book', async ({ page }) => {
+  await open(page)
+  const first = button(page, '查看小屋')
+  const last = button(page, '完成')
+  await first.press('Shift+Tab')
+  await expect(last).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(first).toBeFocused()
+  await expect(page.getByRole('tooltip')).toBeVisible()
+})
+
 test('book previews, confirmation and ordinary page links preserve the reading position', async ({ page }) => {
   const photos = []
   page.on('request', request => {

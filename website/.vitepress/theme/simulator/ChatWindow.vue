@@ -9,6 +9,7 @@ import ui from '../../../data/2.0.0/game-ui.json'
 import './game-screen.css'
 import { wrapParts } from './layout.mjs'
 import { snapshot } from './session.mjs'
+import { cycleFocus } from './settings.mjs'
 
 const props = defineProps({
   lang: String,
@@ -228,6 +229,11 @@ function dismiss() {
 }
 function keydown(event) {
   if (modal.value || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return
+  if (event.key === 'Tab' && open.value && !event.defaultPrevented) {
+    event.preventDefault()
+    cycleFocus(event)
+    return
+  }
   if (event.key === 'End' && !event.shiftKey) {
     event.preventDefault()
     showSettings()

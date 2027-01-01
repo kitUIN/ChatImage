@@ -71,6 +71,7 @@ watch(() => [props.version, props.lang], () => {
 })
 
 const chat = ref()
+const previewTab = ref()
 const inspectedKey = ref(null)
 const previewHint = ref('')
 
@@ -204,6 +205,8 @@ function shortcut(event) {
   if (event.key === 'Escape' && chat.value?.settings) {
     event.preventDefault()
     openPreview()
+  } else if (event.key === 'Escape' && event.target.closest('.stage')) {
+    previewTab.value.focus({ preventScroll: true })
   }
 }
 
@@ -230,7 +233,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut))
           <button type="button" role="tab" :aria-selected="mode === 'sizes'" :class="{ active: mode === 'sizes' }" @click="openSizes">
             <Maximize2 :size="14"/>{{ t('图片大小设置', 'Image size') }}
           </button>
-          <button type="button" role="tab" :aria-selected="mode === 'preview'" :class="{ active: mode === 'preview' }" @click="openPreview">
+          <button ref="previewTab" type="button" role="tab" :aria-selected="mode === 'preview'" :class="{ active: mode === 'preview' }" @click="openPreview">
             <Eye :size="14"/>{{ t('预览效果', 'Test in chat') }}
           </button>
         </div>

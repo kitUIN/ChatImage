@@ -238,6 +238,10 @@ test('configuration page embeds the settings simulator with two-way JSON sync, l
   // Switching to Live preview verifies the changes immediately in chat
   await page.getByRole('tab', { name: '预览效果' }).click()
   await expect(page.locator('.settings-screen')).toHaveCount(0)
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.composer input')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tab', { name: '预览效果' })).toBeFocused()
   // Bare URL is raw because checkImageUri is off; NSFW image previews directly without warning
   await expect(page.locator('.history')).toContainText('https://chatimage.kituin.fun/media/cabin.png')
   await page.locator('.history .label').filter({ hasText: '[确认图]' }).hover()

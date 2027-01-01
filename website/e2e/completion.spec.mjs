@@ -76,9 +76,22 @@ test('completion at the caret retains arguments, and Esc and IME do not submit o
   await expect(page.locator('.stage')).toHaveClass(/closed/)
   await page.keyboard.press('t')
   await expect(field).toHaveValue('/ch')
-  await field.fill('ordinary text')
-  await field.press('Tab')
-  await expect(field).not.toBeFocused()
+})
+
+test('Tab stays in chat without a completion until Escape closes the screen', async ({ page }) => {
+  const field = await start(page)
+  for (const text of ['', 'ordinary text', '/unknown', '/chatimage send ']) {
+    await field.fill(text)
+    for (const key of ['Tab', 'Shift+Tab']) {
+      await page.keyboard.press(key)
+      await expect(field).toBeFocused()
+      await expect(field).toHaveValue(text)
+    }
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.stage')).toHaveClass(/closed/)
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.locator('.reopen')).toBeFocused()
 })
 
 test('pointer selection, clickable help and simulated reload preserve the original command in history', async ({ page }) => {

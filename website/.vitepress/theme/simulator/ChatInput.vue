@@ -95,6 +95,8 @@ function selection() {
   return [field.value?.selectionStart ?? draft.value.length, field.value?.selectionEnd ?? draft.value.length]
 }
 function keydown(event) {
+  // Tab belongs to command completion even when there is nothing to complete.
+  if (event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey) event.preventDefault()
   if (event.isComposing || composing.value || event.keyCode === 229) {
     event.stopPropagation()
     return

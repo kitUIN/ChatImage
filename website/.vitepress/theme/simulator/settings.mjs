@@ -47,9 +47,9 @@ export function sliderValue(option, position) {
   return Number((option.min + tick * step).toFixed(2))
 }
 
-// Keep keyboard focus on the game screen while it replaces the chat input.
+// Cycle through the controls on the active game screen.
 export function cycleFocus(event) {
-  const widgets = Array.from(event.currentTarget.querySelectorAll('button, input[type="range"]'))
+  const widgets = Array.from(event.currentTarget.querySelectorAll('button, input[type="range"], input[type="text"]'))
   const step = event.shiftKey ? -1 : 1
   const current = widgets.indexOf(document.activeElement)
   const next = current < 0 ? (step > 0 ? 0 : widgets.length - 1) : (current + step + widgets.length) % widgets.length
