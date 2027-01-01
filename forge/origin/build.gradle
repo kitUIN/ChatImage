@@ -146,6 +146,16 @@ repositories {
         content { includeModule("io.github.kituin", "ChatImageCode") }
     }
     mavenCentral()
+    // Forge's TypeTools 0.8.x fork is absent from Central and the Sponge mirror.
+    maven {
+        url = 'https://maven.minecraftforge.net/releases/'
+        content { includeModule 'net.jodah', 'typetools' }
+    }
+    maven {
+        url = 'https://libraries.minecraft.net/'
+        content { includeGroup 'com.mojang' }
+        metadataSources { mavenPom(); artifact() }
+    }
     // NeoForge mirrors legacy ModLauncher and SecureJarHandler releases missing from Sponge.
     maven {
         url = 'https://maven.neoforged.net/releases/'
@@ -159,7 +169,15 @@ repositories {
             includeGroup 'cpw.mods'
             includeGroup 'de.oceanlabs.mcp'
             includeGroup 'org.spongepowered'
-            includeGroup 'net.jodah'
+        }
+    }
+    // Keep ForgeGradle's automatic repository from probing unrelated libraries and dynamic metadata.
+    withType(MavenArtifactRepository).configureEach { repo ->
+        if (!gradle.startParameter.offline && repo.url?.host == 'maven.minecraftforge.net' && repo.url.path in ['', '/']) {
+            repo.content {
+                excludeGroup 'com.mojang'
+                excludeModule 'net.jodah', 'typetools'
+            }
         }
     }
 }
