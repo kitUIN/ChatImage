@@ -163,6 +163,8 @@ def run_group(batch, task, cases, attempt, folder, source, offline, *, node="loc
                    elapsed_seconds=round(time.monotonic() - start, 3), files=report.inventory(evidence))
         write_json(evidence / "result.json", row)
         rows.append(row)
+    if layer == "L3" and rows and all(row["status"] == "PASS" for row in rows):
+        server.clean_temporary_files(LOCAL / "server-runs" / folder.name / state["id"])
     return rows
 
 

@@ -70,6 +70,12 @@ python -B -m unittest discover -s tests
 - For interactive debugging, run `python tests/mc.py client forge-1.20 --detach`. Use `status` to find jobs and `stop <job-id>` to stop one. Check Python's separate server consent with `python tests/mc.py eula --status`. Keep its instances, logs and reports in the ignored `tests/.local/` directory.
 - [CI](../.github/workflows/test_runtime.yml) runs `python -B tests/check_runner.py` and previews client and server plans. The [cross-process test](test_v2_transport.py) sends V2 frames between JVMs through pipes without starting Minecraft. See also [protocol load](protocol_load.md), [catalogue](catalog.md), [network evidence](network_evidence.md) and [Python workers](node_pool.md).
 
+### Server disk usage
+
+On Windows, Python Forge release tests share immutable library JARs by SHA-256 through `tests/.local/server-jars-v1/`. Runner uses `cache/server-jars-v1/` in each data directory. The tools create protected hard links on the same volume and fall back to private copies if protection, verification or linking fails. They keep the installation, mods under test, launch arguments, settings, worlds and logs separate. Python clears server scratch files only after the requested lifecycle or network checks succeed.
+
+To change one instance, stop its server, copy the JAR to a fresh file, then replace that instance's directory entry. Changing permissions on a shared file affects every link. Summing file sizes by path double-counts shared data.
+
 ## Compatibility test scope
 
 Check [mod and plugin compatibility](../docs/ChatImage-Mod-Compatibility.md) separately. Run `python -B -m unittest discover -s tests -p test_compatibility.py` to validate categories, server types and base case references in the [case list](../docs/ChatImage-Mod-Compatibility-Cases.csv). This check runs without Minecraft.

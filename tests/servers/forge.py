@@ -1,5 +1,6 @@
 """Supervise isolated Forge distribution servers for boot, restart and multiplayer checks."""
 from contextlib import closing, contextmanager
+from functools import partial
 import os
 import queue
 import re
@@ -17,6 +18,7 @@ import mc_eula
 from mc_env import EXE, LOCAL, gradle_env
 from mc_project import write_json
 from mc_run import processes
+from servers.jar_store import copy_library
 from servers.status import query
 from verify_v2_jars import require
 
@@ -92,7 +94,8 @@ def create(run, libraries, jar, task):
         dest = run / "mods" / jar.name
         shutil.copyfile(jar, dest)
         require(digest(dest.read_bytes()) == task["sha256"], "Installed mod digest mismatch")
-    shutil.copytree(libraries, run / "libraries")
+    shutil.copytree(libraries, run / "libraries",
+                    copy_function=partial(copy_library, pool=LOCAL / "server-jars-v1"))
     require(libraries_hash(run / "libraries") == task["dependencies"]["libraries"], "Installed library drift")
     with closing(socket.socket()) as sock:
         sock.bind((LOOPBACK, 0))
@@ -125,6 +128,18 @@ def verify_settings(run, port, mode):
     world = fields.get("level-name", "")
     require(re.fullmatch(r"ci-world-[a-f0-9]{12}", world), "Invalid isolated world")
     return world
+
+
+def clean_temporary_files(run):
+    """Call only after all requested restarts and evidence checks have passed."""
+    temp = run / "tmp"
+    try:
+        if (run.parent.parent == LOCAL / "server-runs" and temp.is_dir()
+                and temp.resolve() == temp and not temp.is_symlink()):
+            shutil.rmtree(temp)
+    except (OSError, RuntimeError):
+        # A leftover JVM handle or changed path must not invalidate saved evidence.
+        return
 
 
 def source_evidence(path, name):

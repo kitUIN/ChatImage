@@ -291,6 +291,7 @@ class Session:
         self.emit("server", "EXIT", barrier=stop, exit_code=live.result["exit_code"], released=live.result["released"])
         result = validate(self.folder, task, self.session, through)
         write_json(self.folder / "verified.json", result)
+        server.clean_temporary_files(run)
         return result
 
 

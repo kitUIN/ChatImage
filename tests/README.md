@@ -85,6 +85,12 @@ python -B -m unittest discover -s tests
 - 交互调试用 `python tests/mc.py client forge-1.20 --detach`。用 `status` 查任务，`stop <任务ID>` 停止对应实例。Python 工具的专服授权由 `python tests/mc.py eula --status` 单独查询。实例、日志和报告保存在 `tests/.local/`，不提交到 Git。
 - [CI](../.github/workflows/test_runtime.yml) 运行 `python -B tests/check_runner.py` 并预览客户端和专服计划。[跨进程测试](test_v2_transport.py) 通过管道验证独立 JVM 之间的 V2 收发，不启动 Minecraft。另见[协议负载](protocol_load.md)、[版本目录](catalog.md)、[联机证据](network_evidence.md)和 [Python 节点池](node_pool.md)。
 
+### 专服磁盘占用
+
+Windows 上的 Python Forge 发行测试按 SHA-256 将依赖 JAR 存在 `tests/.local/server-jars-v1/`。同卷实例通过硬链接读取受写保护的副本。原安装、待测模组、启动参数、配置、日志和世界保持独立。跨卷、无法加写保护、缓存校验不通过或硬链接失败时，测试使用独立副本。全部请求的重启和验证通过后才清理本轮专服的 `tmp/`。
+
+Runner 的专服使用各自数据目录中的 `cache/server-jars-v1/`。不要通过修改权限来编辑共享文件。调试时请先停服，将目标 JAR 复制到同目录下的新文件，再用新文件替换该实例的原路径。删除单个硬链接不会删除其他实例的文件。按路径累加的文件大小会重复计算共享内容。
+
 ## 兼容性测试范围
 
 [模组与插件兼容性](../docs/ChatImage-Mod-Compatibility.md)单独验收。运行 `python -B -m unittest discover -s tests -p test_compatibility.py` 可检查[用例表](../docs/ChatImage-Mod-Compatibility-Cases.csv)中的分类、服务端类型和基础用例引用。这个检查不启动游戏。
