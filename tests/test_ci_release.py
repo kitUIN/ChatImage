@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from email import policy
 from email.parser import BytesParser
+import hashlib
 import io
 import json
 import os
@@ -162,6 +163,33 @@ class Publish(unittest.TestCase):
         with patch.dict(os.environ, CURSEFORGE_TOKEN=""), self.assertRaisesRegex(ValueError, "CURSEFORGE_TOKEN"):
             self.run_batch(False)
         request.assert_not_called()
+
+    @patch.object(publish, "request")
+    def test_resume_checks_the_release_digest_before_upload(self, request):
+        for assets in ([], [dict(self.asset, digest="sha256:bad")]):
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                publish.publish([self.row], dict(self.release, assets=assets), self.root, False, only="curseforge")
+        request.assert_not_called()
+
+    @patch.object(publish, "request")
+    def test_resume_uses_only_the_selected_platform_and_original_bytes(self, request):
+        data = self.jar.read_bytes()
+        self.release["assets"] = [dict(self.asset, digest="sha256:" + hashlib.sha256(data).hexdigest())]
+        ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt"])]
+        request.side_effect = [self.index, ids, {"id": 747}, {}]
+        with patch.dict(os.environ, MODRINTH_TOKEN=""), redirect_stdout(io.StringIO()):
+            publish.publish([self.row], self.release, self.root, False, only="curseforge")
+        self.assertEqual(request.call_count, 4)
+        self.assertIn("upload-file", request.call_args_list[2].args[0])
+        self.assertIn(data, request.call_args_list[2].kwargs["data"])
+        self.assertEqual(request.call_args.kwargs["method"], "PATCH")
+        request.reset_mock()
+        request.side_effect = [[], self.responses()[2], {"id": "mr"}]
+        with patch.dict(os.environ, CURSEFORGE_TOKEN=""), redirect_stdout(io.StringIO()):
+            publish.publish([self.row], self.release, self.root, False, only="modrinth")
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(request.call_args.args[0], f"{publish.MODRINTH}/version")
+        self.assertIn(data, request.call_args.kwargs["data"])
 
     @patch.object(publish, "request")
     def test_wire_payloads_and_retry_receipt(self, request):

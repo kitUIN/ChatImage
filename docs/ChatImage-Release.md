@@ -22,6 +22,8 @@
 
 重复运行不会覆盖已发布的包或更新其日志。要替换二进制文件，请使用新版本号。
 
+如果 GitHub 已有全部 JAR，只需要补发一个模组站，在 Actions 的「发布」中选择包含补发功能的主分支，填写已发布的 `tag`，并在 `resume` 中选择 `curseforge` 或 `modrinth`。保留 `dry_run` 可先预览，取消勾选后才会上传。工作流按标签提交生成清单，逐一核对 GitHub 附件的 SHA-256，复用原始文件。缺少附件或摘要不符时停止。补发只使用所选平台的密钥。
+
 ## Maven
 
 在 Actions 中选择「Maven」和要发布的提交所在标签。默认 `dry_run` 会检查各目标坐标，并将缺失的版本构建到 Runner 的临时 Maven 仓库。取消勾选后，临时发布验证成功才会使用 `KITUIN_USERNAME` 和 `KITUIN_PASSWORD` 执行远端发布。

@@ -1,4 +1,5 @@
 """Preflight every release artifact before writing to GitHub, Modrinth or CurseForge."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -44,8 +45,8 @@ def github(path, *, data=None, method=None, binary=False):
     return request(url, headers, data=data, method=method, binary=binary)
 
 
-def release_metadata(tag, sha, dry_run):
-    version = read_version()
+def release_metadata(tag, sha, dry_run, version=None):
+    version = version or read_version()
     if not tag and dry_run:
         return {"tag_name": "(branch preview)", "prerelease": False, "body": "", "assets": []}
     if tag not in (version, f"v{version}"):
@@ -77,12 +78,12 @@ def validate_files(rows, directory):
         validate_jar(directory / row["file"])
 
 
-def plan_uploads(rows, release, modrinth, curse):
+def plan_uploads(rows, release, modrinth, curse, only=None):
     # The upload token is not a CurseForge Core API key. Consult the public file
     # index and keep the upload ID on the GitHub asset while approval is pending.
-    if curse["id"] != CURSE_ID or not curse["files"]:
+    if only != "modrinth" and (curse["id"] != CURSE_ID or not curse["files"]):
         raise ValueError("Missing CurseForge project file index")
-    cf_names = {entry["name"] for entry in curse["files"]}
+    cf_names = {entry["name"] for entry in curse["files"]} if only != "modrinth" else set()
     mr_versions = {v["version_number"] for v in modrinth}
     mr_files = {file["filename"] for v in modrinth for file in v["files"]}
     assets = {asset["name"]: asset for asset in release["assets"]}
@@ -94,8 +95,8 @@ def plan_uploads(rows, release, modrinth, curse):
             raise ValueError(f"Incomplete GitHub attachment: {name}")
         receipt = asset and re.search(r"\(CurseForge #\d+\)$", asset.get("label") or "")
         plan.append(dict(row, asset=asset, github=not asset,
-                         modrinth=row["version"] not in mr_versions and name not in mr_files,
-                         curseforge=name not in cf_names and not receipt))
+                         modrinth=only != "curseforge" and row["version"] not in mr_versions and name not in mr_files,
+                         curseforge=only != "modrinth" and name not in cf_names and not receipt))
     return plan
 
 
@@ -129,19 +130,34 @@ def upload(url, headers, field, metadata, path):
     return request(url, {**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"}, data=body)["id"]
 
 
-def publish(rows, release, directory, dry_run):
+def publish(rows, release, directory, dry_run, only=None):
     validate_files(rows, directory)
+    if only is not None:
+        if only not in ("curseforge", "modrinth"):
+            raise ValueError("Unknown release platform")
+        assets = {a["name"]: a for a in release["assets"]}
+        for row in rows:
+            name = row["file"]
+            digest = "sha256:" + hashlib.sha256((directory / name).read_bytes()).hexdigest()
+            if assets.get(name, {}).get("digest") != digest:
+                raise ValueError(f"Missing GitHub asset or SHA-256 mismatch: {name}")
     mr, cf = {}, {}
     if not dry_run:
-        if not all(os.environ.get(key) for key in ("MODRINTH_TOKEN", "CURSEFORGE_TOKEN")):
-            raise ValueError("Both MODRINTH_TOKEN and CURSEFORGE_TOKEN are required")
-        mr = {"Authorization": os.environ["MODRINTH_TOKEN"]}
-        cf = {"X-Api-Token": os.environ["CURSEFORGE_TOKEN"]}
+        if only != "curseforge":
+            if not os.environ.get("MODRINTH_TOKEN"):
+                raise ValueError("MODRINTH_TOKEN is required")
+            mr = {"Authorization": os.environ["MODRINTH_TOKEN"]}
+        if only != "modrinth":
+            if not os.environ.get("CURSEFORGE_TOKEN"):
+                raise ValueError("CURSEFORGE_TOKEN is required")
+            cf = {"X-Api-Token": os.environ["CURSEFORGE_TOKEN"]}
 
-    versions = request(f"{MODRINTH}/project/{MOD_ID}/version", mr)
-    index = request(f"https://api.cfwidget.com/{CURSE_ID}")
-    plan = plan_uploads(rows, release, versions, index)
-    supported = {v["version"] for v in request(f"{MODRINTH}/tag/game_version") if v["version_type"] == "release"}
+    versions = request(f"{MODRINTH}/project/{MOD_ID}/version", mr) if only != "curseforge" else []
+    index = request(f"https://api.cfwidget.com/{CURSE_ID}") if only != "modrinth" else None
+    plan = plan_uploads(rows, release, versions, index, only)
+    supported = None
+    if only != "curseforge":
+        supported = {v["version"] for v in request(f"{MODRINTH}/tag/game_version") if v["version_type"] == "release"}
     game_ids = None
     if not dry_run and any(row["curseforge"] for row in plan):
         game_ids = {v["name"].lower(): v["id"] for v in request(f"{CURSEFORGE}/game/versions", cf)}
@@ -151,7 +167,7 @@ def publish(rows, release, directory, dry_run):
                f"{len(rows)} JARs. Changelog: {len(release['body'] or '')} characters.", "",
                "| JAR | Loaders | Minecraft | GitHub | Modrinth | CurseForge |", "|---|---|---|---|---|---|"]
     for row in plan:
-        missing = set(row["games"]) - supported
+        missing = set(row["games"]) - supported if supported is not None else set()
         if missing:
             raise ValueError(f"Unknown Modrinth release versions: {sorted(missing)}")
         row["mr_data"], row["cf_data"] = metadata(row, release, game_ids if row["curseforge"] else None)
@@ -166,7 +182,7 @@ def publish(rows, release, directory, dry_run):
     # Gradle timestamps may change on rebuild. Resume from the bytes already
     # attached to this Release whenever another platform is missing that file.
     for row in plan:
-        if row["asset"] and (row["modrinth"] or row["curseforge"]):
+        if only is None and row["asset"] and (row["modrinth"] or row["curseforge"]):
             path = directory / row["file"]
             path.write_bytes(github(f"releases/assets/{row['asset']['id']}", binary=True))
             validate_jar(path)
@@ -194,10 +210,18 @@ def publish(rows, release, directory, dry_run):
 if __name__ == "__main__":
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     dry_run = os.environ.get("DRY_RUN", "true") != "false"
-    release = release_metadata(os.environ.get("RELEASE_TAG", ""), sha, dry_run)
+    tag = os.environ.get("RELEASE_TAG", "")
     if sys.argv[1:] == ["check"]:
+        release_metadata(tag, sha, dry_run)
         output("sha", sha)
     elif sys.argv[1:] == ["publish"]:
+        release = release_metadata(tag, sha, dry_run)
         publish(json.loads(os.environ["MATRIX"])["include"], release, Path("release-jars"), dry_run)
+    elif sys.argv[1:] == ["resume"]:
+        rows = json.loads(os.environ["MATRIX"])["include"]
+        if not tag or not rows:
+            sys.exit("Select a published tag with a complete matrix")
+        release = release_metadata(tag, os.environ["RELEASE_SHA"], dry_run, rows[0]["mod"])
+        publish(rows, release, Path("release-jars"), dry_run, only=os.environ["PLATFORM"])
     else:
-        sys.exit("Usage: ci_publish.py check|publish")
+        sys.exit("Usage: ci_publish.py check|publish|resume")

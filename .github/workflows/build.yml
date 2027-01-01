@@ -12,6 +12,11 @@ on:
         description: 仅构建、校验并预览上传计划
         type: boolean
         default: true
+      resume:
+        description: 使用已发布的 GitHub 附件补发单个平台（需填写标签）
+        type: choice
+        default: none
+        options: [none, curseforge, modrinth]
 
 permissions:
   contents: read
@@ -45,6 +50,7 @@ jobs:
 
   build:
     needs: prepare
+    if: github.event_name == 'release' || !inputs.resume || inputs.resume == 'none'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -91,3 +97,30 @@ jobs:
           MODRINTH_TOKEN: ${{ env.DRY_RUN == 'false' && secrets.MODRINTH_TOKEN || '' }}
           CURSEFORGE_TOKEN: ${{ env.DRY_RUN == 'false' && secrets.CURSEFORGE_TOKEN || '' }}
         run: python3 -B tests/ci_publish.py publish
+
+  resume:
+    needs: prepare
+    if: inputs.resume == 'curseforge' || inputs.resume == 'modrinth'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # The matrix and release commit come from the tag. Use the dispatch revision's uploader.
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Download existing release attachments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -n "$RELEASE_TAG"
+          gh release download "$RELEASE_TAG" --pattern 'ChatImage-*.jar' --dir release-jars
+      - name: Verify all digests and resume one platform
+        env:
+          RELEASE_SHA: ${{ needs.prepare.outputs.sha }}
+          MATRIX: ${{ needs.prepare.outputs.matrix }}
+          PLATFORM: ${{ inputs.resume }}
+          GH_TOKEN: ${{ github.token }}
+          MODRINTH_TOKEN: ${{ env.DRY_RUN == 'false' && inputs.resume == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
+          CURSEFORGE_TOKEN: ${{ env.DRY_RUN == 'false' && inputs.resume == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
+        run: python3 -B tests/ci_publish.py resume
