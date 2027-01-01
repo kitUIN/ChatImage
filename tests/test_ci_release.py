@@ -1,5 +1,6 @@
 """Offline checks for the release gates, platform payloads and retry behavior."""
 from contextlib import redirect_stdout
+from email.message import Message
 from email import policy
 from email.parser import BytesParser
 import hashlib
@@ -192,6 +193,14 @@ class Publish(unittest.TestCase):
         self.assertIn(data, request.call_args.kwargs["data"])
 
     @patch.object(publish, "request")
+    def test_upload_reports_rejection_without_credentials(self, request):
+        body = io.BytesIO(b'{"errorMessage":"Invalid game version test-secret"}')
+        request.side_effect = HTTPError("upload", 400, "Bad Request", Message(), body)
+        with self.assertRaisesRegex(RuntimeError, r"HTTP 400 Invalid game version \[redacted\]") as failure:
+            publish.upload("upload", {"X-Api-Token": "test-secret"}, "metadata", {}, self.jar)
+        self.assertNotIn("test-secret", str(failure.exception))
+
+    @patch.object(publish, "request")
     def test_wire_payloads_and_retry_receipt(self, request):
         ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt"])]
         request.side_effect = self.responses() + [ids, self.asset, {"id": "mr"}, {"id": 747}, {}]
@@ -206,6 +215,7 @@ class Publish(unittest.TestCase):
             msg = BytesParser(policy=policy.default).parsebytes(header + call.kwargs["data"])
             info, jar = msg.iter_parts()
             self.assertEqual(info.get_param("name", header="content-disposition"), key)
+            self.assertEqual(info.get_content_type(), "text/plain" if key == "metadata" else "application/json")
             data = json.loads(info.get_payload(decode=True))
             self.assertEqual(data["changelog"], self.release["body"])
             if key == "metadata":

@@ -7,6 +7,7 @@ import re
 import secrets
 import subprocess
 import sys
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import zipfile
@@ -122,12 +123,30 @@ def metadata(row, release, game_ids):
 def upload(url, headers, field, metadata, path):
     # Both publishing APIs take a JSON form field followed by the binary JAR.
     boundary = secrets.token_hex(24)
+    content_type = "text/plain; charset=utf-8" if field == "metadata" else "application/json"
     body = (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"\r\n'
-            f'Content-Type: application/json\r\n\r\n{json.dumps(metadata, ensure_ascii=False)}\r\n'
+            f'Content-Type: {content_type}\r\n\r\n{json.dumps(metadata, ensure_ascii=False)}\r\n'
             f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{path.name}"\r\n'
             'Content-Type: application/java-archive\r\n\r\n').encode()
     body += path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
-    return request(url, {**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"}, data=body)["id"]
+    try:
+        return request(url, {**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"}, data=body)["id"]
+    except HTTPError as error:
+        raw = error.read(8192).decode("utf-8", "replace")
+        try:
+            response = json.loads(raw)
+        except ValueError:
+            response = {}
+        detail = ""
+        if isinstance(response, dict):
+            detail = next((str(response[key]) for key in ("errorMessage", "message", "description", "errors", "error")
+                           if response.get(key)), "")
+        if not detail and error.headers.get_content_type() == "text/plain":
+            detail = raw
+        for token in headers.values():
+            if token:
+                detail = detail.replace(token, "[redacted]")
+        raise RuntimeError(f"{path.name}: HTTP {error.code} {' '.join(detail.split())[:500]}") from None
 
 
 def publish(rows, release, directory, dry_run, only=None):
