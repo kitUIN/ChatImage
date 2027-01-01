@@ -109,7 +109,8 @@ def metadata(row, release, game_names):
                version_type=channel, loaders=row["loaders"], game_versions=row["games"],
                dependencies=[], featured=False, file_parts=["file"], primary_file="file")
     curse = dict(displayName=name, changelog=notes, changelogType="markdown", releaseType=channel)
-    names = row["games"] + row["loaders"]
+    # All three mod loaders ship both client previews and the V2 server endpoint.
+    names = row["games"] + row["loaders"] + ["Client", "Server"]
     if game_names is not None:
         unknown = [name for name in names if name.lower() not in game_names]
         if unknown:

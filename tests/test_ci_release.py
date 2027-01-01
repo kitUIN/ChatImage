@@ -176,7 +176,7 @@ class Publish(unittest.TestCase):
     def test_resume_uses_only_the_selected_platform_and_original_bytes(self, request):
         data = self.jar.read_bytes()
         self.release["assets"] = [dict(self.asset, digest="sha256:" + hashlib.sha256(data).hexdigest())]
-        ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt"])]
+        ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt", "Client", "Server"])]
         request.side_effect = [self.index, ids, {"id": 747}, {}]
         with patch.dict(os.environ, MODRINTH_TOKEN=""), redirect_stdout(io.StringIO()):
             publish.publish([self.row], self.release, self.root, False, only="curseforge")
@@ -202,7 +202,7 @@ class Publish(unittest.TestCase):
 
     @patch.object(publish, "request")
     def test_wire_payloads_and_retry_receipt(self, request):
-        ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt"])]
+        ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt", "Client", "Server"])]
         ids.append(dict(name="1.20", id=17526))
         request.side_effect = self.responses() + [ids, self.asset, {"id": "mr"}, {"id": 747}, {}]
         self.run_batch(False)
@@ -220,7 +220,7 @@ class Publish(unittest.TestCase):
             data = json.loads(info.get_payload(decode=True))
             self.assertEqual(data["changelog"], self.release["body"])
             if key == "metadata":
-                self.assertEqual(data["gameVersionNames"], ["1.20", "1.20.1", "Fabric", "Quilt"])
+                self.assertEqual(data["gameVersionNames"], ["1.20", "1.20.1", "Fabric", "Quilt", "Client", "Server"])
                 self.assertNotIn("gameVersions", data)
             self.assertEqual(jar.get_filename(), self.jar.name)
             self.assertEqual(jar.get_payload(decode=True), self.jar.read_bytes())
