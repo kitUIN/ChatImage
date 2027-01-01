@@ -6,7 +6,11 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.78'
+// IF >= neoforge-1.21.7
+//    id 'net.neoforged.moddev' version '2.0.146'
+// ELSE
+//    id 'net.neoforged.moddev' version '2.0.78'
+// END IF
 }
 
 def getVersionFromFile(String f) {
@@ -60,7 +64,7 @@ javadoc {
 // Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
 java {
     toolchain{
-        languageVersion = JavaLanguageVersion.of(project.targetJavaVersion)
+        languageVersion = JavaLanguageVersion.of(project.targetJavaVersion.toInteger())
     }
     withSourcesJar()
 //    withJavadocJar()
@@ -78,7 +82,14 @@ tasks.named('jar') {
 
 neoForge {
     // Specify the version of NeoForge to use.
-    version = project.neo_version
+// IF >= neoforge-1.21.7
+//    enable {
+//        version = project.neo_version
+//        disableRecompilation = true
+//    }
+// ELSE
+//    version = project.neo_version
+// END IF
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers.add('src/main/resources/META-INF/accesstransformer.cfg')
 

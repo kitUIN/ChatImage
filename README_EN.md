@@ -69,9 +69,9 @@ With ChatImage installed, send an image URL or the message below in chat, then p
 
 | Platform / Loader | Side | Supported Minecraft Versions | Notes |
 | --- | --- | --- | --- |
-| **Fabric** | Client / Server | `1.16.5`, `1.18.2`, `1.19 – 1.21.10`, `26.1.2 – 26.4.1` | Bundles required Fabric API modules; 26.x requires Java 25 and Fabric Loader ≥ 0.20.1 |
+| **Fabric** | Client / Server | `1.16.5`, `1.18.2`, `1.19 – 1.21.11`, `26.1.2 – 26.4.1` | Bundles the required Fabric API modules. Use the separate 1.21.11 JAR with Java 21 and Fabric Loader ≥ 0.17.3. 26.x requires Java 25 and Fabric Loader ≥ 0.20.1 |
 | **Forge** | Client / Server | `1.16.5`, `1.18 – 1.20.3` | Supported up to 1.20.3; use Fabric or NeoForge for newer versions |
-| **NeoForge** | Client / Server | `1.20.2 – 1.21.6`, `26.1.2 – 26.4.1` | 26.x requires Java 25; separate from Forge builds |
+| **NeoForge** | Client / Server | `1.20.2 – 1.21.11`, `26.1.2 – 26.4.1` | Use the 1.21.7 JAR for 1.21.7–8, the 1.21.9 JAR for 1.21.9–10 and the 1.21.11 JAR for 1.21.11. 26.x requires Java 25. Forge builds are separate. |
 | **Bukkit Plugin** | Server only | Bukkit API `1.16.5+` (works across versions of Paper, Leaves, and other Bukkit servers) | Only relays player images via Protocol V2. Players still need the ChatImage client mod. |
 
 - **Multiplayer & OS**: Sharing HTTP(S) links requires ChatImage on viewing clients only; sending or viewing local images requires Protocol V2 on the sender, backend server, and viewer. On macOS, drag and drop files instead of pasting from the clipboard.

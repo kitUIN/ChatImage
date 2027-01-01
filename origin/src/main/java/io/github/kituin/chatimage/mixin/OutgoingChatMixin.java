@@ -62,6 +62,9 @@ public abstract class OutgoingChatMixin implements ChatDraft {
 // IF >= fabric-1.21.9
 //    private void chatimage$escape(net.minecraft.client.input.KeyInput key, CallbackInfoReturnable<Boolean> ci) {
 //        if (key.isEscape() && chatimage$draft.cancelPending()) ci.setReturnValue(true);
+// ELSE IF >= neoforge-1.21.9
+//    private void chatimage$escape(net.minecraft.client.input.KeyEvent key, CallbackInfoReturnable<Boolean> ci) {
+//        if (key.isEscape() && chatimage$draft.cancelPending()) ci.setReturnValue(true);
 // ELSE
 //    private void chatimage$escape(int key, int scan, int modifiers, CallbackInfoReturnable<Boolean> ci) {
 //        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && chatimage$draft.cancelPending()) ci.setReturnValue(true);

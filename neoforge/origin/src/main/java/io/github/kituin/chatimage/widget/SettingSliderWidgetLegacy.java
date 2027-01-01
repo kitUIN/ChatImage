@@ -48,13 +48,26 @@ public final class SettingSliderWidget extends AbstractSliderButton {
             this.renderToolTip(p_283427_, p_281447_, p_282852_);
         }
     }
-    public void onClick(double p_93588_, double p_93589_) {
-        super.onClick(p_93588_, p_93589_);
+
+    @Override
+// IF >= neoforge-1.21.9
+//    public void onClick(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+//        super.onClick(event, doubleClick);
+// ELSE
+//    public void onClick(double x, double y) {
+//        super.onClick(x, y);
+// END IF
         this.canTooltip = false;
     }
 
-    public void onRelease(double p_93609_, double p_93610_) {
-        super.onRelease(p_93609_, p_93610_);
+    @Override
+// IF >= neoforge-1.21.9
+//    public void onRelease(net.minecraft.client.input.MouseButtonEvent event) {
+//        super.onRelease(event);
+// ELSE
+//    public void onRelease(double x, double y) {
+//        super.onRelease(x, y);
+// END IF
         this.canTooltip = true;
     }
     @OnlyIn(Dist.CLIENT)

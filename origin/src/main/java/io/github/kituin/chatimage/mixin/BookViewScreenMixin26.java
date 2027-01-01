@@ -1,4 +1,4 @@
-// ONLY >= fabric-26.1 || >= neoforge-26.1
+// ONLY >= fabric-26.1 || >= neoforge-1.21.11
 // RENAME BookViewScreenMixin.java
 package io.github.kituin.chatimage.mixin;
 

@@ -1,11 +1,7 @@
 // ONLY >= neoforge-1.20.2 || >= fabric-26.1
 package io.github.kituin.chatimage.network;
 
-// IF >= *-26.1
-//import net.minecraft.resources.Identifier;
-// ELSE
-//import net.minecraft.resources.ResourceLocation;
-// END IF
+import #ResourceLocation#;
 // IF >= neoforge-1.20.4 || >= fabric-26.1
 //import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 // END IF

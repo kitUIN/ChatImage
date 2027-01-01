@@ -1,4 +1,4 @@
-// ONLY < neoforge-26.1
+// ONLY < neoforge-1.21.11
 // RENAME SimpleUtil.java
 package io.github.kituin.chatimage.tool;
 

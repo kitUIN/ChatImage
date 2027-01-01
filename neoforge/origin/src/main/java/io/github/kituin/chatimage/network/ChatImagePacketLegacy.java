@@ -73,7 +73,11 @@ public final class ChatImagePacket {
 
     private static void receive(ServerPlayer player, byte[] frame) {
         if (player == null || player.hasDisconnected()) return;
-        var server = player.getServer();
+// IF >= neoforge-1.21.9
+//        var server = player.level().getServer();
+// ELSE
+//        var server = player.getServer();
+// END IF
         if (server == null) return;
         var handler = player.connection;
 // IF neoforge-1.20.4
@@ -133,6 +137,9 @@ public final class ChatImagePacket {
 //            }
 // ELSE IF neoforge-1.20.4
 //            if (handler.isConnected(C2S)) PacketDistributor.SERVER.noArg().send(packet);
+// ELSE IF >= neoforge-1.21.7
+//            // The client distributor moved in 21.7.1. Send on the negotiated connection across both APIs.
+//            if (handler.hasChannel(C2S)) handler.send(packet);
 // ELSE
 //            if (handler.hasChannel(C2S)) PacketDistributor.sendToServer(packet);
 // END IF

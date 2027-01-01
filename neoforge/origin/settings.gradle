@@ -6,7 +6,7 @@ pluginManagement {
     }
 }
 
-// IF < neoforge-26.1
+// IF < neoforge-1.21.7
 //plugins {
 //    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 //}

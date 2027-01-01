@@ -69,7 +69,7 @@ public final class MinecraftMessages extends ComponentRewriter<#Component#, #Mut
     #Style# imageStyle(#Style# own, #Style# parent) {
         if (parent == null) return own;
         if (own.getColor() == null && parent.getColor() != null) own = own.withColor(parent.getColor());
-// IF >= *-26.1
+// IF >= *-26.1 || fabric-1.21.11
 //        if (own.getClickEvent() == null && parent.getClickEvent() != null) own = own.withClickEvent(parent.getClickEvent());
 // END IF
         return own;
@@ -146,7 +146,7 @@ public final class MinecraftMessages extends ComponentRewriter<#Component#, #Mut
     @Override
     #Style# imageHover(#Style# own, #Style# parent) {
         if (ChatImageStyle.resolveHover(own.getHoverEvent()) == null) return null;
-// IF >= *-26.1
+// IF >= *-1.21.11
 //        return ChatImageStyle.withPreviewClick(imageStyle(own, parent));
 // ELSE
 //        return own;

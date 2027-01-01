@@ -62,14 +62,16 @@ public class ChatImageClient implements ClientModInitializer {
 //        configKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 //                "config.chatimage.key",
 //                InputConstants.KEY_END,
-//                KeyMapping.Category.register(net.minecraft.resources.Identifier.withDefaultNamespace("config.chatimage.category"))
+//                KeyMapping.Category.register(#ResourceLocation#.withDefaultNamespace("config.chatimage.category"))
 // ELSE
 //        configKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 //                "config.chatimage.key",
 //                InputUtil.Type.KEYSYM,
 //                GLFW.GLFW_KEY_END,
-// IF >= fabric-1.21.9
-//                KeyBinding.Category.create(net.minecraft.util.Identifier.ofVanilla("config.chatimage.category"))
+// IF fabric-1.21.11
+//                KeyBinding.Category.create(#ResourceLocation#.of(MOD_ID, "config"))
+// ELSE IF >= fabric-1.21.9
+//                KeyBinding.Category.create(#ResourceLocation#.ofVanilla("config.chatimage.category"))
 // ELSE
 //                 "config.chatimage.category"
 // END IF

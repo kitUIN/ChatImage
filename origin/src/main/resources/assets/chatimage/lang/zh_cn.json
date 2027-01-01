@@ -53,6 +53,7 @@
   "offline.chatimage.gui": "离线",
   "cq.chatimage.tooltip": "开启后将识别[CQ:image]",
   "config.chatimage.category": "聊天栏图片显示",
+  "key.category.chatimage.config": "聊天栏图片显示",
   "config.chatimage.key": "打开配置文件设置",
   "gif.chatimage.gui": "动图倍速",
   "experimental.component.chatimage.gui": "跨文本组件识别",

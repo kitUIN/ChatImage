@@ -19,7 +19,9 @@ class GeneratedTemplates(unittest.TestCase):
     def test_client_variants(self):
         projects = mc_env.projects()
         targets = ["fabric-1.20", "fabric-1.20.2", "fabric-1.20.3",
-                   "fabric-1.21.6", "fabric-1.21.9", "neoforge-1.21.5", "neoforge-1.21.6",
+                   "fabric-1.21.6", "fabric-1.21.9", "fabric-1.21.11",
+                   "neoforge-1.21.5", "neoforge-1.21.6",
+                   "neoforge-1.21.7", "neoforge-1.21.9", "neoforge-1.21.11",
                    "forge-1.16.5", "forge-1.18.2", "forge-1.19", "forge-1.20"]
         targets.extend(t for t in projects if t.startswith(("fabric-26.", "neoforge-26.")))
         java = mc_env.generator_java(None, mc_env.installed_jdks())
@@ -68,6 +70,8 @@ class GeneratedTemplates(unittest.TestCase):
                     if loader == "neoforge" and not modern:
                         screen = active_java(src / "gui/ConfigRawScreen.java")
                         self.assertEqual("renderBackground(" in screen, version < (1, 21, 6))
+                        if version >= (1, 21, 6):
+                            self.check_neo_121(module, src, config, version[2])
                     if loader == "fabric":
                         depends = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))["depends"]
                         build = (module / "fabric.gradle").read_text(encoding="utf-8")
@@ -82,6 +86,8 @@ class GeneratedTemplates(unittest.TestCase):
                             self.assertEqual(depends["minecraft"], "1.20.2")
                             props = (module / "gradle.properties").read_text(encoding="utf-8")
                             self.assertRegex(props, r"(?m)^fabric_version=[^\s]+\+1\.20\.2$")
+                        if target in ("fabric-1.21.9", "fabric-1.21.11"):
+                            self.check_fabric_chat(module, src, config, depends)
                     self.assertEqual([p.name for p in resources.glob("*.mixins.json")], [mixin])
                     for name in config["client"]:
                         self.assertTrue((src / "mixin" / (name + ".java")).is_file(), name)
@@ -114,3 +120,50 @@ class GeneratedTemplates(unittest.TestCase):
                     self.assertEqual("int mouseX" in sources["SettingsScreen"], version < (26, 4))
                     self.assertEqual("ExternalTextureProvider" in sources["NativeImageBackedTexture"],
                                      version >= (26, 4))
+
+    def check_fabric_chat(self, module, src, config, depends):
+        latest = module.name == "fabric-1.21.11"
+        expected = ["1.21.11"] if latest else ["1.21.9", "1.21.10"]
+        marker = (module / "support_version.txt").read_text(encoding="utf-8")
+        self.assertEqual(plan.expand(marker, ["1.21.9", "1.21.10", "1.21.11"]), expected)
+        self.assertEqual(depends["minecraft"], expected[0] if latest else expected)
+        props = (module / "gradle.properties").read_text(encoding="utf-8")
+        self.assertRegex(props, r"(?m)^targetJavaVersion=21$")
+        self.assertIn(f"\nminecraft_version={expected[0]}\n", props)
+        layout = active_java(src / "mixin/ChatComponentMixin.java")
+        self.assertEqual("ChatHudLine.class" in layout, latest)
+        self.assertEqual("breakLines(" in layout, latest)
+        self.assertEqual("addVisibleMessage(" in layout, not latest)
+        clicks = active_java(src / "mixin/ScreenMixin.java")
+        self.assertEqual("handleClickEvent(" in clicks, latest)
+        self.assertEqual("handleTextClick" in clicks, not latest)
+        self.assertEqual("BookScreenMixin" in config["client"], latest)
+        for file in src.rglob("*.java"):
+            self.assertNotRegex(active_java(file), r"#[\w$]+#", file.name)
+
+    def check_neo_121(self, module, src, config, patch):
+        props = dict(line.split("=", 1) for line in
+                     (module / "gradle.properties").read_text(encoding="utf-8").splitlines()
+                     if "=" in line and not line.startswith("#"))
+        releases = [f"1.21.{i}" for i in range(5, 13)]
+        supported = {6: [6], 7: [7, 8], 9: [9, 10], 11: [11]}[patch]
+        expected = [f"1.21.{i}" for i in supported]
+        marker = (module / "support_version.txt").read_text(encoding="utf-8")
+        self.assertEqual(plan.expand(marker, releases), expected)
+        self.assertEqual([v for v in releases if plan.supports(props["minecraft_version_range"], v)], expected)
+        self.assertEqual(props["minecraft_version"], expected[0])
+        self.assertTrue(plan.supports(props["neo_version_range"], props["neo_version"]))
+        self.assertEqual(props["targetJavaVersion"], "21")
+        packet = active_java(src / "network/ChatImagePacket.java")
+        self.assertEqual("PacketDistributor.sendToServer(" in packet, patch == 6)
+        self.assertEqual("handler.send(packet)" in packet, patch >= 7)
+        outgoing = active_java(src / "mixin/OutgoingChatMixin.java")
+        self.assertEqual("net.minecraft.client.input.KeyEvent" in outgoing, patch >= 9)
+        layout = active_java(src / "mixin/ChatComponentMixin.java")
+        self.assertEqual("GuiMessage.class" in layout, patch == 11)
+        self.assertEqual("addMessageToDisplayQueue" in layout, patch < 11)
+        self.assertEqual("BookViewScreenMixin" in config["client"], patch == 11)
+        clicks = active_java(src / "mixin/ScreenMixin.java")
+        self.assertEqual("ChatScreen.class" in clicks, patch == 11)
+        for file in src.rglob("*.java"):
+            self.assertNotRegex(active_java(file), r"#[\w$]+#", file.name)

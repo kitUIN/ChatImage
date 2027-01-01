@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 // END IF
 import net.minecraft.client.renderer.texture.TextureManager;
 import #Component#;
-import net.minecraft.resources.ResourceLocation;
+import #ResourceLocation#;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -32,21 +32,21 @@ public class ChatImageClientAdapter implements IClientAdapter {
     }
 
     @Override
-    public ChatImageFrame.TextureReader<ResourceLocation> loadTexture(InputStream image) throws IOException {
+    public ChatImageFrame.TextureReader<#ResourceLocation#> loadTexture(InputStream image) throws IOException {
         return upload(NativeImage.read(image));
     }
 
     @Override
-    public ChatImageFrame.TextureReader<ResourceLocation> loadTexture(BufferedImage image) throws IOException {
+    public ChatImageFrame.TextureReader<#ResourceLocation#> loadTexture(BufferedImage image) throws IOException {
         return upload(TextureUpload.pixels(image));
     }
 
-    private ChatImageFrame.TextureReader<ResourceLocation> upload(NativeImage image) throws IOException {
+    private ChatImageFrame.TextureReader<#ResourceLocation#> upload(NativeImage image) throws IOException {
         Minecraft client = Minecraft.getInstance();
         return TextureUpload.register(image, client, () -> new DynamicTexture(image), texture -> {
             TextureManager manager = client.getTextureManager();
 // IF >= neoforge-1.21.4
-//            ResourceLocation id = #ResourceLocationfromNamespaceAndPath#(MOD_ID, "dynamic/" + ++nextTextureId);
+//            var id = #ResourceLocationfromNamespaceAndPath#(MOD_ID, "dynamic/" + ++nextTextureId);
 //            manager.register(id, texture);
 //            return id;
 // ELSE
@@ -73,12 +73,12 @@ public class ChatImageClientAdapter implements IClientAdapter {
 
     @Override
     public void releaseTexture(Object id) {
-        if (!(id instanceof ResourceLocation)) return;
+        if (!(id instanceof #ResourceLocation# texture)) return;
         if (!RenderSystem.isOnRenderThread()) {
             scheduleTextureRelease(() -> releaseTexture(id));
             return;
         }
-        Minecraft.getInstance().getTextureManager().release((ResourceLocation) id);
+        Minecraft.getInstance().getTextureManager().release(texture);
     }
 
     @Override

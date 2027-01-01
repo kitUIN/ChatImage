@@ -1,8 +1,12 @@
 package io.github.kituin.chatimage.mixin;
 
 import io.github.kituin.chatimage.message.MinecraftMessages;
-// IF >= *-26.1
+// IF >= *-26.1 || neoforge-1.21.11
+// IF neoforge-1.21.11
+//import net.minecraft.client.GuiMessage;
+// ELSE
 //import net.minecraft.client.multiplayer.chat.GuiMessage;
+// END IF
 //import net.minecraft.network.chat.Component;
 //import net.minecraft.network.chat.FormattedText;
 // END IF
@@ -10,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-// IF >= *-26.1
+// IF >= *-26.1 || neoforge-1.21.11
 //import static #kituin$ChatImageConfig#;
 //
 //@Mixin(GuiMessage.class)

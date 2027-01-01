@@ -53,6 +53,7 @@
   "online.chatimage.gui": "Online",
   "offline.chatimage.gui": "Offline",
   "config.chatimage.category": "Chat Image",
+  "key.category.chatimage.config": "Chat Image",
   "config.chatimage.key": "Open Configuration File Settings",
   "gif.chatimage.gui": "Playback rate",
   "experimental.component.chatimage.gui": "Compatible TextComponent",

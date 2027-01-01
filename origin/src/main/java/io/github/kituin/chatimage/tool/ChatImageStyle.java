@@ -4,9 +4,9 @@ import io.github.kituin.ChatImageCode.ChatImageCode;
 import io.github.kituin.chatimage.message.AttachmentReferences;
 import #HoverEvent#;
 import #Style#;
-// IF >= *-26.1
+// IF >= *-1.21.11
 //import #ClickEvent#;
-//import net.minecraft.resources.Identifier;
+//import #ResourceLocation#;
 //import java.util.Optional;
 // END IF
 
@@ -33,10 +33,10 @@ public final class ChatImageStyle {
         HOVER.clear();
     }
 
-// IF >= *-26.1
+// IF >= *-1.21.11
 //    // The chat hit tester skips styles without a click event. PreviewClicks consumes this marker locally.
 //    public static final ClickEvent.Custom PREVIEW_CLICK = new ClickEvent.Custom(
-//            Identifier.fromNamespaceAndPath("chatimage", "preview_click"), Optional.empty());
+//            #ResourceLocationfromNamespaceAndPath#("chatimage", "preview_click"), Optional.empty());
 //
 //    public static Style withPreviewClick(Style style) {
 //        return style.getClickEvent() == null ? style.withClickEvent(PREVIEW_CLICK) : style;
@@ -46,7 +46,7 @@ public final class ChatImageStyle {
     public static Style withImage(Style style, ChatImageCode code) {
         if (code == null) return style;
         #Component# text = SimpleUtil.createLiteralComponent(code.toString());
-// IF >= *-26.1
+// IF >= *-1.21.11
 //        style = withPreviewClick(style);
 // END IF
 // IF >= *-1.21.5

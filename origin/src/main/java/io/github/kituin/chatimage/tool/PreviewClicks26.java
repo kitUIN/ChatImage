@@ -1,4 +1,4 @@
-// ONLY >= fabric-26.1 || >= neoforge-26.1
+// ONLY >= fabric-26.1 || >= neoforge-1.21.11
 // RENAME PreviewClicks.java
 package io.github.kituin.chatimage.tool;
 
@@ -13,7 +13,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
-import static io.github.kituin.chatimage.client.ChatImageClient.CONFIG;
+import static #kituin$ChatImageConfig#;
 
 public final class PreviewClicks {
     private PreviewClicks() {}

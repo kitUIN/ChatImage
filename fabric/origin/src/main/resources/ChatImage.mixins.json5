@@ -6,6 +6,8 @@
   "package": "io.github.kituin.chatimage.mixin",
 // IF >= fabric-26.1
 //  "compatibilityLevel": "JAVA_25",
+// ELSE IF fabric-1.21.11
+//  "compatibilityLevel": "JAVA_21",
 // ELSE IF fabric-1.16.5
 //  "compatibilityLevel": "JAVA_8",
 // ELSE
@@ -14,7 +16,7 @@
   "mixins": [],
   "client": [
     "AWTHackMixin",
-// IF <= fabric-1.21.5
+// IF <= fabric-1.21.5 || fabric-1.21.11
 //    "BookScreenMixin",
 // END IF
     "ChatComponentMixin",

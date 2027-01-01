@@ -11,7 +11,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import #Component#;
 import #MutableComponent#;
 import #Style#;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -23,8 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-// IF >= neoforge-1.21.2
-//
+// IF >= neoforge-1.21.2 && < neoforge-1.21.6
 //import net.minecraft.client.renderer.RenderType;
 // END IF
 import static #kituin$ChatImageConfig#;
@@ -63,9 +61,9 @@ public abstract class GuiGraphicsMixin implements net.neoforged.neoforge.client.
 // IF >= neoforge-1.21.6
 //            com.mojang.blaze3d.pipeline.RenderPipeline p_416301_,
 // ELSE IF >= neoforge-1.21.2
-//             java.util.function.Function<ResourceLocation, RenderType> p_363559_,
+//             java.util.function.Function<#ResourceLocation#, RenderType> p_363559_,
 // END IF
-            ResourceLocation p_283272_, int p_283605_, int p_281879_, float p_282809_, float p_282942_, int p_281922_, int p_282385_, int p_282596_, int p_281699_);
+            #ResourceLocation# p_283272_, int p_283605_, int p_281879_, float p_282809_, float p_282942_, int p_281922_, int p_282385_, int p_282596_, int p_281699_);
 
     @Shadow
     public abstract int guiWidth();
@@ -118,7 +116,7 @@ public abstract class GuiGraphicsMixin implements net.neoforged.neoforge.client.
 // ELSE IF >= neoforge-1.21.2
 //                RenderType::guiTextured,
 // END IF
-                (ResourceLocation) preview.texture, preview.imageX(left), preview.imageY(top), 0, 0,
+                (#ResourceLocation#) preview.texture, preview.imageX(left), preview.imageY(top), 0, 0,
                 preview.width, preview.height, preview.width, preview.height);
 // IF >= neoforge-1.21.6
 //        pose.popMatrix();

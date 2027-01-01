@@ -108,7 +108,8 @@
               <entry key="&lt;= forge-1.16.5" value="net.minecraft.client.gui.NewChatGui" />
               <entry key="&gt; forge-1.16.5" value="net.minecraft.client.gui.components.ChatComponent" />
               <entry key="&gt; neoforge-1.20.1" value="net.minecraft.client.gui.components.ChatComponent" />
-              <entry key="&gt;= fabric-1.16.5" value="net.minecraft.client.gui.hud.ChatHud" />
+              <entry key="&lt; fabric-1.21.11" value="net.minecraft.client.gui.hud.ChatHud" />
+              <entry key="fabric-1.21.11" value="net.minecraft.client.gui.hud.ChatHudLine" />
             </map>
           </value>
         </entry>
@@ -422,7 +423,9 @@
         <entry key="#ResourceLocation#">
           <value>
             <map>
-              <entry key="&gt; forge-1.16.5" value="net.minecraft.resources.ResourceLocation" />
+              <entry key="&gt;= fabric-1.21.9 &amp;&amp; &lt; fabric-26.1" value="net.minecraft.util.Identifier" />
+              <entry key="&gt; forge-1.16.5 || &lt; neoforge-1.21.11" value="net.minecraft.resources.ResourceLocation" />
+              <entry key="&gt;= neoforge-1.21.11 || &gt;= fabric-26.1" value="net.minecraft.resources.Identifier" />
               <entry key="forge-1.16.5" value="net.minecraft.util.ResourceLocation" />
             </map>
           </value>
@@ -430,9 +433,10 @@
         <entry key="#ResourceLocationfromNamespaceAndPath#">
           <value>
             <map>
+              <entry key="fabric-1.21.11" value="Identifier.of" />
               <entry key="&lt;neoforge-1.21.0" value="new ResourceLocation" />
-              <entry key="&gt;= neoforge-1.21.0 &amp;&amp; &lt; neoforge-26.1" value="ResourceLocation.fromNamespaceAndPath" />
-              <entry key="&gt;= *-26.1" value="Identifier.fromNamespaceAndPath" />
+              <entry key="&gt;= neoforge-1.21.0 &amp;&amp; &lt; neoforge-1.21.11" value="ResourceLocation.fromNamespaceAndPath" />
+              <entry key="&gt;= neoforge-1.21.11 || &gt;= fabric-26.1" value="Identifier.fromNamespaceAndPath" />
             </map>
           </value>
         </entry>
@@ -533,7 +537,8 @@
             <map>
               <entry key="&lt;= fabric-1.19" value="addMessage(Lnet/minecraft/text/Text;IIZ)V" />
               <entry key="&gt; fabric-1.19 &amp;&amp; &lt; fabric-1.20.5" value="addMessage(Lnet/minecraft/text/Text;Lnet/minecraft/network/message/MessageSignatureData;ILnet/minecraft/client/gui/hud/MessageIndicator;Z)V" />
-              <entry key="&gt;= fabric-1.20.5 &amp;&amp; &lt; fabric-26.1" value="addVisibleMessage(Lnet/minecraft/client/gui/hud/ChatHudLine;)V" />
+              <entry key="&gt;= fabric-1.20.5 &amp;&amp; &lt; fabric-1.21.11" value="addVisibleMessage(Lnet/minecraft/client/gui/hud/ChatHudLine;)V" />
+              <entry key="fabric-1.21.11" value="breakLines(Lnet/minecraft/client/font/TextRenderer;I)Ljava/util/List;" />
               <entry key="forge-1.16.5" value="addMessage(Lnet/minecraft/util/text/ITextComponent;IIZ)V" />
               <entry key="forge-1.18.2 || forge-1.19" value="addMessage(Lnet/minecraft/network/chat/Component;IIZ)V" />
               <entry key="(&gt; forge-1.19 &amp;&amp; &lt; forge-1.20.5) || &lt; neoforge-1.20.5" value="addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;ILnet/minecraft/client/GuiMessageTag;Z)V" />
@@ -546,7 +551,7 @@
             <map>
               <entry key="&lt; fabric-26.1" value="Lnet/minecraft/client/util/ChatMessages;breakRenderedChatMessageLines(Lnet/minecraft/text/StringVisitable;ILnet/minecraft/client/font/TextRenderer;)Ljava/util/List;" />
               <entry key="forge-1.16.5" value="Lnet/minecraft/client/gui/RenderComponentsUtil;wrapComponents(Lnet/minecraft/util/text/ITextProperties;ILnet/minecraft/client/gui/FontRenderer;)Ljava/util/List;" />
-              <entry key="&gt; forge-1.16.5 || &gt;= neoforge-1.20.2" value="Lnet/minecraft/client/gui/components/ComponentRenderUtils;wrapComponents(Lnet/minecraft/network/chat/FormattedText;ILnet/minecraft/client/gui/Font;)Ljava/util/List;" />
+              <entry key="&gt; forge-1.16.5 || &gt;= neoforge-1.20.2 || &gt;= fabric-26.1" value="Lnet/minecraft/client/gui/components/ComponentRenderUtils;wrapComponents(Lnet/minecraft/network/chat/FormattedText;ILnet/minecraft/client/gui/Font;)Ljava/util/List;" />
             </map>
           </value>
         </entry>

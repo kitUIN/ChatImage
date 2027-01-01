@@ -56,7 +56,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * @author kitUIN
  */
 @Environment(EnvType.CLIENT)
-@Mixin(Screen.class)
+// IF fabric-1.21.11
+//@Mixin(#ChatScreen#.class)
+// ELSE
+//@Mixin(Screen.class)
+// END IF
 public abstract class ScreenMixin extends AbstractParentElement implements Drawable {
 // IF < *-1.19
 //    @Inject(method = "sendMessage(Ljava/lang/String;Z)V", at = @At("HEAD"), cancellable = true)
@@ -67,14 +71,14 @@ public abstract class ScreenMixin extends AbstractParentElement implements Drawa
 // END IF
 
 
-    @Shadow
-    public int width;
-
-    @Shadow
-    @Nullable
-    protected MinecraftClient client;
-
 // IF < fabric-1.20
+//    @Shadow
+//    public int width;
+//
+//    @Shadow
+//    @Nullable
+//    protected MinecraftClient client;
+//
 //    @Shadow
 //    public int height;
 //
@@ -164,8 +168,14 @@ public abstract class ScreenMixin extends AbstractParentElement implements Drawa
 //    }
 // END IF
 
-    @Inject(at = @At("HEAD"), method = "handleTextClick", cancellable = true)
-    private void chatimage$click(Style style, CallbackInfoReturnable<Boolean> cir) {
+// IF fabric-1.21.11
+//    @Inject(at = @At("HEAD"), method = "handleClickEvent(Lnet/minecraft/text/Style;Z)Z", cancellable = true)
+//    private void chatimage$click(Style style, boolean insertion, CallbackInfoReturnable<Boolean> cir) {
+//        if (insertion) return;
+// ELSE
+//    @Inject(at = @At("HEAD"), method = "handleTextClick", cancellable = true)
+//    private void chatimage$click(Style style, CallbackInfoReturnable<Boolean> cir) {
+// END IF
 // IF <= fabric-1.21.5
 //        // BookScreen checks the same style before forwarding a click to super.
 //        if ((Object) this instanceof net.minecraft.client.gui.screen.ingame.BookScreen) return;

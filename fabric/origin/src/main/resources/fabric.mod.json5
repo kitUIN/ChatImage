@@ -50,6 +50,9 @@
 // IF >= fabric-26.1
 //    "java": ">=25",
 //    "fabricloader": ">=0.20.1",
+// ELSE IF fabric-1.21.11
+//    "java": ">=21",
+//    "fabricloader": ">=0.17.3",
 // ELSE
 //    "fabricloader": ">=0.14.10",
 // END IF
@@ -104,6 +107,9 @@
 // ELSE IF fabric-1.21.9
 //    "fabric-command-api-v2": "*",
 //    "minecraft": ["1.21.9","1.21.10"]
+// ELSE IF fabric-1.21.11
+//    "fabric-command-api-v2": "*",
+//    "minecraft": "1.21.11"
 // ELSE IF fabric-26.1.2
 //    "fabric-command-api-v2": "*",
 //    "minecraft": "26.1.2"

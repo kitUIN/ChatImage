@@ -9,10 +9,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(Screen.class)
+// IF >= neoforge-1.21.11
+//@Mixin(#ChatScreen#.class)
+// ELSE
+//@Mixin(Screen.class)
+// END IF
 public abstract class ScreenMixin {
     @Inject(at = @At("HEAD"), method = "handleComponentClicked", cancellable = true)
-    private void chatimage$click(#Style# style, CallbackInfoReturnable<Boolean> cir) {
+// IF >= neoforge-1.21.11
+//    private void chatimage$click(#Style# style, boolean insertion, CallbackInfoReturnable<Boolean> cir) {
+//        if (insertion) return;
+// ELSE
+//    private void chatimage$click(#Style# style, CallbackInfoReturnable<Boolean> cir) {
+// END IF
 // IF < neoforge-1.21.6
 //        // BookViewScreen checks the same style before forwarding a click to super.
 //        if ((Object) this instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen) return;
