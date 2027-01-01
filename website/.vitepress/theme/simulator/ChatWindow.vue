@@ -53,7 +53,7 @@ const lines = computed(() => {
     const message = props.current.history[i]
     const parts = message.system ? row.parts : [prefix, ...row.parts]
     return wrapParts(parts, width).map(parts => ({
-      parts, row: i, system: message.system, uploading: message.uploading, time: message.time
+      parts, row: i, system: message.system, time: message.time
     }))
   }).slice(-100)
 })
@@ -313,7 +313,7 @@ defineExpose({ close, focus, openExample, retry, allow, scrollEnd, open, prompt,
     <div v-else class="screen" :inert="modal" @click.self="focus()">
       <div ref="history" class="history" role="log" :aria-label="t('聊天记录', 'Chat history')"
         :style="{ maxHeight: pageSize * 18 + 'px' }" @click.self="focus()">
-        <div v-for="(line, i) in lines" :key="i" class="message" :class="{system:line.system, upload:line.uploading && upload}"
+        <div v-for="(line, i) in lines" :key="i" class="message" :class="{ system: line.system }"
           :style="!open && line.time ? { animationDelay: Math.min(0, line.time - closedAt) + 'ms' } : null"
           @click.self="focus()">
           <template v-for="part in line.parts" :key="part.index">
@@ -326,6 +326,7 @@ defineExpose({ close, focus, openExample, retry, allow, scrollEnd, open, prompt,
           </template>
         </div>
       </div>
+      <div v-if="upload" class="upload" role="status">{{ upload }}</div>
       <input v-if="pick" ref="picker" type="file" accept="image/png,image/jpeg,image/gif,image/bmp,image/x-icon,image/webp"
         multiple hidden @change="select">
       <ChatInput v-if="open && !modal" ref="input" :current="current" :lang="lang"
@@ -397,6 +398,18 @@ defineExpose({ close, focus, openExample, retry, allow, scrollEnd, open, prompt,
   color: #fbfbfb;
 }
 .message.system { box-shadow: inset 4px 0 #d0d0d0 }
+.upload {
+  position: absolute;
+  bottom: 128px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  text-align: center;
+  background: rgb(0 0 0 / 45%);
+  padding: 4px 6px;
+  pointer-events: none;
+}
 .label, .help-command {
   flex: none;
   letter-spacing: inherit;

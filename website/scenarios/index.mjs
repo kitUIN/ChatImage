@@ -96,6 +96,3 @@ export const scenarios = {
     en: { ...example('', 'Mix text, URLs, and image codes freely—or drag your own image in.', []), mix: ci('River', river) + ' and ' + cabin }
   }
 }
-
-// Preview fixture. Changing the demo does not change the documented game default.
-export const previewGifPatch = { gifRate: 0.5 }

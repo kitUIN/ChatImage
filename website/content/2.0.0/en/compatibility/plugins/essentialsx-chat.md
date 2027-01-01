@@ -1,4 +1,4 @@
-**ChatImage 2.0.0 · Windows x64 · Retested 2026-12-30**
+**ChatImage 2.0.0 · Windows x64 · Tested 2026-12-30**
 
 Without `essentials.chat.url`, the plugin replaces the dot before a file extension with a space. Check the sender's permissions against your server rules. This permission also permits ordinary links.
 

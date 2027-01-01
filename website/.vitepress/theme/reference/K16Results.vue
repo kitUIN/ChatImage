@@ -11,11 +11,6 @@ onMounted(() => { ready.value = true })
 const initialFilters = { minecraft: '', loader: '', server: '', status: '' }
 const filters = ref({ ...initialFilters })
 const expanded = ref(null)
-const origins = computed(() => ({
-  original: t('原始构建', 'Original build'),
-  hotfix: t('NeoForge 修复版', 'NeoForge hotfix'),
-  workspace: t('Forge 工作区修复版', 'Forge workspace fix'),
-}))
 const choices = computed(() => [
   ['minecraft', 'Minecraft'], ['loader', t('加载器', 'Loader')], ['server', t('服务端', 'Server')],
 ].map(([key, label]) => ({
@@ -26,7 +21,7 @@ const rows = computed(() => props.data.rows.filter(row =>
   (!filters.value.status || filters.value.status === (row.blocker ? 'blocked' : 'passed'))
 ))
 const passed = computed(() => rows.value.filter(row => !row.blocker).length)
-const result = row => row.blocker ? t('阻塞', 'Blocked') : t('通过', 'Passed')
+const result = row => row.blocker ? t('受阻', 'Blocked') : t('通过', 'Passed')
 </script>
 
 <template>
@@ -34,7 +29,7 @@ const result = row => row.blocker ? t('阻塞', 'Blocked') : t('通过', 'Passed
     <h2 id="results-title">{{ t('双客户端测试结果', 'Two-client test results') }}</h2>
     <p v-if="version !== data.version" class="translation-warning">
       {{ t('本页测试使用 ChatImage', 'These tests used ChatImage') }} {{ data.version }}.
-      {{ t('当前阅读版本尚未验证。', 'The version you are reading has not been verified.') }}
+      <a :href="url('compatibility.reports')">{{ t('查看其他版本结果', 'Other version results') }}</a>
     </p>
     <div v-if="ready" class="filters" @change="expanded = null">
       <label v-for="field in choices" :key="field.key">{{ field.label }}
@@ -47,20 +42,20 @@ const result = row => row.blocker ? t('阻塞', 'Blocked') : t('通过', 'Passed
         <select class="ui-select" v-model="filters.status">
           <option value="">{{ t('全部', 'All') }}</option>
           <option value="passed">{{ t('通过', 'Passed') }}</option>
-          <option value="blocked">{{ t('阻塞', 'Blocked') }}</option>
+          <option value="blocked">{{ t('受阻', 'Blocked') }}</option>
         </select>
       </label>
       <button type="button" @click="filters = { ...initialFilters }; expanded = null">{{ t('重置', 'Reset') }}</button>
     </div>
     <p class="count" aria-live="polite">
-      {{ t(`共 ${rows.length} 组 · ${passed} 通过 · ${rows.length - passed} 阻塞`,
+      {{ t(`共 ${rows.length} 组 · ${passed} 通过 · ${rows.length - passed} 受阻`,
         `${rows.length} combinations · ${passed} passed · ${rows.length - passed} blocked`) }}
     </p>
     <p v-if="!rows.length">{{ t('没有符合条件的记录，请调整筛选条件。', 'No matching records. Try changing the filters.') }}</p>
     <table v-else aria-labelledby="results-title">
       <thead>
         <tr><th>Minecraft</th><th>{{ t('客户端', 'Client') }}</th><th>{{ t('服务端', 'Server') }}</th>
-          <th>{{ t('测试日期', 'Test date') }}</th><th>{{ t('结果与详情', 'Result & details') }}</th></tr>
+          <th>{{ t('测试日期', 'Test date') }}</th><th>{{ t('结果与文件', 'Result & files') }}</th></tr>
       </thead>
       <tbody v-for="row in rows" :key="row.id">
         <tr class="entry">
@@ -70,10 +65,10 @@ const result = row => row.blocker ? t('阻塞', 'Blocked') : t('通过', 'Passed
             <a v-if="choices.some(field => field.key === 'server')" :href="url('compatibility.servers.' + row.server.toLowerCase())">{{ row.server }} {{ row.build }}</a>
             <template v-else>{{ row.server }} {{ row.build }}</template>
           </td>
-          <td>{{ row.date ?? t('未运行', 'Not run') }}</td>
+          <td>{{ row.date ?? t('未测', 'Not run') }}</td>
           <td class="result">
             <button v-if="ready && !row.blocker" type="button" :aria-expanded="expanded === row.id"
-              :aria-label="t('查看构建详情', 'Build details') + ' ' + row.id"
+              :aria-label="t('查看测试文件', 'Tested files') + ' ' + row.id"
               @click="expanded = expanded === row.id ? null : row.id">
               <CircleCheck :size="15"/>{{ result(row) }}<ChevronDown :size="14"/>
             </button>
@@ -84,7 +79,6 @@ const result = row => row.blocker ? t('阻塞', 'Blocked') : t('通过', 'Passed
           <td colspan="5">
             <strong v-if="row.blocker">{{ row.blocker[lang] }}</strong>
             <template v-else>
-              <b>{{ row.id }} · {{ origins[row.origin] }} · N01–N05 + R01</b>
               <code>{{ row.jar }}</code>
               <code>SHA-256 {{ row.sha256 }}</code>
             </template>

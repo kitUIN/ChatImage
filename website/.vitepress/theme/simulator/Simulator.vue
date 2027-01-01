@@ -94,8 +94,8 @@ function record(state, msg) {
   state.history.push({ ...msg, time: Date.now() })
   if (state.history.length > 100) state.history.shift()
 }
-function system(raw, uploading = false) {
-  record(current.value, { raw, system: true, uploading })
+function system(raw) {
+  record(current.value, { raw, system: true })
 }
 function commandReply(command) {
   if (command === 'reload') return [{ text: t('重载配置文件成功', 'Reload Config Success'), success: true }]
@@ -174,8 +174,7 @@ function submit() {
     return
   }
   upload.value = t('图片上传中，按 Esc 取消', 'Uploading images. Press Esc to cancel.')
-  system(upload.value, true)
-  hint.value = upload.value
+  hint.value = ''
   uploadTimer = setTimeout(() => {
     msg.published = publishAttachments(msg)
     hint.value = t('模拟服务器已确认 STORED', 'Simulated server confirmed STORED')

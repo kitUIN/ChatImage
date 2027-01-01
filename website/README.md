@@ -7,13 +7,13 @@ npm ci
 npm run dev
 ```
 
-开发站包含标为“演示”的 2.0.1。首次打开从终端打印的本机地址进入，点击“发送第一张图片”。修改 Vue 或样式支持热更新。修改清单、快照、场景或 Markdown 后重新运行开发命令，生成新路由。
+公开站和开发站默认打开最新版 2.0.1。首次打开从终端打印的本机地址进入，点击“发送第一张图片”。修改 Vue 或样式支持热更新。修改清单、快照、场景或 Markdown 后重新运行开发命令，生成新路由。
 
 | 命令 | 用途 |
 | --- | --- |
 | `npm test` | 用 Node 检查版本图、链接、翻译、搜索、聊天解析与快照 |
 | `npm run build` | 生成公开站并校验静态 HTML、资源、站内链接和搜索锚点，输出至 `.vitepress/dist/` |
-| `npm run build:preview` | 生成含演示版本的独立产物 `.vitepress/dist-preview/`，执行同样检查 |
+| `npm run build:preview` | 生成包含未公开草稿的独立产物 `.vitepress/dist-preview/`，执行同样检查 |
 | `npm run preview` | 本机预览最近一次构建。开发和预览服务器对旧地址及 latest 返回临时跳转 |
 | `npm run test:e2e` | 重建预览站，自动启动本机服务，运行 Playwright 桌面、触屏和禁用脚本用例 |
 
@@ -28,6 +28,21 @@ npm run dev
 - `.generated/` 是可删除的中间目录。包含有效目录、每版入口、跳转映射、按语言和版本拆分的搜索数据和 `report.json`。只编辑来源文件。
 
 ## 兼容性实测记录
+
+兼容性查询和[报告目录](content/2.0.0/zh/compatibility/reports.md)按被测成品版本展示最终结果。2.0.1 是当前默认版本，2.0.0 保留为历史版本。
+
+- [2.0.1 原始快照](data/2.0.1/tests.mjs)与[补充快照](data/2.0.1/retests.mjs)由 [报告模型](data/reports.mjs) 合并为最终结果（1000 项通过，含 24 项预发布或实验版服务端测试），页面只展示最终结果、环境与文件摘要，不展示重试记录或测试步骤细节。
+- 2.0.0 的基础记录与 Paper / Leaves K16 快照同样只展示最终结果与对应 JAR 的 SHA-256。导出支持按当前筛选结果生成 CSV、JSON 或 Markdown。
+- 补测导入会核对原计划中的服务端构建、渠道、JAR 摘要和独立复核结果。Forge 1.20.1 基线的 36 个检查点合并到 14 条已有场景中。更新快照时，同步调整日期、摘要与[数量断言](tests/reports.test.mjs)。
+
+在保存了原始报告和 Runner 归档的机器上，从 `website/` 复核并重新生成这两份静态快照。普通构建只读取站内数据。
+
+```sh
+python -B ../outputs/native-201/run-1134/verify.py --runner ../../ChatImageTestRunner
+python -B ../outputs/native-201/release-0101/verify.py --runner ../../ChatImageTestRunner
+python -B scripts/import-201.py ../outputs/native-201/run-1134 ../../ChatImageTestRunner --retests ../outputs/native-201/retest-0101/retests.csv --release ../outputs/native-201/release-0101 --channels ../outputs/native-201/channel-0101 --compat ../outputs/native-201/compat-patches-0101 --supplement ../outputs/native-201/supplement-0101
+npm test
+```
 
 [页面目录](catalog/pages.mjs)中用 `parent` 指定子菜单所属的分类。新服务端按 `compatibility.servers.<名称>` 登记，在两种语言的 `compatibility/servers/` 下分别写明服务端构建、加载器、测试日期和分项结果。混合服区分单装、双装和真实联机。预检阻塞的组合保留原因和预检日期。
 
@@ -59,4 +74,4 @@ npm run dev
 
 ## Local checks
 
-Use Node.js 20+ and run `npm ci`, then `npm run dev` in this directory. Run `npm test`, `npm run build` and `npm run test:e2e` before publishing. Only `.vitepress/dist/` is public. The separate preview build includes a fictional 2.0.1 revision for testing inheritance, missing pages, independent GIF settings and pending translations. The browser tests cover chat and written book scenes, file privacy, search, redirects, touch controls and static HTML.
+Use Node.js 20+ and run `npm ci`, then `npm run dev` in this directory. Run `npm test`, `npm run build` and `npm run test:e2e` before publishing. Only `.vitepress/dist/` is public. The site opens ChatImage 2.0.1 by default and keeps 2.0.0 available in the version menu. The browser tests cover chat and written book scenes, file privacy, search, redirects, touch controls and static HTML.

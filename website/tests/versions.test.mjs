@@ -7,26 +7,27 @@ import { address, resolveVersions, sourceFor } from '../scripts/versions.mjs'
 import { sections, resolveLinks } from '../scripts/markdown.mjs'
 import { matchesTags, search } from '../catalog/search.mjs'
 
-const [baseline, preview] = releases
+const [baseline, latest] = releases
 const next = (version, base, changes = []) => ({ version, base, changes, state: 'preview' })
-const resolve = (...items) => resolveVersions([baseline, preview, ...items], defaultVersion, true)
+const resolve = (...items) => resolveVersions([baseline, latest, ...items], defaultVersion, true)
 const id = 'guide.local-images'
 const quick = 'start.quick'
 const byNumber = (list, version) => list.find(v => v.version === version)
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
 
 test('public selection ignores previews and follows an explicit default, even on a maintenance branch', () => {
-  assert.deepEqual(resolveVersions(releases, defaultVersion).map(v => v.version), ['2.0.0'])
+  assert.equal(defaultVersion, '2.0.1')
+  assert.deepEqual(resolveVersions([...releases, next('2.0.2', defaultVersion)], defaultVersion).map(v => v.version), ['2.0.1', '2.0.0'])
   const maintenance = { ...next('2.0.10', '2.0.0'), state: 'public' }
   const list = [baseline, maintenance, { ...next('2.0.2', '2.0.0'), state: 'public' }]
-  assert.deepEqual(resolveVersions(list, defaultVersion).map(v => v.version), ['2.0.10', '2.0.2', '2.0.0'])
+  assert.deepEqual(resolveVersions(list, baseline.version).map(v => v.version), ['2.0.10', '2.0.2', '2.0.0'])
   const current = resolveVersions(list, maintenance.version).at(-1)
   assert.equal(address('en', current.version, current.pages.get(id)), '/en/2.0.0/guide/local-images/')
 })
 
-test('the five-page preview adds exactly two bodies and independently overrides tags and GIF speed', () => {
+test('2.0.1 publishes both translations and inherits the game GIF speed', () => {
   const [newer, older] = resolve()
-  assert.deepEqual(newer.diff.edited, ['reference.commands'])
+  assert.deepEqual(newer.diff.edited, ['reference.commands', 'compatibility.clients.fabric', 'compatibility.issues'])
   assert.deepEqual(newer.diff.added, ['faq.timeout'])
   assert.deepEqual(newer.diff.metadata, ['guide.paste'])
   for (const key of [id, quick, 'guide.paste', 'guide.gif']) {
@@ -35,13 +36,13 @@ test('the five-page preview adds exactly two bodies and independently overrides 
   assert.ok(older.pages.get('guide.paste').tags.includes('macOS'))
   assert.ok(!newer.pages.get('guide.paste').tags.includes('macOS'))
   assert.equal(older.scenarios.get('gif').gifRate, 1)
-  assert.equal(newer.scenarios.get('gif').gifRate, 0.5)
+  assert.equal(newer.scenarios.get('gif').gifRate, 1)
   assert.equal(newer.scenarios.get('cicode').revision, older.version)
   assert.equal(newer.data, '2.0.0')
   assert.equal(sourceFor(newer.pages.get(id), 'en').stale, false)
-  assert.equal(sourceFor(newer.pages.get('reference.commands'), 'en').stale, true)
-  assert.equal(sourceFor(newer.pages.get('reference.commands'), 'en').version, older.version)
-  assert.equal(sourceFor(newer.pages.get('faq.timeout'), 'en').translated, false)
+  assert.equal(sourceFor(newer.pages.get('reference.commands'), 'en').stale, false)
+  assert.equal(sourceFor(newer.pages.get('reference.commands'), 'en').version, newer.version)
+  assert.equal(sourceFor(newer.pages.get('faq.timeout'), 'en').translated, true)
 })
 
 test('zero-body patch release follows its own branch, not the highest version', () => {
@@ -77,16 +78,15 @@ test('moves preserve links, tombstones persist, and restoration must be explicit
 test('cycles, missing ancestors, draft promotion, ID and path collisions stop the build', () => {
   assert.throws(() => resolve(next('3.0.0', '9.0.0')), /Missing base/)
   assert.throws(() => resolve(next('3.0.0', '3.0.1'), next('3.0.1', '3.0.0')), /cycle/)
-  assert.throws(() => resolve({ ...next('3.0.0', '2.0.1'), state: 'public' }), /inherits preview/)
+  assert.throws(() => resolve(next('2.0.2', '2.0.1'), { ...next('3.0.0', '2.0.2'), state: 'public' }), /inherits preview/)
   assert.throws(() => resolve(next('3.0.0', '2.0.0', [{ id }, { id }])), /duplicate ID/)
   assert.throws(() => resolve(next('3.0.0', '2.0.0', [{ id, path: 'start/quick' }])), /collision/)
   assert.throws(() => resolve(next('3.0.0', '2.0.0', [{ id, path: '../escape' }])), /Invalid path/)
-  assert.throws(() => resolveVersions(releases, '2.0.1'), /must be public/)
+  assert.throws(() => resolveVersions([...releases, next('2.0.2', '2.0.1')], '2.0.2'), /must be public/)
 })
 
-test('both baseline languages have real, matching stable anchors and every scenario has static instructions', () => {
-  const [, version] = resolve()
-  for (const page of version.pages.values()) {
+test('both public languages have real, matching stable anchors and every scenario has static instructions', () => {
+  for (const version of resolve()) for (const page of version.pages.values()) {
     const anchors = ['zh', 'en'].map(lang => {
       const body = read(sourceFor(page, lang).file)
       if (page.scenario) assert.ok(body.length > 100, page.id)

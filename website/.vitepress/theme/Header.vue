@@ -49,10 +49,9 @@ onUnmounted(() => document.removeEventListener('click', dismiss))
         <details ref="picker" class="dropdown versions">
           <summary :aria-label="t('选择版本', 'Select version') + ' ' + version">{{ version }} <ChevronDown :size="15"/></summary>
           <div>
-            <a v-for="(v, key) of theme.versions" :key="key" :href="switchTo(key, lang)" :class="{ active: version === key }" @click="onSwitch(key, lang)">
+            <a v-for="key of Object.keys(theme.versions)" :key="key" :href="switchTo(key, lang)" :class="{ active: version === key }" @click="onSwitch(key, lang)">
               <span>{{ key }}</span>
-              <small v-if="key === theme.defaultVersion">{{ t('推荐','Recommended') }}</small>
-              <small v-if="v.preview" class="demo">{{ t('演示','Demo') }}</small>
+              <small v-if="key === theme.defaultVersion">{{ t('最新版','Latest') }}</small>
               <Check v-if="version === key" :size="15"/>
             </a>
           </div>
@@ -184,10 +183,6 @@ summary::-webkit-details-marker { display: none }
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand);
-}
-.dropdown a small.demo {
-  background: var(--warn-bg);
-  color: var(--warn-ink);
 }
 .dropdown a svg { margin-left: auto; color: var(--brand) }
 .mobile-nav { margin-left: 2px }

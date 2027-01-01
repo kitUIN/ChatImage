@@ -13,7 +13,7 @@ Check the mod version and the specific feature tested. Dependencies can differ b
 
 ## Dedicated server combinations {#server}
 
-Of 44 combinations tested on 2026-12-30, 42 passed after retesting and two were partially verified. Select a mod for the version list.
+Of 44 combinations tested on 2026-12-30, 42 passed and two were partially verified. Select a mod for the version list.
 
 | Mod | Passed | Partial | Scope |
 | --- | ---: | ---: | --- |

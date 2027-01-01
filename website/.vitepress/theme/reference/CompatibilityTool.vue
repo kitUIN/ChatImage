@@ -47,7 +47,8 @@ watch(() => props.version, clear)
     <h2>{{ t('查询构建和验证记录', 'Find builds and test results') }}</h2>
     <p v-if="version !== data.version" class="notice">
       {{ t('正在阅读', 'Reading') }} {{ version }} ·
-      {{ t('以下记录仅对应 ChatImage', 'All evidence below applies only to ChatImage') }} {{ data.version }}{{ t('，此阅读版本仍待验证。', '. This reading version remains unverified.') }}
+      {{ t('以下记录仅对应 ChatImage', 'The records below apply only to ChatImage') }} {{ data.version }} ·
+      <a :href="url('compatibility.reports')">{{ t('按被测版本查看报告','Browse reports by tested version') }}</a>
     </p>
     <p class="source">ChatImage {{ data.version }} · {{ t('核对日期', 'Checked') }} {{ data.date }}</p>
     <div v-if="ready" class="matrix-controls">

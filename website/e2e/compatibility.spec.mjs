@@ -8,7 +8,7 @@ test.beforeEach(({ page }) => {
 test('category navigation, hybrid server coverage and language switching', async ({ page }) => {
   await page.goto(root, { waitUntil: 'networkidle' })
   const categories = page.getByRole('navigation', { name: '兼容性分类' })
-  await expect(categories.locator('strong')).toHaveText(['客户端', '服务端', '模组', '插件'])
+  await expect(categories.locator('strong')).toHaveText(['客户端', '服务端', '模组', '插件', '已知限制与排查', '版本测试报告'])
   await categories.getByText('服务端').click()
   await expect(page).toHaveURL(root + 'servers/')
   await page.locator('.sidebar details').filter({ hasText: '服务端' }).getByText('CatServer').click()

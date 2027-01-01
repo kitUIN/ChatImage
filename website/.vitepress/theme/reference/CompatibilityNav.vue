@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { ArrowUpRight, Boxes, Monitor, Plug, Server } from '@lucide/vue'
+import { ArrowUpRight, Boxes, Monitor, Plug, Server, TriangleAlert, ChartNoAxesColumn } from '@lucide/vue'
 import { useDocs } from '../useDocs.mjs'
 
 const { t, lang, edition, url } = useDocs()
@@ -9,6 +9,8 @@ const categories = computed(() => [
   ['compatibility.servers', Server, 'Paper · Leaves · CatServer · Arclight · Mohist'],
   ['compatibility.mods', Boxes, t('聊天历史、头像和消息格式', 'Chat history, avatars and formatting')],
   ['compatibility.plugins', Plug, t('Bukkit 附件、聊天插件与权限', 'Bukkit transfers, chat plugins and permissions')],
+  ['compatibility.issues', TriangleAlert, t('版本注意项、依赖与常见问题', 'Version notes, dependencies and known limits')],
+  ['compatibility.reports', ChartNoAxesColumn, t('分版本测试结果、对照与导出', 'Results by version, comparisons and exports')],
 ])
 </script>
 

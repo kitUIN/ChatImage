@@ -1,4 +1,4 @@
-**ChatImage 2.0.0 · TrChat 2.5.2 · PlaceholderAPI 2.12.3 · 复测日期 2026-12-30**
+**ChatImage 2.0.0 · TrChat 2.5.2 · PlaceholderAPI 2.12.3 · 测试日期 2026-12-30**
 
 测试使用 [Arclight](doc:compatibility.servers.arclight) Trials 1.0.6、Minecraft 1.20.1 和 Forge 47.3.22。模组和 Bukkit 插件同时安装，插件检测到模组后停用。
 

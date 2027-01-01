@@ -1,3 +1,5 @@
+使用 Fabric、Forge 或 NeoForge 开服时，请查[原生模组服功能矩阵](doc:compatibility.servers.native)。使用 Paper 或 Leaves 可查[两版互通对照](doc:compatibility.reports.compare)。
+
 **ChatImage 2.0.0 · Windows x64 · 2026-12-29 至 2026-12-30**
 
 点击服务端名称查看具体构建、测试日期及各安装方式的结果。只在同一后端安装一份 ChatImage。详见[服务端配置](doc:server.setup#backend)。

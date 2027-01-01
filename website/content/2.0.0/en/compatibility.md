@@ -1,41 +1,38 @@
-## Two-client tests {#choose}
+## Test overview {#choose}
 
-On December 29–30, 2026, ChatImage 2.0.0 passed **all 69 two-client combinations run on Windows x64**. Four more combinations were blocked before launch. Select a server to see the test dates, loaders and results by Minecraft version.
+- **ChatImage 2.0.1** passed **all 1,000 scenarios** on Windows x64, including 24 on [prerelease or experimental servers](doc:compatibility.reports.v201#plugin-builds). See [2.0.1 test results](doc:compatibility.reports.v201) or browse the [Fabric](doc:compatibility.clients.fabric), [Forge](doc:compatibility.clients.forge) and [NeoForge](doc:compatibility.clients.neoforge) matrices.
+- **ChatImage 2.0.0** (Windows x64): **69 two-client plugin-server combinations passed**, with 4 blocked.
 
-| Server | Fabric passes | Forge passes | NeoForge passes | Blocked |
+| Server (2.0.0) | Fabric | Forge | NeoForge | Blocked |
 | --- | ---: | ---: | ---: | ---: |
 | [Paper](doc:compatibility.servers.paper) | 23 | 9 | 10 | 3 |
 | [Leaves](doc:compatibility.servers.leaves) | 14 | 6 | 7 | 1 |
 
-Filter the [client test table](doc:compatibility.clients#results) by game version and loader. For hybrid servers, see [CatServer](doc:compatibility.servers.catserver), [Arclight](doc:compatibility.servers.arclight) or [Mohist](doc:compatibility.servers.mohist). Chat mods and plugins have separate test records.
+For hybrid servers, check [CatServer](doc:compatibility.servers.catserver), [Arclight](doc:compatibility.servers.arclight) or [Mohist](doc:compatibility.servers.mohist). The [build and baseline lookup](#matrix) below retains 2.0.0 package declarations and baseline records; see [installation](doc:start.install#download) for downloads.
 
-The [build and baseline lookup](#matrix) retains earlier package and feature checks. Identically named files can have different SHA-256 hashes. Each result applies only to the tested build. See [installation](doc:start.install#download) for downloads.
+## OS differences and scope {#limits}
 
-## OS differences and test scope {#limits}
+- **Operating systems**: On macOS, [drag and drop files](doc:guide.paste#drop) instead of pasting from the clipboard. Windows and Linux clipboard pasting relies on AWT. Web images and local attachments follow the same [server requirements](doc:server.setup) on every OS.
+- **Mods, plugins, and third-party tools**: Browse [Mods](#mods), [Plugins](#plugins) and [Third-party integrations](#third-party) below. Bukkit server owners can also check the [server setup guide](doc:server.setup#check).
 
-- **Operating systems**: On macOS, [drag and drop files](doc:guide.paste#drop) instead of pasting from the clipboard. Windows and Linux clipboard pasting relies on AWT. Regardless of OS, web images and local attachments follow the same [server requirements](doc:server.setup).
-- **Mods, plugins, and third-party tools**: The build table covers Fabric, Forge, and NeoForge [mods](#mods). Bukkit server owners can check [Plugins](#plugins) and follow the [server setup guide](doc:server.setup#check). The [third-party integrations](#third-party) list is for reference only.
+## Notes for chat mods and plugins {#chat-addons}
 
-## Troubleshooting chat mods and plugins {#chat-addons}
+For altered image links, check the [EssentialsX Chat, SweetChat and TrChat settings](doc:server.setup#chat-plugins). For custom chat bridges, follow the [integration checklist](doc:developer.integration#check).
 
-For altered image links, check the [EssentialsX Chat, SweetChat and TrChat settings](doc:server.setup#chat-plugins). If you develop a chat bridge, use the [integration checklist](doc:developer.integration#check).
+For startup conflicts, verify matching Minecraft, loader, Java and required dependency versions. Known 2.0.0 combinations:
 
-For startup failures, keep Minecraft, the loader and Java versions fixed in an isolated instance. Test ChatImage alone, the other mod alone, then both together. Include each mod’s required dependencies. These observations apply to specific combinations tested with ChatImage 2.0.0.
-
-| Setup | What to check |
+| Setup | Compatibility note |
 | --- | --- |
-| Fabric 1.19 with Chat Patches 1.19-1.5.1 | If `wmch` reports missing Cloth Config classes, the single-player test passed with Cloth Config 8.3.164 installed |
-| Fabric 1.20.5, 1.21 and 1.21.2 with Chat Patches | Match YACL to Minecraft and Fabric API. The single-player checks passed with `3.4.2+1.20.5-fabric`, `3.6.2+1.21-fabric` and `3.6.2+1.21.2-fabric`, respectively |
-| Fabric 1.21.2 with Styled Chat 2.6.1+1.21 | The `TameableEntityMixin` injection failed with Styled Chat alone. The [2.7.0+1.21.2 retest](doc:compatibility.mods.styled-chat) passed |
+| Fabric 1.19 + Chat Patches 1.19-1.5.1 | Install Cloth Config `8.3.164` if `wmch` reports missing Cloth Config classes |
+| Fabric 1.20.5 / 1.21 / 1.21.2 + Chat Patches | Match YACL to Minecraft and Fabric API: `3.4.2+1.20.5-fabric`, `3.6.2+1.21-fabric`, `3.6.2+1.21.2-fabric` |
+| Fabric 1.21.2 + Styled Chat | 2.6.1+1.21 fails injection; use [2.7.0+1.21.2](doc:compatibility.mods.styled-chat) |
 
 ### Chat history and avatars {#history}
 
-In an offline Fabric 1.20.1 test with Chat Patches 8.0.1 and Chat Heads 0.15.9, old messages lost avatars on restart even after removing ChatImage from the receiving client. New avatars and historical image previews worked with ChatImage installed.
-
-On Fabric 1.20.6, Chat Patches 206.6.7-secure reported a history save error when leaving the world before closing the game. Closing the game normally from inside the world saved the messages.
+- On Fabric 1.20.1 with Chat Patches 8.0.1 and Chat Heads 0.15.9, new avatars and historical image previews work; old messages lose avatars after restart even without ChatImage.
+- On Fabric 1.20.6 with Chat Patches 206.6.7-secure, exiting to the title screen before quitting can trigger a save error; closing the game directly from inside the world saves normally.
 
 ### Server status and shutdown warnings {#server-checks}
 
-- On Minecraft 1.20.2 with Forge 48.1.0, the server status lacked `preventsChatReports` with No Chat Reports 2.3.1 alone and alongside ChatImage. In both cases the receiver got ordinary chat and CICode as system messages with the full text intact. With ChatImage alone the receiver got player chat. The test used offline players and did not cover online signatures or reporting.
-- Arclight 1.21.1 can retain a channel name in the global list after unregistration. Check the plugin’s actual registrations and listeners. An independent test plugin also left a name behind.
-- On Arclight 1.20.1 with TrChat 2.5.2 and PlaceholderAPI 2.12.3, thread shutdown warnings persisted after removing ChatImage. Include [redacted logs and isolated test results](doc:faq#report) when reporting an issue.
+- On Forge 1.20.2 with No Chat Reports 2.3.1, chat and CICode messages arrive intact as system messages, while the status response lacks `preventsChatReports` (same with NCR alone).
+- Arclight 1.21.1 may retain a channel name after unregistration; on Arclight 1.20.1, thread shutdown warnings from TrChat 2.5.2 and PlaceholderAPI 2.12.3 occur without ChatImage. Include [redacted logs](doc:faq#report) when reporting issues.

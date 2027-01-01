@@ -1,3 +1,5 @@
+For Fabric, Forge and NeoForge, see the [mod server matrix](doc:compatibility.servers.native). For Paper and Leaves, [compare the two snapshots](doc:compatibility.reports.compare).
+
 **ChatImage 2.0.0 · Windows x64 · 2026-12-29 to 2026-12-30**
 
 Choose a server to see builds, test dates and results for each installation mode. Install one copy of ChatImage per backend. See [server setup](doc:server.setup#backend).

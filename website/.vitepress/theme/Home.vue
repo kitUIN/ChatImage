@@ -2,7 +2,7 @@
 import { ArrowRight, ArrowUpRight, Braces, CircleHelp, Image, Server, Sparkles, Zap } from '@lucide/vue'
 import { useDocs } from './useDocs.mjs'
 
-const { meta, t, url, version } = useDocs()
+const { t, url, version } = useDocs()
 </script>
 
 <template>
@@ -11,7 +11,7 @@ const { meta, t, url, version } = useDocs()
     <section class="frame hero">
       <a class="edition-pill" :href="url('releases')">
         <Sparkles :size="13"/>
-        <span>ChatImage v{{ version }}{{ meta.preview ? t(' · 演示版', ' · Demo') : '' }}</span>
+        <span>ChatImage v{{ version }}</span>
         <span class="dot" aria-hidden="true"></span>
         <span class="platforms">Fabric · Forge · NeoForge · Bukkit</span>
       </a>
@@ -33,7 +33,7 @@ const { meta, t, url, version } = useDocs()
       </nav>
     </section>
     <footer class="frame">
-      <span>v{{ version }}{{ meta.preview ? t(' 演示版', ' demo') : '' }} · MIT License</span>
+      <span>v{{ version }} · MIT License</span>
       <nav :aria-label="t('下载与源码', 'Downloads and source')">
         <a href="https://modrinth.com/mod/chatimage">Modrinth <ArrowUpRight :size="14"/></a>
         <a href="https://www.curseforge.com/minecraft/mc-mods/chatimage">CurseForge <ArrowUpRight :size="14"/></a>

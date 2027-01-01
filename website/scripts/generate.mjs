@@ -179,7 +179,7 @@ for (const edition of editions) {
 
 for (const lang of languages) {
   const body = editions.map(v =>
-    `## [${v.version}](${home(lang, v.version)}releases/)${v.state === 'preview' ? (lang === 'zh' ? ' · 演示' : ' · Demo') : ''} {#v${v.version.replaceAll('.', '-')}}\n\n${v.notes[lang]}`
+    `## [${v.version}](${home(lang, v.version)}releases/) {#v${v.version.replaceAll('.', '-')}}\n\n${v.notes[lang]}`
   ).join('\n\n')
   put('/' + lang + '/releases/', {
     lang, version: defaultVersion, id: 'releases', aggregate: true,

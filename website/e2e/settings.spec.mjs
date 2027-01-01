@@ -87,7 +87,7 @@ test('the versioned End settings update existing messages, sliders and later sce
   await expect(page.locator('.controls output')).toHaveText('2.10×')
   await page.locator('.versions summary').click()
   await page.locator('.versions a').filter({hasText:'2.0.1'}).click()
-  await expect(page.locator('.controls output')).toHaveText('0.50×')
+  await expect(page.locator('.controls output')).toHaveText('1.00×')
 })
 
 test('file labels and separate upload and receive limits work in the local image guide', async ({ page }) => {

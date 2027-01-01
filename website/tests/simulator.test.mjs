@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parseGIF } from 'gifuct-js'
-import { cabin, scenarios, previewGifPatch, samples } from '../scenarios/index.mjs'
+import { cabin, scenarios, samples } from '../scenarios/index.mjs'
 import { encode, parseHover, parseMessage, httpUrl } from '../.vitepress/theme/simulator/message.mjs'
 import { initial, insertFiles, snapshot, uploadLimitMiB, publishAttachments } from '../.vitepress/theme/simulator/session.mjs'
 import { fileLimit, playbackRate, displayValue, frameDelay, fraction, sliderValue } from '../.vitepress/theme/simulator/settings.mjs'
@@ -260,8 +260,8 @@ test('a split match remains reserved without hiding intact matches in neighborin
   }
 })
 
-test('a preview override changes only the selected scenario revision', () => {
-  const changed = initial({ ...scenarios.gif, ...previewGifPatch }, 'zh')
+test('a local override changes only the selected scenario revision', () => {
+  const changed = initial({ ...scenarios.gif, gifRate: 0.5 }, 'zh')
   assert.equal(changed.config.gifRate, 0.5)
   assert.equal(initial(scenarios.gif, 'zh').config.gifRate, 1)
   assert.equal(changed.draft, scenarios.gif.zh.draft)

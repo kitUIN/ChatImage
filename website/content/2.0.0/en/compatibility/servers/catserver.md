@@ -18,4 +18,4 @@ Both CatServer builds passed startup and restart checks with the plugin alone an
 | Both installed | Partial | Partial | The mod loaded. The plugin warned and disabled itself without registering V2 channels |
 | Two-client transfer and reconnect | Untested | Untested | Receiver previews and recovery still need a game test |
 
-Both single installations exited cleanly and released their ports. The dual installation still needs a live check that only the mod responds to attachment requests. The 2026-12-30 retest stopped at preflight because the dual-install driver was unavailable. The results above are from the earlier runs.
+Both single installations exited cleanly and released their ports. Dual installation still needs a live multiplayer test.

@@ -39,6 +39,8 @@ function addonReport(section, slug, name, loaders = tags.loaders) {
 }
 
 const tested = [...tags.loaders, 'Windows']
+const testPage = (parent, slug, zh, en, keywords, loaders = tags.loaders) =>
+  topic(parent + '.' + slug, zh, en, keywords, { parent, tags: [...loaders, 'Windows'] })
 
 export const pages = [
   topic('start.quick', '快速开始', 'Quick start', '发图 第一张图片 first image'),
@@ -67,7 +69,9 @@ export const pages = [
   topic('server.proxy', '代理与排错', 'Proxy diagnostics', '代理服 proxy'),
   topic('compatibility', '兼容性查询', 'Compatibility matrix', '游戏版本 加载器 操作系统 模组 Minecraft mods'),
   topic('compatibility.clients', '客户端', 'Clients', '双客户端 图片传输 预览 重连 K16 R01', { tags: tested, k16: 'all' }),
+  ...tags.loaders.map(name => testPage('compatibility.clients', name.toLowerCase(), name, name, '功能矩阵 feature matrix', [name])),
   topic('compatibility.servers', '服务端', 'Servers', '服务端核心 插件服 混合服 Bukkit hybrid', { tags: tested }),
+  testPage('compatibility.servers', 'native', '原生模组服', 'Mod servers', '专服 互通 双向传图 N06 R01'),
   serverReport('Paper', '纯插件服 K16 Bukkit PaperMC'),
   serverReport('Leaves', '纯插件服 K16 Bukkit 内建频道'),
   serverReport('CatServer', '猫端 混合服 双装 插件单装 K15 K18 hybrid', ['Forge']),
@@ -81,6 +85,11 @@ export const pages = [
   addonReport('plugins', 'essentialsx-chat', 'EssentialsX Chat'),
   addonReport('plugins', 'sweetchat', 'SweetChat'),
   addonReport('plugins', 'trchat', 'TrChat', ['Forge']),
+  topic('compatibility.issues', '已知限制与排查', 'Known limitations', 'Fabric API 依赖 故障 驱动 兼容性问题 troubleshooting'),
+  topic('compatibility.reports', '版本测试报告', 'Test reports', '实测快照 测试报告 导出 CSV JSON', { tags: tested }),
+  testPage('compatibility.reports', 'v201', '2.0.1 测试结果', '2.0.1 test results', '1000 Bukkit 单人 联机 Fabric Forge NeoForge Paper Leaves'),
+  testPage('compatibility.reports', 'v200', '2.0.0 测试结果', '2.0.0 test results', 'Paper Leaves K16'),
+  testPage('compatibility.reports', 'compare', '版本对照', 'Compare versions', '历史对比 K16 changes'),
   topic('faq', '常见问题', 'Troubleshooting', '排错 反馈 粘贴没反应 提交问题 FAQ issues'),
   topic('developer.style', '文本与悬浮事件', 'Text and hover events', 'ChatImageStyle hoverEvent'),
   topic('developer.integration', '第三方接入', 'Integrations', '插件 API'),

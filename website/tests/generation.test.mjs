@@ -32,7 +32,7 @@ test('generate a zero-body maintenance release, detect shared edits and reject m
   for (const lang of ['zh', 'en']) writeFileSync(join(root, 'releases/2.0.2', lang + '.md'), 'Maintenance release')
   const result = generate()
   assert.equal(result.status, 0, result.stderr)
-  assert.equal(report().releases['2.0.2'].reused.length, pages.length + 1) // preview also adds faq.timeout
+  assert.equal(report().releases['2.0.2'].reused.length, pages.length + 1) // 2.0.1 adds faq.timeout
   assert.match(read('en/2.0.2/guide/book/index.md'), /content\/2.0.0\/en\/guide\/book.md/)
   assert.equal(report().releases['2.0.2'].data, '2.0.0')
   const local = read('zh/2.0.2/guide/local-images/index.md')
@@ -45,8 +45,16 @@ test('generate a zero-body maintenance release, detect shared edits and reject m
   assert.equal(generate().status, 0)
   assert.deepEqual(report().impacted.sort(), ['2.0.0', '2.0.1', '2.0.2'].map(v => '/zh/' + v + '/guide/local-images/'))
   assert.equal(generate(false).status, 0)
-  assert.ok(!read('navigation.json').includes('2.0.1'))
-  assert.ok(!existsSync(output('zh/2.0.1')))
+  const nav = JSON.parse(read('navigation.json'))
+  assert.equal(nav.defaultVersion, '2.0.1')
+  assert.deepEqual(Object.keys(nav.versions), ['2.0.1', '2.0.0'])
+  for (const lang of ['zh', 'en']) {
+    assert.deepEqual(nav.versions['2.0.1'].pages['compatibility.issues'].anchors[lang], ['leaves'])
+    assert.match(read(lang + '/2.0.1/compatibility/issues/index.md'), /neoforge:vanilla_filter/)
+    assert.ok(existsSync(output(lang + '/2.0.1/faq/timeout/index.md')))
+    assert.doesNotMatch(read(lang + '/2.0.1/releases/index.md'), /仅供演示|预览版|preview only|demo release/i)
+  }
+  assert.ok(!existsSync(output('zh/2.0.2')))
   assert.ok(!existsSync(output('public/search/zh/2.0.2.json')))
   appendFileSync(shared, '\n[bad](doc:faq#absent)\n')
   assert.match(generate().stderr, /Broken link/)

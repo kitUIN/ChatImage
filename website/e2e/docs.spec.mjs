@@ -30,8 +30,11 @@ test.beforeEach(({ page }) => {
 
 test('home opens the simulator, keyboard preview and history detection work in place', async ({ page }) => {
   await visit(page, '/')
+  await expect(page.locator('.versions summary')).toHaveText('2.0.1')
+  await expect(page.locator('.versions a.active small')).toHaveText('最新版')
+  await expect(page.locator('.edition-pill')).not.toContainText('演示版')
   await page.getByRole('link', { name: '发送第一张图片' }).click()
-  await expect(page).toHaveURL(route('network-images'))
+  await expect(page).toHaveURL(route('network-images', '2.0.1'))
   await labels(page).focus()
   await expect(page.locator('.popup img')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -101,11 +104,17 @@ test('local upload keeps the draft through no V2, Esc and leaving, then sends on
   await expect(page.getByLabel('模拟服务器')).toHaveValue('off')
   await draft.press('Enter')
   await expect(page.locator('.hint')).toContainText('草稿已保留')
+  const history = page.getByRole('log', { name: '聊天记录' })
+  await expect(history).toContainText('服务器不支持 ChatImage V2')
   await expect(draft).toHaveValue(original)
   await page.getByLabel('模拟服务器').selectOption('on')
   await draft.press('Enter')
-  await expect(page.locator('.upload')).toBeVisible()
+  const bar = page.locator('.stage .upload')
+  await expect(bar).toHaveText('图片上传中，按 Esc 取消')
+  await expect(history).not.toContainText('图片上传中')
   await page.keyboard.press('Escape')
+  await expect(bar).toHaveCount(0)
+  await expect(history).toContainText('服务器不支持 ChatImage V2')
   await expect(draft).toHaveValue(original)
   await draft.press('Enter')
   await scene(page, 'commands')
@@ -119,6 +128,8 @@ test('local upload keeps the draft through no V2, Esc and leaving, then sends on
   await draft.press('Enter')
   await draft.press('Enter')
   await expect(labels(page)).toHaveCount(1)
+  await expect(bar).toHaveCount(0)
+  await expect(history).not.toContainText('图片上传中')
   await reopen(page)
   await expect(draft).toHaveValue('')
 })
@@ -221,7 +232,7 @@ test('animated GIFs, scene overrides, constrained preview and retry', async ({ p
   await expect.poll(frame).not.toBe(start)
   await input(page).fill('preserve')
   await version(page, '2.0.1')
-  await expect(page.locator('.controls output')).toHaveText('0.50×')
+  await expect(page.locator('.controls output')).toHaveText('1.00×')
   await expect(input(page)).not.toHaveValue('preserve')
   await version(page, '2.0.0')
   await expect(input(page)).toHaveValue('preserve')
@@ -273,7 +284,7 @@ test('search is scoped, deduplicated and navigates to an exact setting using Ent
   expect(JSON.parse(readFileSync(await file.path(), 'utf8')).gifRate).toBe(1.75)
 })
 
-test('version-specific internal links, source attribution, missing topics and stale translations', async ({ page }) => {
+test('version-specific internal links, source attribution, missing topics and current translations', async ({ page }) => {
   await visit(page, route('local-images', '2.0.1'))
   await expect(page.locator('.provenance')).toContainText('正文沿用自 2.0.0')
   await expect(page.locator('.provenance a')).toHaveAttribute('href', /content\/2.0.0\/zh\/guide\/local-images.md$/)
@@ -286,9 +297,10 @@ test('version-specific internal links, source attribution, missing topics and st
   await expect(page.locator('.provenance')).toContainText('正文版本 2.0.1')
   await page.locator('.language').click()
   await expect(page).toHaveURL('/en/2.0.1/reference/commands/')
-  await expect(page.locator('.translation-warning')).toContainText('2.0.0')
-  await page.locator('.translation-warning a').click()
+  await expect(page.locator('.translation-warning')).toHaveCount(0)
   await page.locator('.vp-doc a[href$="/faq/timeout/"]').click()
+  await expect(page).toHaveURL('/en/2.0.1/faq/timeout/')
+  await page.locator('.language').click()
   await version(page, '2.0.0')
   await expect(page.locator('.article')).toContainText('尚未收录')
   await expect(page.locator('.sidebar a[href$="/faq/timeout/"]')).toHaveCount(0)
@@ -299,17 +311,17 @@ test('legacy and latest paths redirect and preserve anchors in both languages', 
     for (const slash of ['', '/']) {
       const response = await request.get('/wiki/chatimage/' + alias + slash, { maxRedirects: 0 })
       expect(response.status()).toBe(302)
-      expect(response.headers().location).toBe('/zh/2.0.0/' + target + '/')
+      expect(response.headers().location).toBe('/zh/2.0.1/' + target + '/')
     }
   }
   for (const id of ['url', 'name', 'nsfw']) {
     await visit(page, '/wiki/chatimage/code#' + id)
     await expect(page.locator('#' + id)).toBeInViewport()
     await page.locator('.language').click()
-    await expect(page).toHaveURL('/en/2.0.0/reference/cicode/#' + id)
+    await expect(page).toHaveURL('/en/2.0.1/reference/cicode/#' + id)
   }
   await visit(page, '/zh/latest/guide/local-images/#no-v2')
-  await expect(page).toHaveURL(route('local-images') + '#no-v2')
+  await expect(page).toHaveURL(route('local-images', '2.0.1') + '#no-v2')
   await expect(page.getByLabel('模拟服务器')).toHaveValue('off')
 })
 

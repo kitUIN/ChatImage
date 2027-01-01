@@ -1,4 +1,4 @@
-**ChatImage 2.0.0 · TrChat 2.5.2 · PlaceholderAPI 2.12.3 · Retested 2026-12-30**
+**ChatImage 2.0.0 · TrChat 2.5.2 · PlaceholderAPI 2.12.3 · Tested 2026-12-30**
 
 Tests used [Arclight](doc:compatibility.servers.arclight) Trials 1.0.6, Minecraft 1.20.1 and Forge 47.3.22. Both ChatImage implementations were installed. The Bukkit plugin detected the mod and disabled itself.
 

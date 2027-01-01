@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch, onErrorCaptured } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, onErrorCaptured } from 'vue'
 import { ChevronRight, Link, Pencil, ArrowRight, ArrowLeft, Check, Layers, Monitor } from '@lucide/vue'
 import Header from './Header.vue'
 import Home from './Home.vue'
@@ -13,6 +13,7 @@ import CompatibilityNav from './reference/CompatibilityNav.vue'
 import K16Results from './reference/K16Results.vue'
 import { useDocs } from './useDocs.mjs'
 import { tags } from '../../catalog/pages.mjs'
+const TestPages = defineAsyncComponent(() => import('./compatibility/TestPages.vue'))
 
 const { meta, edition, current, pages, theme, lang, version, url, t, groupName, hash, switchTo } = useDocs()
 const notice = ref('')
@@ -35,7 +36,8 @@ function announce(message) {
 }
 async function copyLink() {
   const known = current.value?.anchors[lang.value].includes(hash.value.slice(1))
-  const link = location.origin + meta.value.url + (known ? hash.value : '')
+  const query = group.value === 'compatibility' ? location.search : ''
+  const link = location.origin + meta.value.url + query + (known ? hash.value : '')
   try {
     await navigator.clipboard.writeText(link)
     copied.value = true
@@ -70,8 +72,7 @@ onErrorCaptured((error) => {
             <a :href="url(current.parent)">{{ edition.pages[current.parent].title[lang] }}</a>
           </template>
         </template>
-        <span v-if="meta.preview" class="demo-note">{{ t('预览示例，非发布版本', 'Demo only, not a release') }}</span>
-        <span v-else-if="version !== theme.defaultVersion" class="demo-note">{{ t('历史版本', 'Older version') }}</span>
+        <span v-if="!meta.preview && version !== theme.defaultVersion" class="demo-note">{{ t('历史版本', 'Older version') }}</span>
         <button v-if="!meta.aggregate" :title="t('复制链接', 'Copy link')" :aria-label="t('复制链接', 'Copy link')" @click="copyLink">
           <Check v-if="copied" :size="16"/><Link v-else :size="16"/>
           <span>{{ t('复制链接', 'Copy link') }}</span>
@@ -125,6 +126,7 @@ onErrorCaptured((error) => {
           <p v-if="simulatorError">{{ t('设置模拟器无法加载，请参考下方说明与配置生成器。', 'Settings simulator unavailable. Use the guide and generator below.') }}</p>
           <SettingsSimulator v-else :lang="lang" :version="version" :data="meta.tool"/>
         </section>
+        <TestPages v-if="group === 'compatibility'" :key="meta.url"/>
         <CompatibilityNav v-if="meta.id === 'compatibility'"/>
         <Content class="vp-doc" :lang="meta.stale && !meta.translated ? 'zh' : lang"/>
         <K16Results v-if="meta.k16" :key="meta.url" :data="meta.tool"/>
