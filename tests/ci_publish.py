@@ -101,7 +101,7 @@ def plan_uploads(rows, release, modrinth, curse, only=None):
     return plan
 
 
-def metadata(row, release, game_ids):
+def metadata(row, release, game_names):
     name = row["file"]
     channel = "beta" if release["prerelease"] else "release"
     notes = release["body"] or ""
@@ -110,13 +110,14 @@ def metadata(row, release, game_ids):
                dependencies=[], featured=False, file_parts=["file"], primary_file="file")
     curse = dict(displayName=name, changelog=notes, changelogType="markdown", releaseType=channel)
     names = row["games"] + row["loaders"]
-    if game_ids is not None:
-        unknown = [name for name in names if name.lower() not in game_ids]
+    if game_names is not None:
+        unknown = [name for name in names if name.lower() not in game_names]
         if unknown:
             raise ValueError(f"Unknown CurseForge games or loaders for {name}: {unknown}")
-        curse["gameVersions"] = [game_ids[key.lower()] for key in names]
-    else:
-        curse["gameVersionNames"] = names
+        # A single Minecraft name can have different IDs for mods, plugins and packs.
+        # Let CurseForge resolve the names in the context of this mod project.
+        names = [game_names[key.lower()] for key in names]
+    curse["gameVersionNames"] = names
     return mod, curse
 
 
@@ -177,9 +178,9 @@ def publish(rows, release, directory, dry_run, only=None):
     supported = None
     if only != "curseforge":
         supported = {v["version"] for v in request(f"{MODRINTH}/tag/game_version") if v["version_type"] == "release"}
-    game_ids = None
+    game_names = None
     if not dry_run and any(row["curseforge"] for row in plan):
-        game_ids = {v["name"].lower(): v["id"] for v in request(f"{CURSEFORGE}/game/versions", cf)}
+        game_names = {v["name"].lower(): v["name"] for v in request(f"{CURSEFORGE}/game/versions", cf)}
 
     channel = "beta" if release["prerelease"] else "release"
     summary = [f"## {'Dry run' if dry_run else 'Publish'} · {release['tag_name']} · {channel}",
@@ -189,7 +190,7 @@ def publish(rows, release, directory, dry_run, only=None):
         missing = set(row["games"]) - supported if supported is not None else set()
         if missing:
             raise ValueError(f"Unknown Modrinth release versions: {sorted(missing)}")
-        row["mr_data"], row["cf_data"] = metadata(row, release, game_ids if row["curseforge"] else None)
+        row["mr_data"], row["cf_data"] = metadata(row, release, game_names if row["curseforge"] else None)
         actions = ["upload" if row[key] else "skip" for key in ("github", "modrinth", "curseforge")]
         summary.append("| " + " | ".join([row["file"], ", ".join(row["loaders"]), ", ".join(row["games"]), *actions]) + " |")
     print("\n".join(summary))

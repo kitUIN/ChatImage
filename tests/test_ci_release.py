@@ -203,6 +203,7 @@ class Publish(unittest.TestCase):
     @patch.object(publish, "request")
     def test_wire_payloads_and_retry_receipt(self, request):
         ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt"])]
+        ids.append(dict(name="1.20", id=17526))
         request.side_effect = self.responses() + [ids, self.asset, {"id": "mr"}, {"id": 747}, {}]
         self.run_batch(False)
         gh, mr, cf, receipt = request.call_args_list[-4:]
@@ -219,7 +220,8 @@ class Publish(unittest.TestCase):
             data = json.loads(info.get_payload(decode=True))
             self.assertEqual(data["changelog"], self.release["body"])
             if key == "metadata":
-                self.assertEqual(data["gameVersions"], [0, 1, 2, 3])
+                self.assertEqual(data["gameVersionNames"], ["1.20", "1.20.1", "Fabric", "Quilt"])
+                self.assertNotIn("gameVersions", data)
             self.assertEqual(jar.get_filename(), self.jar.name)
             self.assertEqual(jar.get_payload(decode=True), self.jar.read_bytes())
         self.assertEqual(receipt.kwargs["method"], "PATCH")
