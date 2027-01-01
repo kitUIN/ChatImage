@@ -13,7 +13,7 @@ buildscript {
 
 plugins {
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '6.+'
+    id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
 apply plugin: 'org.spongepowered.mixin'
@@ -140,11 +140,22 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
     mavenLocal { content { includeModule("io.github.kituin", "ChatImageCode") } }
-    // Put repositories for dependencies here
-    // ForgeGradle automatically adds the Forge maven and Maven Central for you
     maven {
         name "kituinMavenReleases"
         url "https://maven.kituin.fun/releases"
+        content { includeModule("io.github.kituin", "ChatImageCode") }
+    }
+    mavenCentral()
+    // Resolve Forge tools through Sponge first. ForgeGradle adds the upstream repository afterwards.
+    maven {
+        url = 'https://repo.spongepowered.org/repository/maven-public/'
+        content {
+            includeGroupByRegex 'net[.]minecraftforge([.].*)?'
+            includeGroup 'cpw.mods'
+            includeGroup 'de.oceanlabs.mcp'
+            includeGroup 'org.spongepowered'
+            includeGroup 'net.jodah'
+        }
     }
 }
 mixin {

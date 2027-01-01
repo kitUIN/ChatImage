@@ -1,6 +1,10 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        maven {
+            url = 'https://repo.spongepowered.org/repository/maven-public/'
+            content { includeGroup 'net.minecraftforge.gradle' }
+        }
         maven { url = 'https://maven.minecraftforge.net/' }
     }
 }
