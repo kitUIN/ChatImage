@@ -39,6 +39,9 @@
   <a href="https://modrinth.com/mod/chatimage">⬇️Modrinth</a>
 </p>
 
+> [!TIP]
+> 经过一年的“大睡理论”实践，现在开始重新恢复更新🤗
+
 > [!WARNING]
 > Forge 构建最高对应 Minecraft 1.20.3，更新的游戏版本请选用 Fabric 或 NeoForge。
 
