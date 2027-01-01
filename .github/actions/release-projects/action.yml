@@ -1,0 +1,38 @@
+name: Prepare ChatImage release projects
+description: Generate with Java 21, then plan the matrix or select the target Gradle JDK.
+inputs:
+  java:
+    description: Gradle JDK for a single build. Omit when preparing the full matrix.
+    required: false
+outputs:
+  matrix:
+    description: Validated release targets and artifact names.
+    value: ${{ steps.plan.outputs.matrix }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '21'
+    - name: Generate projects
+      shell: bash
+      run: bash init.sh
+    - name: Read supported versions and loaders
+      if: "!inputs.java"
+      id: targets
+      shell: bash
+      run: bash matrix.sh -path fabric,forge,neoforge
+    - name: Verify the core dependency and resolve publication coordinates
+      if: "!inputs.java"
+      id: plan
+      shell: bash
+      env:
+        TARGETS: ${{ steps.targets.outputs.matrix }}
+      run: python3 -B tests/ci_release.py matrix
+    - uses: actions/setup-java@v5
+      if: inputs.java != ''
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java }}
+        cache: gradle

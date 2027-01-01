@@ -1,80 +1,93 @@
 name: 发布
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-env:
-  JAVA_25_RULE: ">=fabric-26.1,>=neoforge-26.1"
-  JAVA_21_RULE: ">=fabric-1.16.5,>=neoforge-1.20.2"
-  JAVA_17_RULE: ">=forge-1.17"
-  JAVA_8_RULE: "=forge-1.16.5"
+    inputs:
+      tag:
+        description: 已发布的 Release 标签（预演当前分支时可留空）
+        type: string
+      dry_run:
+        description: 仅构建、校验并预览上传计划
+        type: boolean
+        default: true
+
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: chatimage-release-${{ inputs.dry_run && github.run_id || 'publish' }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+  DRY_RUN: ${{ github.event_name == 'release' && 'false' || toJSON(inputs.dry_run) }}
+
 jobs:
-  generate-matrix:
+  prepare:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      sha: ${{ steps.release.outputs.sha }}
+      matrix: ${{ steps.projects.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Generate Matrix
-        id: set-matrix
-        run: |
-          chmod 777 matrix.sh && ./matrix.sh -path "fabric,forge,neoforge"
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
+      - name: Verify the Release, tag commit and version.txt
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tests/ci_publish.py check
+      - uses: ./.github/actions/release-projects
+        id: projects
 
   build:
+    needs: prepare
     runs-on: ubuntu-latest
-    needs: generate-matrix
     strategy:
-      matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Get JDK Version
-        run: chmod 777 jdk_rules.sh && ./jdk_rules.sh "${{ matrix.config.mc-loader }}" "${{ matrix.config.mc-version }}" "${{ env.JAVA_21_RULE }}" "${{ env.JAVA_17_RULE }}" "${{ env.JAVA_8_RULE }}" "${{ env.JAVA_25_RULE }}"
-
-      - name: Chose JDK
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
         with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: 'temurin'
-
-      - name: Read version.txt and save to variable
-        run: |
-          mod_version=$(cat version.txt)
-          echo "Version: $mod_version"
-          echo "MOD_VERSION=$mod_version" >> "$GITHUB_ENV"
-      - name: Init Files
-        run: |
-          chmod 777 init.sh && ./init.sh
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/release-projects
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}-gradle-
-      - name: Build
-        run: |
-          cd ${{ matrix.config.mc-loader }}/${{ matrix.config.mc-loader }}-${{ matrix.config.mc-version }}
-          chmod 777 gradlew
-          ./gradlew publish
-          ./gradlew build
-          cd ../..
+          java: ${{ matrix.java }}
+      - name: Build ${{ matrix.target }}
+        working-directory: ${{ matrix.loader }}/${{ matrix.target }}
+        run: bash gradlew clean build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-${{ matrix.target }}
+          path: ChatImage-jar/${{ matrix.mod }}/${{ matrix.file }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mod-*
+          path: release-jars
+          merge-multiple: true
+      - name: Validate the complete batch and publish missing files
         env:
-          KITUIN_USERNAME: ${{ secrets.KITUIN_USERNAME }}
-          KITUIN_PASSWORD: ${{ secrets.KITUIN_PASSWORD }}
-      - uses: Kir-Antipov/mc-publish@v3.3
-        with:
-          modrinth-id: zhVN1dvW
-          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          curseforge-id: 818089
-          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          name: ChatImage-${{ env.MOD_VERSION }}+${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}.jar
-          version: ${{ env.MOD_VERSION }}+${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}
-          version-type: beta
-          loaders: ${{ matrix.config.publish-loaders }}
-          game-versions: ${{ matrix.config.publish-version }}
-          game-version-filter: releases
-          files: ChatImage-jar/${{ env.MOD_VERSION }}/*.jar
+          MATRIX: ${{ needs.prepare.outputs.matrix }}
+          GH_TOKEN: ${{ github.token }}
+          MODRINTH_TOKEN: ${{ env.DRY_RUN == 'false' && secrets.MODRINTH_TOKEN || '' }}
+          CURSEFORGE_TOKEN: ${{ env.DRY_RUN == 'false' && secrets.CURSEFORGE_TOKEN || '' }}
+        run: python3 -B tests/ci_publish.py publish

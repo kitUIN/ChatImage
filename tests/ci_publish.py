@@ -1,0 +1,203 @@
+"""Preflight every release artifact before writing to GitHub, Modrinth or CurseForge."""
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import sys
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+import zipfile
+
+from ci_release import output, read_version
+
+MODRINTH = "https://api.modrinth.com/v2"
+MOD_ID = "zhVN1dvW"
+CURSEFORGE = "https://minecraft.curseforge.com/api"
+CURSE_ID = 818089
+
+
+def request(url, headers=None, *, data=None, method=None, binary=False):
+    req = Request(url, data=data, method=method)
+    req.add_header("User-Agent", "kitUIN/ChatImage release CI (github.com/kitUIN/ChatImage)")
+    for key, value in (headers or {}).items():
+        # GitHub redirects asset downloads to a separate storage host.
+        req.add_unredirected_header(key, value)
+    with urlopen(req, timeout=90) as response:
+        return response.read() if binary else json.load(response)
+
+
+def github(path, *, data=None, method=None, binary=False):
+    host = "uploads" if isinstance(data, Path) else "api"
+    url = f"https://{host}.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/{path}"
+    headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"]}
+    if binary:
+        headers["Accept"] = "application/octet-stream"
+    elif isinstance(data, Path):
+        headers["Content-Type"] = "application/java-archive"
+        url += "?" + urlencode({"name": data.name})
+        data = data.read_bytes()
+    elif data is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(data).encode()
+    return request(url, headers, data=data, method=method, binary=binary)
+
+
+def release_metadata(tag, sha, dry_run):
+    version = read_version()
+    if not tag and dry_run:
+        return {"tag_name": "(branch preview)", "prerelease": False, "body": "", "assets": []}
+    if tag not in (version, f"v{version}"):
+        raise ValueError(f"Select a published Release with tag {version} or v{version}")
+    release = github(f"releases/tags/{tag}")
+    if release["draft"] or release["tag_name"] != tag or github(f"commits/refs/tags/{tag}")["sha"] != sha:
+        raise ValueError("Expected a published Release pointing to the checked-out commit")
+    if os.environ.get("GITHUB_EVENT_NAME") == "release":
+        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+        if release["id"] != event["release"]["id"]:
+            raise ValueError("The triggering Release was replaced")
+    if release.get("immutable") and not dry_run:
+        raise ValueError("This Release is immutable. GitHub cannot accept new attachments.")
+    return release
+
+
+def validate_jar(path):
+    with zipfile.ZipFile(path) as jar:
+        if jar.testzip() or "io/github/kituin/chatimage/ChatImage.class" not in jar.namelist():
+            raise ValueError(f"Invalid ChatImage JAR: {path.name}")
+
+
+def validate_files(rows, directory):
+    expected = {row["file"] for row in rows}
+    found = {path.name for path in directory.iterdir()}
+    if not rows or len(rows) != len(expected) or expected != found:
+        raise ValueError(f"Invalid batch: missing {sorted(expected-found)}, unexpected {sorted(found-expected)}")
+    for row in rows:
+        validate_jar(directory / row["file"])
+
+
+def plan_uploads(rows, release, modrinth, curse):
+    # The upload token is not a CurseForge Core API key. Consult the public file
+    # index and keep the upload ID on the GitHub asset while approval is pending.
+    if curse["id"] != CURSE_ID or not curse["files"]:
+        raise ValueError("Missing CurseForge project file index")
+    cf_names = {entry["name"] for entry in curse["files"]}
+    mr_versions = {v["version_number"] for v in modrinth}
+    mr_files = {file["filename"] for v in modrinth for file in v["files"]}
+    assets = {asset["name"]: asset for asset in release["assets"]}
+    plan = []
+    for row in rows:
+        name = row["file"]
+        asset = assets.get(name)
+        if asset and asset["state"] != "uploaded":
+            raise ValueError(f"Incomplete GitHub attachment: {name}")
+        receipt = asset and re.search(r"\(CurseForge #\d+\)$", asset.get("label") or "")
+        plan.append(dict(row, asset=asset, github=not asset,
+                         modrinth=row["version"] not in mr_versions and name not in mr_files,
+                         curseforge=name not in cf_names and not receipt))
+    return plan
+
+
+def metadata(row, release, game_ids):
+    name = row["file"]
+    channel = "beta" if release["prerelease"] else "release"
+    notes = release["body"] or ""
+    mod = dict(project_id=MOD_ID, version_number=row["version"], name=name, changelog=notes,
+               version_type=channel, loaders=row["loaders"], game_versions=row["games"],
+               dependencies=[], featured=False, file_parts=["file"], primary_file="file")
+    curse = dict(displayName=name, changelog=notes, changelogType="markdown", releaseType=channel)
+    names = row["games"] + row["loaders"]
+    if game_ids is not None:
+        unknown = [name for name in names if name.lower() not in game_ids]
+        if unknown:
+            raise ValueError(f"Unknown CurseForge games or loaders for {name}: {unknown}")
+        curse["gameVersions"] = [game_ids[key.lower()] for key in names]
+    else:
+        curse["gameVersionNames"] = names
+    return mod, curse
+
+
+def upload(url, headers, field, metadata, path):
+    # Both publishing APIs take a JSON form field followed by the binary JAR.
+    boundary = secrets.token_hex(24)
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"\r\n'
+            f'Content-Type: application/json\r\n\r\n{json.dumps(metadata, ensure_ascii=False)}\r\n'
+            f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{path.name}"\r\n'
+            'Content-Type: application/java-archive\r\n\r\n').encode()
+    body += path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+    return request(url, {**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"}, data=body)["id"]
+
+
+def publish(rows, release, directory, dry_run):
+    validate_files(rows, directory)
+    mr, cf = {}, {}
+    if not dry_run:
+        if not all(os.environ.get(key) for key in ("MODRINTH_TOKEN", "CURSEFORGE_TOKEN")):
+            raise ValueError("Both MODRINTH_TOKEN and CURSEFORGE_TOKEN are required")
+        mr = {"Authorization": os.environ["MODRINTH_TOKEN"]}
+        cf = {"X-Api-Token": os.environ["CURSEFORGE_TOKEN"]}
+
+    versions = request(f"{MODRINTH}/project/{MOD_ID}/version", mr)
+    index = request(f"https://api.cfwidget.com/{CURSE_ID}")
+    plan = plan_uploads(rows, release, versions, index)
+    supported = {v["version"] for v in request(f"{MODRINTH}/tag/game_version") if v["version_type"] == "release"}
+    game_ids = None
+    if not dry_run and any(row["curseforge"] for row in plan):
+        game_ids = {v["name"].lower(): v["id"] for v in request(f"{CURSEFORGE}/game/versions", cf)}
+
+    channel = "beta" if release["prerelease"] else "release"
+    summary = [f"## {'Dry run' if dry_run else 'Publish'} · {release['tag_name']} · {channel}",
+               f"{len(rows)} JARs. Changelog: {len(release['body'] or '')} characters.", "",
+               "| JAR | Loaders | Minecraft | GitHub | Modrinth | CurseForge |", "|---|---|---|---|---|---|"]
+    for row in plan:
+        missing = set(row["games"]) - supported
+        if missing:
+            raise ValueError(f"Unknown Modrinth release versions: {sorted(missing)}")
+        row["mr_data"], row["cf_data"] = metadata(row, release, game_ids if row["curseforge"] else None)
+        actions = ["upload" if row[key] else "skip" for key in ("github", "modrinth", "curseforge")]
+        summary.append("| " + " | ".join([row["file"], ", ".join(row["loaders"]), ", ".join(row["games"]), *actions]) + " |")
+    print("\n".join(summary))
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n", encoding="utf-8")
+    if dry_run:
+        return
+
+    # Gradle timestamps may change on rebuild. Resume from the bytes already
+    # attached to this Release whenever another platform is missing that file.
+    for row in plan:
+        if row["asset"] and (row["modrinth"] or row["curseforge"]):
+            path = directory / row["file"]
+            path.write_bytes(github(f"releases/assets/{row['asset']['id']}", binary=True))
+            validate_jar(path)
+    for row in plan:
+        if row["github"]:
+            print(f"GitHub: {row['file']}", flush=True)
+            row["asset"] = github(f"releases/{release['id']}/assets", data=directory / row["file"])
+            if row["asset"]["name"] != row["file"] or row["asset"]["state"] != "uploaded":
+                raise ValueError(f"Unexpected GitHub asset: {row['file']}")
+    for row in plan:
+        path = directory / row["file"]
+        if row["modrinth"]:
+            print(f"Modrinth: {path.name}", flush=True)
+            upload(f"{MODRINTH}/version", mr, "data", row["mr_data"], path)
+        if row["curseforge"]:
+            print(f"CurseForge: {path.name}", flush=True)
+            file_id = upload(f"{CURSEFORGE}/projects/{CURSE_ID}/upload-file", cf, "metadata", row["cf_data"], path)
+            print(f"CurseForge file ID: {file_id}", flush=True)
+            asset = row["asset"]
+            label = asset.get("label") or path.name
+            github(f"releases/assets/{asset['id']}", method="PATCH",
+                   data={"label": f"{label} (CurseForge #{file_id})"})
+
+
+if __name__ == "__main__":
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    dry_run = os.environ.get("DRY_RUN", "true") != "false"
+    release = release_metadata(os.environ.get("RELEASE_TAG", ""), sha, dry_run)
+    if sys.argv[1:] == ["check"]:
+        output("sha", sha)
+    elif sys.argv[1:] == ["publish"]:
+        publish(json.loads(os.environ["MATRIX"])["include"], release, Path("release-jars"), dry_run)
+    else:
+        sys.exit("Usage: ci_publish.py check|publish")

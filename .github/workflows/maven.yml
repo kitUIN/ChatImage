@@ -1,67 +1,67 @@
 name: Maven
+
 on:
-#  push:
-#    tags:
-#      - "*.*"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 仅检查远端坐标并发布到 Runner 的临时 Maven 仓库
+        type: boolean
+        default: true
+
 permissions:
-  contents: write
-env:
-  JAVA_25_RULE: ">=fabric-26.1,>=neoforge-26.1"
-  JAVA_21_RULE: ">=fabric-1.16.5,>=neoforge-1.20.2"
-  JAVA_17_RULE: ">=forge-1.17"
-  JAVA_8_RULE: "=forge-1.16.5"
+  contents: read
+
+concurrency:
+  group: chatimage-maven-${{ inputs.dry_run && github.run_id || 'publish' }}
+  cancel-in-progress: false
+
 jobs:
-  generate-matrix:
+  prepare:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      matrix: ${{ steps.projects.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Generate Matrix
-        id: set-matrix
-        run: |
-          chmod 777 matrix.sh && ./matrix.sh -path "fabric,forge,neoforge"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-projects
+        id: projects
 
   maven:
+    needs: prepare
     runs-on: ubuntu-latest
-    needs: generate-matrix
     strategy:
-      matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Get JDK Version
-        run: chmod 777 jdk_rules.sh && ./jdk_rules.sh "${{ matrix.config.mc-loader }}" "${{ matrix.config.mc-version }}" "${{ env.JAVA_21_RULE }}" "${{ env.JAVA_17_RULE }}" "${{ env.JAVA_8_RULE }}" "${{ env.JAVA_25_RULE }}"
-
-      - name: Chose JDK
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
         with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: 'temurin'
-
-      - name: Read version.txt and save to variable
-        run: |
-          mod_version=$(cat version.txt)
-          echo "Version: $mod_version"
-          echo "MOD_VERSION=$mod_version" >> "$GITHUB_ENV"
-      - name: Init Files
-        run: |
-          chmod 777 init.sh && ./init.sh
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
+          persist-credentials: false
+      - name: Skip existing Maven publications
+        id: remote
+        env:
+          VERSION: ${{ matrix.version }}
+        run: python3 -B tests/ci_release.py maven
+      - uses: ./.github/actions/release-projects
+        if: steps.remote.outputs.exists == 'false'
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ matrix.config.mc-version }}+${{ matrix.config.mc-loader }}-gradle-
-      - name: Build And Publish Maven
+          java: ${{ matrix.java }}
+      - name: Verify publication in a temporary local repository
+        if: steps.remote.outputs.exists == 'false'
+        working-directory: ${{ matrix.loader }}/${{ matrix.target }}
+        env:
+          VERSION: ${{ matrix.version }}
         run: |
-          cd ${{ matrix.config.mc-loader }}/${{ matrix.config.mc-loader }}-${{ matrix.config.mc-version }}
-          chmod 777 gradlew
-          ./gradlew publish
+          staging="$RUNNER_TEMP/maven"
+          bash gradlew clean build publishToMavenLocal "-Dmaven.repo.local=$staging"
+          base="$staging/io/github/kituin/ChatImage/$VERSION/ChatImage-$VERSION"
+          test -s "$base.pom" && test -s "$base.jar"
+      - name: Publish to Maven
+        if: "!inputs.dry_run && steps.remote.outputs.exists == 'false'"
+        working-directory: ${{ matrix.loader }}/${{ matrix.target }}
         env:
           KITUIN_USERNAME: ${{ secrets.KITUIN_USERNAME }}
           KITUIN_PASSWORD: ${{ secrets.KITUIN_PASSWORD }}
-
+        run: |
+          : "${KITUIN_USERNAME:?Missing KITUIN_USERNAME}" "${KITUIN_PASSWORD:?Missing KITUIN_PASSWORD}"
+          bash gradlew publish

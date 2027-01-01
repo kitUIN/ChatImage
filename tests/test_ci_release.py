@@ -1,0 +1,188 @@
+"""Offline checks for the release gates, platform payloads and retry behavior."""
+from contextlib import redirect_stdout
+from email import policy
+from email.parser import BytesParser
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
+import zipfile
+
+import ci_publish as publish
+import ci_release as ci
+
+
+class ReleaseMatrix(unittest.TestCase):
+    def test_generated_coordinate_and_supported_versions_are_distinct(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci, "ROOT", Path(tmp)), \
+                patch.object(ci, "projects", return_value=["forge-1.20"]):
+            (ci.ROOT / "version.txt").write_text("2.0.1\n")
+            module = ci.ROOT / "forge/forge-1.20"
+            module.mkdir(parents=True)
+            (module / "gradle.properties").write_text(
+                "mod_name=ChatImage\nmaven_group=io.github.kituin\nminecraft_version_name=1.20.1\n")
+            config = {"mc-loader": "forge", "mc-version": "1.20", "publish-loaders": "forge",
+                      "publish-version": "[1.20,1.20.1]"}
+            row, = ci.matrix([config])["include"]
+            self.assertEqual(row["file"], "ChatImage-2.0.1+1.20.1+forge.jar")
+            self.assertEqual(row["games"], ["1.20", "1.20.1"])
+            self.assertEqual(row["java"], "17")
+            with self.assertRaises(ValueError):
+                ci.matrix([config, config])
+
+    def test_compatibility_ranges(self):
+        self.assertEqual(ci.game_versions("[1.18,1.18.2]"), ["1.18", "1.18.1", "1.18.2"])
+        self.assertEqual(ci.game_versions("[1.21.6,1.21.7,1.21.8]"), ["1.21.6", "1.21.7", "1.21.8"])
+        self.assertEqual(ci.game_versions("26.4.1"), ["26.4.1"])
+        with self.assertRaises(ValueError):
+            ci.game_versions("[1.21.8,1.21.2]")
+
+    @patch.object(ci, "urlopen")
+    def test_maven_only_skips_complete_coordinates(self, fetch):
+        found = MagicMock()
+        found.__enter__.return_value.status = 200
+        missing = HTTPError("maven", 404, "Not found", {}, None)
+        for results, expected in [([found, found], True), ([missing, missing], False)]:
+            fetch.side_effect = results
+            self.assertEqual(ci.maven_exists("ChatImage", "2.0.1+1.20.1+forge"), expected)
+            self.assertTrue(fetch.call_args.args[0].full_url.endswith("/ChatImage-2.0.1+1.20.1+forge.jar"))
+        fetch.side_effect = [found, missing]
+        with self.assertRaises(ValueError):
+            ci.maven_exists("ChatImage", "2.0.1")
+        fetch.side_effect = HTTPError("maven", 503, "Unavailable", {}, None)
+        with self.assertRaises(HTTPError):
+            ci.maven_exists("ChatImage", "2.0.1")
+
+
+class Publish(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.row = dict(file="ChatImage-2.0.1+1.20+fabric.jar", version="2.0.1+1.20+fabric",
+                        loaders=["fabric", "quilt"], games=["1.20", "1.20.1"])
+        self.jar = self.root / self.row["file"]
+        with zipfile.ZipFile(self.jar, "w") as jar:
+            jar.writestr("io/github/kituin/chatimage/ChatImage.class", b"test")
+        self.release = dict(id=123, tag_name="v2.0.1", draft=False, prerelease=True,
+                            body="## 更新\n- $HOME\n- \x60echo test\x60\n", assets=[])
+        self.index = dict(id=publish.CURSE_ID, files=[dict(name="older.jar")])
+        self.asset = dict(id=20, name=self.jar.name, state="uploaded")
+        self.env = patch.dict(os.environ, dict(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_STEP_SUMMARY="",
+                                               GITHUB_REPOSITORY="owner/repo", GH_TOKEN="test-gh",
+                                               MODRINTH_TOKEN="test-mr", CURSEFORGE_TOKEN="test-cf"))
+        self.env.start()
+        self.addCleanup(self.env.stop)
+
+    @patch.object(publish, "read_version", return_value="2.0.1")
+    @patch.object(publish, "github")
+    def test_tag_and_checked_out_commit_must_match(self, github, _version):
+        for tag in ("", "v1.4.7", "../master"):
+            with self.assertRaises(ValueError):
+                publish.release_metadata(tag, "abc", False)
+        self.assertFalse(publish.release_metadata("", "abc", True)["prerelease"])
+        github.assert_not_called()
+        github.side_effect = [self.release, {"sha": "abc"}]
+        self.assertEqual(publish.release_metadata("v2.0.1", "abc", False), self.release)
+        github.side_effect = [self.release, {"sha": "def"}]
+        with self.assertRaises(ValueError):
+            publish.release_metadata("v2.0.1", "abc", False)
+
+    def test_duplicate_checks_are_per_platform(self):
+        def planned(assets, versions, index):
+            return publish.plan_uploads([self.row], dict(self.release, assets=assets), versions, index)[0]
+        row = planned([self.asset], [dict(version_number=self.row["version"], files=[])], self.index)
+        self.assertFalse(row["github"] or row["modrinth"])
+        self.assertTrue(row["curseforge"])
+        row = planned([], [], dict(self.index, files=[dict(name=self.jar.name)]))
+        self.assertTrue(row["github"] and row["modrinth"])
+        self.assertFalse(row["curseforge"])
+        receipt = dict(self.asset, label=self.jar.name + " (CurseForge #747)")
+        self.assertFalse(planned([receipt], [], self.index)["curseforge"])
+
+    def test_release_and_beta_changelog(self):
+        for pre, expected in [(False, "release"), (True, "beta")]:
+            mr, cf = publish.metadata(self.row, dict(self.release, prerelease=pre), None)
+            self.assertEqual((mr["version_type"], cf["releaseType"]), (expected, expected))
+            self.assertEqual(mr["changelog"], self.release["body"])
+            self.assertEqual(cf["changelog"], self.release["body"])
+
+    def run_batch(self, dry, rows=None):
+        with redirect_stdout(io.StringIO()):
+            publish.publish(rows or [self.row], self.release, self.root, dry)
+
+    @patch.object(publish, "request")
+    def test_incomplete_or_corrupt_batch_blocks_every_upload(self, request):
+        with self.assertRaises(ValueError):
+            self.run_batch(False, [self.row, dict(self.row, file="missing.jar")])
+        self.jar.write_bytes(b"not a jar")
+        with self.assertRaises(zipfile.BadZipFile):
+            self.run_batch(False)
+        request.assert_not_called()
+
+    def responses(self):
+        return [[], self.index, [dict(version=v, version_type="release") for v in self.row["games"]]]
+
+    @patch.object(publish, "request")
+    def test_dry_run_only_reads_public_data(self, request):
+        request.side_effect = self.responses()
+        self.run_batch(True)
+        self.assertEqual(request.call_count, 3)
+        for call in request.call_args_list:
+            self.assertFalse(call.kwargs.get("data"))
+            self.assertFalse(call.args[1:2] and call.args[1])
+
+    @patch.object(publish, "request")
+    def test_unknown_game_version_aborts_before_first_upload(self, request):
+        request.side_effect = self.responses() + [[]]
+        with self.assertRaisesRegex(ValueError, "Unknown CurseForge"):
+            self.run_batch(False)
+        self.assertEqual(request.call_count, 4)
+
+    @patch.object(publish, "request")
+    def test_retry_reuses_github_bytes_and_only_posts_missing_platform(self, request):
+        self.release["assets"] = [dict(self.asset, label=self.jar.name + " (CurseForge #747)")]
+        original = self.jar.read_bytes()
+        with zipfile.ZipFile(self.jar, "a") as jar:
+            jar.writestr("rebuilt", b"different timestamps")
+        request.side_effect = self.responses() + [original, {"id": "mr"}]
+        self.run_batch(False)
+        download, post = request.call_args_list[-2:]
+        self.assertTrue(download.kwargs["binary"])
+        self.assertTrue(download.args[0].endswith("releases/assets/20"))
+        self.assertEqual(post.args[0], f"{publish.MODRINTH}/version")
+        self.assertIn(original, post.kwargs["data"])
+
+    @patch.object(publish, "request")
+    def test_absent_credentials_stop_before_any_upload(self, request):
+        with patch.dict(os.environ, CURSEFORGE_TOKEN=""), self.assertRaisesRegex(ValueError, "CURSEFORGE_TOKEN"):
+            self.run_batch(False)
+        request.assert_not_called()
+
+    @patch.object(publish, "request")
+    def test_wire_payloads_and_retry_receipt(self, request):
+        ids = [dict(name=name, id=i) for i, name in enumerate(["1.20", "1.20.1", "Fabric", "Quilt"])]
+        request.side_effect = self.responses() + [ids, self.asset, {"id": "mr"}, {"id": 747}, {}]
+        self.run_batch(False)
+        gh, mr, cf, receipt = request.call_args_list[-4:]
+        self.assertIn("uploads.github.com/repos/owner/repo/releases/123/assets?name=ChatImage-2.0.1%2B", gh.args[0])
+        self.assertEqual(gh.kwargs["data"], self.jar.read_bytes())
+        self.assertEqual(mr.args[1]["Authorization"], "test-mr")
+        self.assertEqual(cf.args[1]["X-Api-Token"], "test-cf")
+        for call, key in ((mr, "data"), (cf, "metadata")):
+            header = f"Content-Type: {call.args[1]['Content-Type']}\r\n\r\n".encode()
+            msg = BytesParser(policy=policy.default).parsebytes(header + call.kwargs["data"])
+            info, jar = msg.iter_parts()
+            self.assertEqual(info.get_param("name", header="content-disposition"), key)
+            data = json.loads(info.get_payload(decode=True))
+            self.assertEqual(data["changelog"], self.release["body"])
+            if key == "metadata":
+                self.assertEqual(data["gameVersions"], [0, 1, 2, 3])
+            self.assertEqual(jar.get_filename(), self.jar.name)
+            self.assertEqual(jar.get_payload(decode=True), self.jar.read_bytes())
+        self.assertEqual(receipt.kwargs["method"], "PATCH")
+        self.assertIn("CurseForge #747", json.loads(receipt.kwargs["data"])["label"])
