@@ -114,6 +114,11 @@ class Publish(unittest.TestCase):
         row = planned([], [], dict(self.index, files=[dict(name=self.jar.name)]))
         self.assertTrue(row["github"] and row["modrinth"])
         self.assertFalse(row["curseforge"])
+        for entry in [dict(name=self.jar.name.replace("+", "-")),
+                      dict(name="stored.jar", display=self.jar.name)]:
+            row = planned([self.asset], [], dict(self.index, files=[entry]))
+            self.assertTrue(row["modrinth"])
+            self.assertFalse(row["curseforge"])
         receipt = dict(self.asset, label=self.jar.name + " (CurseForge #747)")
         self.assertFalse(planned([receipt], [], self.index)["curseforge"])
 

@@ -124,7 +124,11 @@ def plan_uploads(rows, release, modrinth, curse, only=None):
     # index and keep the upload ID on the GitHub asset while approval is pending.
     if only != "modrinth" and (curse["id"] != CURSE_ID or not curse["files"]):
         raise ValueError("Missing CurseForge project file index")
-    cf_names = {entry["name"] for entry in curse["files"]} if only != "modrinth" else set()
+    # CurseForge preserves '+' in the display name but stores '-' in the filename.
+    cf_names = set()
+    if only != "modrinth":
+        for entry in curse["files"]:
+            cf_names.update((entry["name"], entry.get("display")))
     mr_versions = {v["version_number"] for v in modrinth}
     mr_files = {file["filename"] for v in modrinth for file in v["files"]}
     assets = {asset["name"]: asset for asset in release["assets"]}
@@ -138,7 +142,7 @@ def plan_uploads(rows, release, modrinth, curse, only=None):
         plan.append(dict(row, asset=asset, github=not asset,
                          modrinth=only != "curseforge" and row["version"] not in mr_versions and name not in mr_files,
                          curseforge=only != "modrinth" and row.get("loader") != "bukkit"
-                         and name not in cf_names and not receipt))
+                         and name not in cf_names and name.replace("+", "-") not in cf_names and not receipt))
     return plan
 
 

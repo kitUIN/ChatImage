@@ -31,8 +31,8 @@ function environment(id, mc, loaderVersion, file, modes) {
       play: server ? 'mod' : 'solo', group: server ? 'source-server' : 'source-solo',
       mode, checks, files: [file], status: 'pass', sourceBuild: true, modVersion: '2.0.1',
       note: {
-        zh: '2.0.1 发布后的源码构建。请核对补传文件与实测文件的摘要。' + (mode === 'with-api' ? '另装 Fabric API 0.141.7+1.21.11。' : ''),
-        en: 'Built from source after the 2.0.1 release. Compare the download digest with the tested JAR below.' +
+        zh: '此处显示源码构建的摘要。补传文件的摘要和复测结果见报告下方。' + (mode === 'with-api' ? '另装 Fabric API 0.141.7+1.21.11。' : ''),
+        en: 'This digest identifies the source build. See the report for release digests and separate checks.' +
           (mode === 'with-api' ? ' Tested with Fabric API 0.141.7+1.21.11 installed separately.' : ''),
       },
     }
