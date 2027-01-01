@@ -1,52 +1,57 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
+import { useData } from 'vitepress'
 import { ChevronDown, Check, Languages, Menu, Moon, Sun, X } from '@lucide/vue'
 import Search from './Search.vue'
 import { useDocs } from './useDocs.mjs'
 import { useTheme } from './useTheme.mjs'
 
 const { t, meta, theme, lang, version, current, groupName, url, switchTo, hash } = useDocs()
+const { site } = useData()
 const { dark, toggle } = useTheme()
 const emit = defineEmits(['notice'])
-const menu = ref()
-const picker = ref()
+const tools = ref()
 const nav = computed(() => [
   ['guide.network-images', 'guide'], ['reference.config', 'reference'], ['compatibility', 'compatibility'],
   ['developer.style', 'developer'], ['releases', 'releases']
 ])
-const otherLang = computed(() => lang.value === 'zh' ? 'en' : 'zh')
+const languages = computed(() => Object.entries(site.value.locales).filter(([code]) => code !== 'root'))
 function onSwitch(target, language) {
   if (hash.value && !switchTo(target, language).includes('#') && theme.value.versions[target].pages[meta.value.id]) {
     emit('notice', language === 'zh' ? '目标页面没有该章节，已返回页首。' : 'This section is unavailable. Showing the top of the page.')
   }
 }
-function close() {
-  picker.value.open = menu.value.open = false
-}
-function dismiss(e) {
-  for (const element of [menu.value, picker.value]) {
-    if (!element.contains(e.target) || e.target.closest('a')) element.open = false
+function close(except) {
+  for (const dropdown of tools.value.querySelectorAll('.dropdown[open]')) {
+    if (dropdown === except) continue
+    if (dropdown.contains(document.activeElement)) dropdown.querySelector('summary').focus({ preventScroll: true })
+    dropdown.open = false
   }
 }
-watch(() => meta.value.url, close)
+function dismiss(e) {
+  close(e.target.closest('a') ? null : e.target.closest('.dropdown'))
+}
+watch(() => meta.value.url, () => close())
 onMounted(() => document.addEventListener('click', dismiss))
 onUnmounted(() => document.removeEventListener('click', dismiss))
 </script>
 
 <template>
   <a class="skip" href="#main">{{ t('跳到正文', 'Skip to content') }}</a>
-  <header class="site-header" @keydown.esc="close">
+  <header class="site-header" @keydown.esc.stop="close()">
     <div class="frame bar">
-      <a class="wordmark" :href="url()"><img width="34" height="34" src="/media/logo.png" alt="">ChatImage</a>
+      <a class="wordmark" :href="url()" aria-label="ChatImage">
+        <img width="34" height="34" src="/media/logo.png" alt=""><span>ChatImage</span>
+      </a>
       <nav class="links" :aria-label="t('主导航','Main navigation')">
         <a v-for="[id, group] of nav" :key="id" :href="url(id)"
           :class="{ selected: current?.group === group || meta.id === group }">
           {{ group === 'releases' ? t('更新日志', 'Releases') : groupName(group) }}
         </a>
       </nav>
-      <div class="tools">
+      <div ref="tools" class="tools">
         <Search/>
-        <details ref="picker" class="dropdown versions">
+        <details class="dropdown picker versions">
           <summary :aria-label="t('选择版本', 'Select version') + ' ' + version">{{ version }} <ChevronDown :size="15"/></summary>
           <div>
             <a v-for="key of Object.keys(theme.versions)" :key="key" :href="switchTo(key, lang)" :class="{ active: version === key }" @click="onSwitch(key, lang)">
@@ -56,16 +61,26 @@ onUnmounted(() => document.removeEventListener('click', dismiss))
             </a>
           </div>
         </details>
-        <a class="language" :href="switchTo(version, otherLang)" :lang="otherLang" :hreflang="otherLang" @click="onSwitch(version, otherLang)">
-          <Languages :size="17"/> {{ t('EN', '中文') }}
-        </a>
+        <details class="dropdown picker language">
+          <summary :aria-label="t('选择语言', 'Select language') + ' ' + site.locales[lang].label">
+            <Languages :size="17"/> {{ site.locales[lang].label }} <ChevronDown :size="15"/>
+          </summary>
+          <div>
+            <a v-for="[code, locale] of languages" :key="code" :href="switchTo(version, code)"
+              :lang="locale.lang" :hreflang="locale.lang" :class="{ active: lang === code }"
+              :aria-current="lang === code ? 'page' : undefined" @click="onSwitch(version, code)">
+              {{ locale.label }}
+              <Check v-if="lang === code" :size="15"/>
+            </a>
+          </div>
+        </details>
         <button type="button" class="theme-toggle"
           :aria-label="dark ? t('切换到浅色模式', 'Switch to light mode') : t('切换到深色模式', 'Switch to dark mode')"
           :title="dark ? t('浅色模式', 'Light mode') : t('深色模式', 'Dark mode')"
           @click="toggle">
           <Sun v-if="dark" :size="17"/><Moon v-else :size="17"/>
         </button>
-        <details ref="menu" class="dropdown mobile-nav">
+        <details class="dropdown mobile-nav">
           <summary :aria-label="t('打开菜单', 'Open menu')"><Menu :size="22"/><X :size="22"/></summary>
           <div>
             <a v-for="[id, group] of [['start.quick','start'], ...nav, ['server.setup','server'], ['faq','faq']]" :key="id" :href="url(id)"
@@ -91,9 +106,10 @@ onUnmounted(() => document.removeEventListener('click', dismiss))
   border-bottom: 1px solid var(--line);
   z-index: 50;
 }
-.bar, .wordmark, .links, .tools, .language, .theme-toggle, summary, .dropdown a { display: flex; align-items: center }
+.bar, .wordmark, .links, .tools, .theme-toggle, summary, .dropdown a { display: flex; align-items: center }
 .bar { height: 64px; gap: clamp(20px, 3vw, 48px) }
 .wordmark {
+  flex-shrink: 0;
   gap: 10px;
   color: var(--ink-1);
   font-size: 19px;
@@ -127,7 +143,7 @@ onUnmounted(() => document.removeEventListener('click', dismiss))
 }
 .links .selected:hover { background: var(--brand-soft); color: var(--brand) }
 .tools { margin-left: auto; gap: 6px; font-size: 13.5px; font-weight: 550; color: var(--ink-2) }
-.language, .versions summary, .theme-toggle {
+.picker summary, .theme-toggle {
   gap: 5px;
   padding: 6px 9px;
   border-radius: var(--radius-sm);
@@ -140,19 +156,19 @@ onUnmounted(() => document.removeEventListener('click', dismiss))
   padding: 6px 8px;
   cursor: pointer;
 }
-.language:hover, .versions summary:hover, .versions[open] summary, .theme-toggle:hover {
+.picker summary:hover, .picker[open] summary, .theme-toggle:hover {
   color: var(--ink-1);
   background: var(--surface);
   border-color: var(--line);
   box-shadow: var(--shadow-xs);
 }
-.versions[open] summary { border-color: var(--brand); color: var(--brand) }
-.language svg { opacity: 0.8 }
+.picker[open] summary { border-color: var(--brand); color: var(--brand) }
+.language summary svg:first-child { opacity: 0.8 }
 .dropdown { position: relative; white-space: nowrap }
 summary { cursor: pointer; list-style: none; user-select: none }
 summary::-webkit-details-marker { display: none }
-.versions summary svg { opacity: 0.65; transition: transform 0.18s var(--ease) }
-.versions[open] summary svg { transform: rotate(180deg); opacity: 1 }
+.picker summary svg:last-child { opacity: 0.65; transition: transform 0.18s var(--ease) }
+.picker[open] summary svg:last-child { transform: rotate(180deg); opacity: 1 }
 .dropdown > div {
   position: absolute;
   right: 0;
@@ -165,6 +181,7 @@ summary::-webkit-details-marker { display: none }
   min-width: 192px;
   animation: dropdown-pop 0.16s var(--ease);
 }
+.language > div { min-width: 148px }
 .dropdown a {
   gap: 8px;
   padding: 8px 10px;
@@ -189,6 +206,9 @@ summary::-webkit-details-marker { display: none }
 .mobile-nav summary { padding: 6px; border-radius: var(--radius-sm) }
 .mobile-nav summary:hover { background: var(--surface); color: var(--brand) }
 .mobile-nav, .mobile-nav[open] summary :first-child, .mobile-nav:not([open]) summary :last-child { display: none }
+@media (max-width: 1160px) {
+  .links a { padding-inline: 7px }
+}
 @media (max-width: 1020px) {
   .links { display: none }
   .mobile-nav { display: block }
@@ -196,16 +216,19 @@ summary::-webkit-details-marker { display: none }
 @media (max-width: 660px) {
   .bar { height: 56px; gap: 6px }
   .tools { gap: 3px; font-size: 13px }
-  .language, .versions summary, .theme-toggle { padding: 5px 7px }
-  .language svg { display: none }
+  .picker summary, .theme-toggle { padding: 5px 7px }
+  .language summary svg:first-child { display: none }
   .wordmark { font-size: 17px; gap: 7px }
   .wordmark img { width: 28px; height: 28px }
   .versions > div { right: -72px }
 }
-@media (max-width: 365px) {
+@media (max-width: 460px) {
   .tools { gap: 1px }
   .wordmark { font-size: 15.5px; gap: 5px }
-  .versions summary { gap: 2px; padding: 5px 4px }
-  .language, .theme-toggle { padding: 5px }
+  .picker summary { gap: 2px; padding: 5px 4px }
+  .theme-toggle { padding: 5px }
+}
+@media (max-width: 400px) {
+  .wordmark span { display: none }
 }
 </style>

@@ -23,6 +23,14 @@ async function version(page, target) {
   await page.locator('.versions a').filter({ hasText: target }).click()
   await expect(page.locator('.versions summary')).toHaveText(target)
 }
+async function language(page, name) {
+  const picker = page.locator('.language')
+  await picker.locator('summary').click()
+  await picker.getByRole('link', { name, exact: true }).click()
+  await expect(picker.locator('summary')).toHaveText(name)
+  await expect(picker.locator('[aria-current]')).toHaveText(name)
+  await expect(picker.locator('div')).toBeHidden()
+}
 
 test.beforeEach(({ page }) => {
   page.on('pageerror', error => { throw error })
@@ -284,6 +292,28 @@ test('search is scoped, deduplicated and navigates to an exact setting using Ent
   expect(JSON.parse(readFileSync(await file.path(), 'utf8')).gifRate).toBe(1.75)
 })
 
+test('language picker shows the current language and closes on Escape, outside clicks or another menu', async ({ page }) => {
+  await visit(page, '/zh/2.0.1/')
+  const picker = page.locator('.language')
+  const summary = picker.locator('summary')
+  await expect(summary).toHaveText('简体中文')
+  await expect(picker.locator('div')).toBeHidden()
+  await summary.press('Enter')
+  await expect(picker.getByRole('link')).toHaveText(['简体中文', 'English'])
+  await expect(picker.locator('[aria-current]')).toHaveText('简体中文')
+  await picker.getByRole('link', { name: 'English' }).press('Escape')
+  await expect(picker.locator('div')).toBeHidden()
+  await expect(summary).toBeFocused()
+  await summary.click()
+  await page.locator('.versions summary').click()
+  await expect(picker.locator('div')).toBeHidden()
+  await summary.click()
+  await expect(page.locator('.versions > div')).toBeHidden()
+  await page.locator('h1').click()
+  await expect(picker.locator('div')).toBeHidden()
+  await expect(page).toHaveURL('/zh/2.0.1/')
+})
+
 test('version-specific internal links, source attribution, missing topics and current translations', async ({ page }) => {
   await visit(page, route('local-images', '2.0.1'))
   await expect(page.locator('.provenance')).toContainText('正文沿用自 2.0.0')
@@ -295,12 +325,12 @@ test('version-specific internal links, source attribution, missing topics and cu
   await expect(page).toHaveURL(route('local-images', '2.0.1'))
   await page.locator('.sidebar a[href$="/reference/commands/"]').click()
   await expect(page.locator('.provenance')).toContainText('正文版本 2.0.1')
-  await page.locator('.language').click()
+  await language(page, 'English')
   await expect(page).toHaveURL('/en/2.0.1/reference/commands/')
   await expect(page.locator('.translation-warning')).toHaveCount(0)
   await page.locator('.vp-doc a[href$="/faq/timeout/"]').click()
   await expect(page).toHaveURL('/en/2.0.1/faq/timeout/')
-  await page.locator('.language').click()
+  await language(page, '简体中文')
   await version(page, '2.0.0')
   await expect(page.locator('.article')).toContainText('尚未收录')
   await expect(page.locator('.sidebar a[href$="/faq/timeout/"]')).toHaveCount(0)
@@ -317,7 +347,7 @@ test('legacy and latest paths redirect and preserve anchors in both languages', 
   for (const id of ['url', 'name', 'nsfw']) {
     await visit(page, '/wiki/chatimage/code#' + id)
     await expect(page.locator('#' + id)).toBeInViewport()
-    await page.locator('.language').click()
+    await language(page, 'English')
     await expect(page).toHaveURL('/en/2.0.1/reference/cicode/#' + id)
   }
   await visit(page, '/zh/latest/guide/local-images/#no-v2')
@@ -365,6 +395,18 @@ test('dark mode toggles and persists across reloads', async ({ page }) => {
 
 test.describe('mobile', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
+  test('language picker fits the narrow header and switches the current page by touch', async ({ page }) => {
+    await visit(page, '/en/2.0.0/start/install/')
+    const picker = page.locator('.language')
+    await expect(picker.locator('summary')).toHaveText('English')
+    await picker.locator('summary').tap()
+    await expect(picker.locator('div')).toBeInViewport({ ratio: 1 })
+    await picker.getByRole('link', { name: '简体中文' }).tap()
+    await expect(page).toHaveURL('/zh/2.0.0/start/install/')
+    await expect(picker.locator('summary')).toHaveText('简体中文')
+    await expect(page.locator('.mobile-nav summary')).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
   test('shows desktop-only simulator notice, compact picker and no horizontal overflow', async ({ page }) => {
     await visit(page, route('network-images'))
     await expect(page.locator('.desktop-only-notice')).toBeVisible()
@@ -385,6 +427,11 @@ test.describe('mobile', () => {
 
 test.describe('no script', () => {
   test.use({ javaScriptEnabled: false })
+  test('language choices work without JavaScript', async ({ page }) => {
+    await page.goto('/zh/2.0.0/')
+    await language(page, 'English')
+    await expect(page).toHaveURL('/en/2.0.0/')
+  })
   test('instructions, code samples, field defaults and compatibility are pre-rendered', async ({ page }) => {
     await page.goto(route('cicode'))
     await expect(page.locator('.vp-doc')).toContainText('name=小屋')
