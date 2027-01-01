@@ -3,35 +3,38 @@ import assert from 'node:assert/strict'
 import { statuses } from '../data/test-cases.mjs'
 import { counts, exportReport, matches, reports, comparisons, latest } from '../data/reports.mjs'
 import { coinstall } from '../data/2.0.0/coinstalls.mjs'
-import { sourceBuilds, sourceReport } from '../data/2.0.1/mc121.mjs'
+import { mc121 } from '../data/2.0.1/mc121.mjs'
 
 const rows = reports['2.0.1']
 
-test('post-release 1.21 builds retain their exact loader, tested scope and digest', () => {
-  assert.equal(reports[sourceReport], sourceBuilds)
+test('1.21.7–1.21.11 results are merged into 2.0.1 with exact loaders and digests', () => {
+  assert.deepEqual(Object.keys(reports), ['2.0.0', '2.0.1'])
   assert.equal(rows.some(row => row.sourceBuild), false)
-  assert.equal(new Set(sourceBuilds.map(row => row.id)).size, 17)
-  assert.equal(sourceBuilds.filter(row => row.play === 'solo').length, 11)
-  const servers = sourceBuilds.filter(row => row.play === 'mod')
+  assert.equal(new Set(mc121.map(row => row.id)).size, 17)
+  assert.equal(mc121.filter(row => row.play === 'solo').length, 11)
+  const servers = mc121.filter(row => row.play === 'mod')
   assert.equal(servers.length, 6)
-  assert.ok(servers.every(r => r.checks.includes('N05') &&
+  assert.ok(servers.every(r => r.group === 'native' && r.checks.includes('N05') &&
     ['S02', 'N06', 'R01'].every(check => !r.checks.includes(check))))
-  const files = new Map()
-  for (const row of sourceBuilds) {
+  for (const row of mc121) {
+    assert.ok(rows.includes(row))
     const [file] = row.files
     assert.match(file.sha, /^[a-f0-9]{64}$/)
-    if (files.has(file.jar)) assert.equal(files.get(file.jar), file.sha)
-    files.set(file.jar, file.sha)
+    assert.equal(row.group, 'native')
     assert.equal(row.java, 21)
     assert.equal(row.date, '2027-01-02')
     assert.equal(row.status, 'pass')
-    assert.ok(!rows.some(r => r.loader === row.loader && r.mc === row.mc && r.play === row.play))
   }
-  assert.equal(files.size, 4)
-  const exported = JSON.parse(exportReport(sourceReport, sourceBuilds, 'en', 'json'))
-  assert.ok(exported.every(r => r.version === '2.0.1' && r.notes.includes('source')))
+  assert.equal(rows.find(r => r.id === 'F11c.minimal').files[0].sha.slice(0, 12), '224b023182c4')
+  assert.equal(rows.find(r => r.id === 'N07c.minimal').files[0].sha.slice(0, 12), '471c3e28d55a')
+  assert.equal(rows.find(r => r.id === 'N09.minimal').files[0].sha.slice(0, 12), '821c05d4b66e')
+  assert.equal(rows.find(r => r.id === 'N11.minimal').files[0].sha.slice(0, 12), '767ddfee8324')
+  const exported = JSON.parse(exportReport('2.0.1', mc121, 'en', 'json'))
+  assert.ok(exported.every(r => r.version === '2.0.1' && !/source/i.test(r.notes)))
   assert.deepEqual(exported.filter(r => r.minecraft === '1.21.7' && r.environment === 'solo')
     .map(r => r.loaderVersion), ['21.7.0-beta', '21.7.1-beta', '21.7.25-beta'])
+  assert.deepEqual(exported.filter(r => r.minecraft === '1.21.11' && r.loader === 'Fabric' && r.environment === 'solo' && r.scenario.includes('minimal'))
+    .map(r => r.loaderVersion), ['0.17.3', '0.18.1', '0.20.1'])
 })
 
 test('add-on notes are scoped to the recorded environment and release', () => {
@@ -47,10 +50,10 @@ test('2.0.1 snapshot merges final verified results without retry or process stat
   assert.equal(rows, latest)
   assert.equal('retry' in statuses, false)
   const tested = rows.filter(row => ['pass', 'fail'].includes(row.status))
-  assert.equal(tested.length, 1000)
+  assert.equal(tested.length, 1017)
   assert.equal(new Set(rows.map(row => row.id)).size, rows.length)
-  assert.deepEqual(counts(rows), { pass: 1000, fail: 0, hold: 0, missing: 0 })
-  for (const [group, expectedCount] of [['native', 210], ['bukkit', 135], ['solo', 301], ['network', 354]]) {
+  assert.deepEqual(counts(rows), { pass: 1017, fail: 0, hold: 0, missing: 0 })
+  for (const [group, expectedCount] of [['native', 227], ['bukkit', 135], ['solo', 301], ['network', 354]]) {
     assert.equal(tested.filter(r => r.group === group).length, expectedCount)
   }
   assert.equal(tested.filter(r => r.mode === 'single-preview').length, 6)
@@ -148,8 +151,7 @@ test('blocked candidates have no files, and passing records identify tested JARs
       }
       for (const file of r.files) {
         assert.match(file.sha, /^[a-f0-9]{64}$/)
-        const modVersion = version === sourceReport ? '2.0.1' : version
-        assert.ok(file.jar.startsWith('ChatImage-' + modVersion + '+'))
+        assert.ok(file.jar.startsWith('ChatImage-' + version + '+'))
       }
     }
   }

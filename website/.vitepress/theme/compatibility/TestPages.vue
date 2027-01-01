@@ -1,6 +1,5 @@
 <script setup>
 import { useDocs } from '../useDocs.mjs'
-import { sourceReport } from '../../../data/2.0.1/mc121.mjs'
 import TestExplorer from './TestExplorer.vue'
 import FeatureMatrix from './FeatureMatrix.vue'
 import './tests.css'
@@ -8,7 +7,7 @@ import './tests.css'
 const { meta, url, t } = useDocs()
 const [, category, detail] = meta.value.id.split('.')
 const loaders = { fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge' }
-const versions = { v200: '2.0.0', v201: '2.0.1', mc121: sourceReport }
+const versions = { v200: '2.0.0', v201: '2.0.1' }
 </script>
 <template>
   <TestExplorer v-if="!category"/>

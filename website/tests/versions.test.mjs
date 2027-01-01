@@ -28,9 +28,9 @@ test('public selection ignores previews and follows an explicit default, even on
 test('2.0.1 publishes both translations and inherits the game GIF speed', () => {
   const [newer, older] = resolve()
   assert.deepEqual(newer.diff.edited, ['reference.commands', 'compatibility.clients.fabric',
-    'compatibility.clients.neoforge', 'compatibility.reports', 'compatibility.issues'])
-  assert.deepEqual(newer.diff.added, ['compatibility.reports.mc121', 'faq.timeout'])
-  assert.ok(!older.pages.has('compatibility.reports.mc121'))
+    'compatibility.clients.neoforge', 'compatibility.issues'])
+  assert.deepEqual(newer.diff.added, ['faq.timeout'])
+  assert.ok(!newer.pages.has('compatibility.reports.mc121'))
   assert.deepEqual(newer.diff.metadata, ['guide.paste'])
   for (const key of [id, quick, 'guide.paste', 'guide.gif']) {
     assert.equal(newer.pages.get(key).source, '2.0.0')

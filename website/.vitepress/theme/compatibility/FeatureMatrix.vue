@@ -3,14 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { useDocs } from '../useDocs.mjs'
 import { statuses } from '../../../data/test-cases.mjs'
 import { latest, versionOrder } from '../../../data/reports.mjs'
-import { sourceBuilds, sourcePage } from '../../../data/2.0.1/mc121.mjs'
 import TagIcon from '../TagIcon.vue'
 import ResultBadge from './ResultBadge.vue'
 import TaskDetails from './TaskDetails.vue'
 
 const props = defineProps({ loader: String, server: Boolean })
-const { t, url, edition } = useDocs()
-const showSource = !!edition.value.pages[sourcePage] && props.loader !== 'Forge'
+const { t, url } = useDocs()
 const mc = ref('')
 const loader = ref(props.loader || '')
 const panel = ref(props.server ? 2 : 0)
@@ -37,7 +35,7 @@ const tables = computed(() => [
 
 const columns = computed(() => tables.value[panel.value][1])
 const environments = new Map()
-for (const row of showSource ? [...latest, ...sourceBuilds] : latest) {
+for (const row of latest) {
   if (row.group === 'bukkit') continue
   const id = row.id.split('.')[0]
   if (!environments.has(id)) environments.set(id, { ...row, id, tasks: {} })
@@ -46,6 +44,12 @@ for (const row of showSource ? [...latest, ...sourceBuilds] : latest) {
   if (row.mode !== 'with-api') for (const key of row.checks) tasks[key] = row
 }
 const all = [...environments.values()].sort((a, b) => versionOrder(a.mc, b.mc))
+const pairCounts = new Map()
+for (const row of all) {
+  const key = row.mc + '/' + row.loader
+  pairCounts.set(key, (pairCounts.get(key) || 0) + 1)
+}
+const multiLoader = row => pairCounts.get(row.mc + '/' + row.loader) > 1
 const items = computed(() => all.filter(r => (!loader.value || r.loader === loader.value) && (!mc.value || r.mc === mc.value)))
 const versions = computed(() => [...new Set(all.filter(r => !loader.value || r.loader === loader.value).map(r => r.mc))])
 const selected = ref(null)
@@ -68,7 +72,6 @@ watch(loader, () => { if (!versions.value.includes(mc.value)) mc.value = '' })
         <p class="subtitle">
           {{ t('点击任一状态图标可查看测试文件与 SHA-256。', 'Select any status icon to inspect tested JAR files and SHA-256.') }}
           <template v-if="panel === 0">{{ t('前五列为最小安装结果，完整 API 仅适用于 Fabric。', 'The first five columns show minimal installs; Full API applies to Fabric only.') }}</template>
-          <a v-if="showSource" :href="url(sourcePage)">{{ t('查看 1.21.7–1.21.11 源码实测', 'View 1.21.7–1.21.11 source build tests') }} →</a>
         </p>
       </div>
       <a class="action-btn" :href="url('compatibility.reports.v201')">2.0.1 {{ t('完整结果', 'Full results') }} ↗</a>
@@ -111,13 +114,13 @@ watch(loader, () => { if (!versions.value.includes(mc.value)) mc.value = '' })
         <tbody v-for="row in items" :key="row.id">
           <tr>
             <th scope="row">
-              <span class="mc-ver">{{ row.mc }} <small v-if="row.sourceBuild">{{ t('源码构建', 'Source build') }}</small></span>
+              <span class="mc-ver">{{ row.mc }}</span>
               <span class="loader-meta"><TagIcon :tag="row.loader" :size="12"/>{{ row.loader }} {{ row.loaderVersion }}</span>
             </th>
             <td v-for="[key, label] in columns" :key="key" :data-feature="label">
               <button
                 v-if="row.tasks[key]"
-                :aria-label="[row.mc, row.loader, row.sourceBuild && row.loaderVersion, label, t(...statuses[row.tasks[key].status])].filter(Boolean).join(' ')"
+                :aria-label="[row.mc, row.loader, multiLoader(row) && row.loaderVersion, label, t(...statuses[row.tasks[key].status])].filter(Boolean).join(' ')"
                 :aria-expanded="focus === row.id + key"
                 @click="select(row, key)"
               >
@@ -197,14 +200,6 @@ tbody:first-of-type tr:first-child > * {
   font-weight: 680;
   color: var(--ink-1);
   line-height: 1.35;
-}
-.mc-ver small {
-  display: inline-block;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  color: var(--brand);
-  background: var(--brand-soft);
-  font-weight: 550;
 }
 .loader-meta {
   display: inline-flex;

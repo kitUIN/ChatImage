@@ -5,8 +5,6 @@ export const groups = {
   solo: ['单人扩展', 'Single-player features'],
   network: ['联机扩展', 'Network resilience'],
   legacy: ['基础记录', 'Baseline records'],
-  'source-solo': ['单人世界', 'Single-player'],
-  'source-server': ['双客户端联机', 'Two clients on a dedicated server'],
 }
 
 export const scenarios = {

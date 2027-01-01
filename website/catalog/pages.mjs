@@ -87,7 +87,7 @@ export const pages = [
   addonReport('plugins', 'trchat', 'TrChat', ['Forge']),
   topic('compatibility.issues', '已知限制与排查', 'Known limitations', 'Fabric API 依赖 故障 驱动 兼容性问题 troubleshooting'),
   topic('compatibility.reports', '版本测试报告', 'Test reports', '实测快照 测试报告 导出 CSV JSON', { tags: tested }),
-  testPage('compatibility.reports', 'v201', '2.0.1 测试结果', '2.0.1 test results', '1000 Bukkit 单人 联机 Fabric Forge NeoForge Paper Leaves'),
+  testPage('compatibility.reports', 'v201', '2.0.1 测试结果', '2.0.1 test results', '1017 1.21.7 1.21.8 1.21.9 1.21.10 1.21.11 Bukkit 单人 联机 Fabric Forge NeoForge Paper Leaves'),
   testPage('compatibility.reports', 'v200', '2.0.0 测试结果', '2.0.0 test results', 'Paper Leaves K16'),
   testPage('compatibility.reports', 'compare', '版本对照', 'Compare versions', '历史对比 K16 changes'),
   topic('faq', '常见问题', 'Troubleshooting', '排错 反馈 粘贴没反应 提交问题 FAQ issues'),

@@ -1,6 +1,6 @@
 ## 实测概览 {#choose}
 
-- **ChatImage 2.0.1** 在 Windows x64 上完成 **1000 项实测，全部通过**。其中 24 项使用[预发布或实验版服务端](doc:compatibility.reports.v201#plugin-builds)。可查看 [2.0.1 测试结果](doc:compatibility.reports.v201) 或按加载器查询 [Fabric](doc:compatibility.clients.fabric)、[Forge](doc:compatibility.clients.forge)、[NeoForge](doc:compatibility.clients.neoforge) 功能矩阵。
+- **ChatImage 2.0.1** 在 Windows x64 上完成 **1017 项实测，全部通过**。其中 24 项使用[预发布或实验版服务端](doc:compatibility.reports.v201#plugin-builds)。可查看 [2.0.1 测试结果](doc:compatibility.reports.v201) 或按加载器查询 [Fabric](doc:compatibility.clients.fabric)、[Forge](doc:compatibility.clients.forge)、[NeoForge](doc:compatibility.clients.neoforge) 功能矩阵。
 - **ChatImage 2.0.0**（Windows x64）：完成 **69 组插件服双客户端测试，全部通过**，另有 4 组受阻。
 
 | 服务端（2.0.0） | Fabric 通过 | Forge 通过 | NeoForge 通过 | 受阻 |

@@ -8,26 +8,29 @@ test.beforeEach(({ page }) => {
 })
 const visit = (page, tail = '') => page.goto(base + tail, { waitUntil: 'networkidle' })
 
-test('source builds are labeled in lookup, results and the client matrix', async ({ page }) => {
+test('1.21.7–1.21.11 results appear inside 2.0.1 lookup, results and client matrix', async ({ page }) => {
   const path = '/zh/2.0.1/compatibility/'
   await page.goto(path + '?mc=1.21.11&loader=Fabric', { waitUntil: 'networkidle' })
   const ui = page.locator('#lookup')
-  await expect(ui.locator('.verdict-note')).toContainText('源码构建')
+  await expect(ui.locator('.verdict-pill')).toContainText('全部通过 (4 项)')
+  await expect(ui.locator('.verdict-note')).not.toContainText('源码构建')
   await expect(ui.locator('.task')).toHaveCount(4)
-  await ui.getByRole('link', { name: '查看源码实测报告' }).click()
+  await ui.getByRole('link', { name: '查看 2.0.1 完整测试结果' }).click()
+  await expect(page).toHaveURL(/\/reports\/v201\//)
   await expect(page.locator('#records .record-count')).toContainText('共 4 条记录')
   await page.locator('#records .reset-btn').click()
-  await expect(page.locator('#records .record-count')).toContainText('共 17 条记录')
+  await expect(page.locator('#records .record-count')).toContainText('共 1017 条记录')
   await page.goto(path + 'clients/neoforge/', { waitUntil: 'networkidle' })
   const matrix = page.locator('.features')
   await matrix.getByLabel('Minecraft').selectOption('1.21.7')
   await expect(matrix.locator('tbody')).toHaveCount(3)
+  await expect(matrix).not.toContainText('源码构建')
   await matrix.getByRole('button', { name: '模组服' }).click()
   await matrix.getByRole('button', { name: '1.21.7 NeoForge 21.7.25-beta 双向传图 通过' }).click()
   await expect(matrix.locator('details[open]')).toContainText('49955ee5c688')
   await expect(matrix.getByRole('button', { name: /断线重连/ })).toHaveCount(0)
-  await page.goto('/en/2.0.1/compatibility/reports/mc121/', { waitUntil: 'networkidle' })
-  await expect(page.locator('#records')).toContainText('17 tested (17 passed)')
+  await page.goto('/en/2.0.1/compatibility/reports/v201/', { waitUntil: 'networkidle' })
+  await expect(page.locator('#records')).toContainText('1017 tested (1017 passed)')
 })
 
 test('lookup defaults to latest 2.0.1 and shows clear verdict, tested files, OS and add-on notes', async ({ page }) => {
@@ -66,8 +69,8 @@ test('lookup defaults to latest 2.0.1 and shows clear verdict, tested files, OS 
 test('report shows merged results, server channels, pagination and clean exports', async ({ page }) => {
   await visit(page, 'reports/v201/')
   const report = page.locator('#records')
-  await expect(report).toContainText('已测 1000 项')
-  await expect(report).toContainText('共 1000 条记录')
+  await expect(report).toContainText('已测 1017 项')
+  await expect(report).toContainText('共 1017 条记录')
   await expect(report).not.toContainText('原始回归')
   await expect(report).not.toContainText('复测通过')
   await expect(report.getByRole('button', { name: /选版受阻|未实测/ })).toHaveCount(0)

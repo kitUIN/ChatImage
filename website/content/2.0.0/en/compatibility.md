@@ -1,6 +1,6 @@
 ## Test overview {#choose}
 
-- **ChatImage 2.0.1** passed **all 1,000 scenarios** on Windows x64, including 24 on [prerelease or experimental servers](doc:compatibility.reports.v201#plugin-builds). See [2.0.1 test results](doc:compatibility.reports.v201) or browse the [Fabric](doc:compatibility.clients.fabric), [Forge](doc:compatibility.clients.forge) and [NeoForge](doc:compatibility.clients.neoforge) matrices.
+- **ChatImage 2.0.1** passed **all 1,017 scenarios** on Windows x64, including 24 on [prerelease or experimental servers](doc:compatibility.reports.v201#plugin-builds). See [2.0.1 test results](doc:compatibility.reports.v201) or browse the [Fabric](doc:compatibility.clients.fabric), [Forge](doc:compatibility.clients.forge) and [NeoForge](doc:compatibility.clients.neoforge) matrices.
 - **ChatImage 2.0.0** (Windows x64): **69 two-client plugin-server combinations passed**, with 4 blocked.
 
 | Server (2.0.0) | Fabric | Forge | NeoForge | Blocked |
