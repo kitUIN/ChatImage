@@ -161,7 +161,13 @@ public final class ClipboardImageCheck implements ChatDraft, IClientAdapter {
         String insertion = controller.pasteImage(this, new BufferedImage(3, 2, BufferedImage.TYPE_INT_RGB), config);
         assert insertion.equals(highlighted) && failure == FrameError.DRAFT_TOO_LONG;
         drainWriter();
-        assert Files.notExists(selected) : "Rejected clipboard file was bound to the original dropped token";
+        if (encodingFails) {
+            // A regular file blocks the cache directory. On Linux ENOTDIR makes Files.notExists inconclusive.
+            assert selected.getParent().equals(original) && Files.isRegularFile(original);
+            assert !Files.exists(selected) : "Clipboard file created under a blocked cache path";
+        } else {
+            assert Files.notExists(selected) : "Rejected clipboard file was bound to the original dropped token";
+        }
         assert chatimage$intercept(field, true, true);
         assert failure == FrameError.NO_ATTACHMENT_CHANNEL && game.isEmpty() : "Rejected paste blocked submission";
         controller.discard();

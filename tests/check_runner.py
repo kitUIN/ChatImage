@@ -5,9 +5,16 @@ from pathlib import Path
 
 
 def mandatory_skips(result):
-    return [(str(test), reason) for test, reason in result.skipped
-            if not (sys.platform != "win32" and reason == "Windows file sharing"
-                    and test.id().startswith("test_runtime.Instances.test_state_"))]
+    blocked = []
+    for test, reason in result.skipped:
+        if sys.platform != "win32":
+            if reason == "Windows file sharing" and test.id().startswith("test_runtime.Instances.test_state_"):
+                continue
+            if (reason == "requires Windows file ACLs" and test.id() ==
+                    "test_server_jar_store.ServerJarStore.test_immutable_links_are_separate_from_updatable_source"):
+                continue
+        blocked.append((str(test), reason))
+    return blocked
 
 
 if __name__ == "__main__":
