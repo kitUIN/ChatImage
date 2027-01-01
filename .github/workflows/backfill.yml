@@ -1,0 +1,120 @@
+name: 补传新增构建
+
+on:
+  workflow_run:
+    workflows: ["Runner and protocol tests"]
+    branches: [master]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 仅预演补传，不更新发布平台
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+
+jobs:
+  prepare:
+    # Never execute a PR's code or consume artifacts from the triggering workflow.
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      pin: ${{ steps.discover.outputs.pin }}
+      builds: ${{ steps.plan.outputs.builds }}
+      pending: ${{ steps.plan.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: discover
+        name: Find a published tag and new targets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tests/ci_backfill.py discover
+      - uses: ./.github/actions/release-projects
+        if: steps.discover.outputs.pin != ''
+        id: projects
+      - id: plan
+        if: steps.discover.outputs.pin != ''
+        name: Plan only missing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIN: ${{ steps.discover.outputs.pin }}
+          MATRIX: ${{ steps.projects.outputs.matrix }}
+        run: python3 -B tests/ci_backfill.py plan
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.builds != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.builds) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: ./.github/actions/release-projects
+        with:
+          java: ${{ matrix.java }}
+      - name: Build ${{ matrix.target }}
+        working-directory: ${{ matrix.loader }}/${{ matrix.target }}
+        run: bash gradlew clean build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backfill-${{ matrix.target }}
+          path: ChatImage-jar/${{ matrix.mod }}/${{ matrix.file }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    needs: [prepare, build]
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.pending != '' &&
+      (needs.build.result == 'success' ||
+       (needs.build.result == 'skipped' && needs.prepare.outputs.builds == ''))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: chatimage-release-${{ inputs.dry_run && github.run_id || 'publish' }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: needs.prepare.outputs.builds != ''
+        with:
+          pattern: backfill-*
+          path: release-jars
+          merge-multiple: true
+      - name: Verify, append missing files and record provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIN: ${{ needs.prepare.outputs.pin }}
+          MATRIX: ${{ needs.prepare.outputs.pending }}
+          MODRINTH_TOKEN: ${{ env.DRY_RUN == 'false' && secrets.MODRINTH_TOKEN || '' }}
+          CURSEFORGE_TOKEN: ${{ env.DRY_RUN == 'false' && secrets.CURSEFORGE_TOKEN || '' }}
+        run: python3 -B tests/ci_backfill.py publish

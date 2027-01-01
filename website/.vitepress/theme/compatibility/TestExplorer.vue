@@ -278,7 +278,7 @@ function turn(n) {
           <template v-if="build"> {{ build.status === 'pending' ? t('对应构建声明兼容', 'Declared compatible build') : t('已有对应构建', 'Build available') }}：<code>{{ build.jar }}</code></template>
         </p>
         <p v-else-if="sourceLookup" class="verdict-note">
-          {{ t('下方为 2.0.1 发布后的源码构建。请展开记录核对文件摘要，原发布包不包含这些适配。', 'These builds were tested after 2.0.1 shipped. Expand a record to check its digest. The original release lacks these changes.') }}
+          {{ t('下方为 2.0.1 发布后的源码构建。下载补传的 JAR 时，请展开记录核对文件摘要。', 'These builds were tested after 2.0.1 shipped. Expand a record to compare its digest with the JAR you downloaded.') }}
         </p>
         <p v-else-if="rows.some(r => r.mode === 'K15')" class="verdict-note">
           {{ t('下方包含插件服基础启动项与双端互通结果，点击任一行可核对测试文件与 SHA-256。', 'Includes plugin startup and two-client transfer results. Expand any item to verify JAR files and SHA-256.') }}

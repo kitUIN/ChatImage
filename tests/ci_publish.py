@@ -32,7 +32,7 @@ def request(url, headers=None, *, data=None, method=None, binary=False):
         return response.read() if binary else json.load(response)
 
 
-def github(path, *, data=None, method=None, binary=False):
+def github(path, *, data=None, method=None, binary=False, label=None):
     host = "uploads" if isinstance(data, Path) else "api"
     url = f"https://{host}.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/{path}"
     headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"]}
@@ -40,7 +40,10 @@ def github(path, *, data=None, method=None, binary=False):
         headers["Accept"] = "application/octet-stream"
     elif isinstance(data, Path):
         headers["Content-Type"] = "application/java-archive"
-        url += "?" + urlencode({"name": data.name})
+        params = {"name": data.name}
+        if label:
+            params["label"] = label
+        url += "?" + urlencode(params)
         data = data.read_bytes()
     elif data is not None:
         headers["Content-Type"] = "application/json"
@@ -81,13 +84,31 @@ def validate_jar(path, row=None):
             raise ValueError(f"Invalid ChatImage JAR: {path.name}")
 
 
-def validate_files(rows, directory):
+def validate_files(rows, directory, *, extra_assets=()):
     expected = {row["file"] for row in rows}
     found = {path.name for path in directory.iterdir()}
+    # A tag-based resume downloads all JARs, including later additions. Only
+    # the backfill workflow publishes these, using their own source matrix.
+    for asset in extra_assets:
+        name = asset["name"]
+        if name in found - expected and source_commit(asset):
+            check_digest(directory / name, asset)
+            found.remove(name)
     if not rows or len(rows) != len(expected) or expected != found:
         raise ValueError(f"Invalid batch: missing {sorted(expected-found)}, unexpected {sorted(found-expected)}")
     for row in rows:
         validate_jar(directory / row["file"], row)
+
+
+def source_commit(asset):
+    match = re.search(r"\(source ([0-9a-f]{40})\)(?: \(CurseForge #\d+\))?$", asset.get("label") or "")
+    return match[1] if match else None
+
+
+def check_digest(path, asset):
+    digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    if asset.get("digest") != digest:
+        raise ValueError(f"Missing GitHub asset or SHA-256 mismatch: {path.name}")
 
 
 def resume_rows(rows, release):
@@ -182,17 +203,15 @@ def upload(url, headers, field, metadata, path):
         raise RuntimeError(f"{path.name}: HTTP {error.code} {' '.join(detail.split())[:500]}") from None
 
 
-def publish(rows, release, directory, dry_run, only=None):
-    validate_files(rows, directory)
+def publish(rows, release, directory, dry_run, only=None, *, source_sha=None, after_github=None):
+    validate_files(rows, directory, extra_assets=release["assets"] if only else ())
     if only is not None:
         if only not in ("curseforge", "modrinth"):
             raise ValueError("Unknown release platform")
         assets = {a["name"]: a for a in release["assets"]}
         for row in rows:
             name = row["file"]
-            digest = "sha256:" + hashlib.sha256((directory / name).read_bytes()).hexdigest()
-            if assets.get(name, {}).get("digest") != digest:
-                raise ValueError(f"Missing GitHub asset or SHA-256 mismatch: {name}")
+            check_digest(directory / name, assets.get(name, {}))
     mr, cf = {}, {}
     if not dry_run:
         if only != "curseforge":
@@ -234,16 +253,23 @@ def publish(rows, release, directory, dry_run, only=None):
     # Gradle timestamps may change on rebuild. Resume from the bytes already
     # attached to this Release whenever another platform is missing that file.
     for row in plan:
-        if only is None and row["asset"] and (row["modrinth"] or row["curseforge"]):
+        if source_sha and row["asset"]:
+            check_digest(directory / row["file"], row["asset"])
+        elif only is None and row["asset"] and (row["modrinth"] or row["curseforge"]):
             path = directory / row["file"]
             path.write_bytes(github(f"releases/assets/{row['asset']['id']}", binary=True))
             validate_jar(path, row)
     for row in plan:
         if row["github"]:
             print(f"GitHub: {row['file']}", flush=True)
-            row["asset"] = github(f"releases/{release['id']}/assets", data=directory / row["file"])
+            label = f"{row['file']} (source {source_sha})" if source_sha else None
+            row["asset"] = github(f"releases/{release['id']}/assets", data=directory / row["file"], label=label)
             if row["asset"]["name"] != row["file"] or row["asset"]["state"] != "uploaded":
                 raise ValueError(f"Unexpected GitHub asset: {row['file']}")
+            if source_sha:
+                check_digest(directory / row["file"], row["asset"])
+    if after_github:
+        after_github()
     for row in plan:
         path = directory / row["file"]
         if row["modrinth"]:
