@@ -5,6 +5,8 @@ export const groups = {
   solo: ['单人扩展', 'Single-player features'],
   network: ['联机扩展', 'Network resilience'],
   legacy: ['基础记录', 'Baseline records'],
+  'source-solo': ['单人世界', 'Single-player'],
+  'source-server': ['双客户端联机', 'Two clients on a dedicated server'],
 }
 
 export const scenarios = {
@@ -12,6 +14,7 @@ export const scenarios = {
   'with-api': ['完整 Fabric API', 'Full Fabric API', 'boot world chat media gif'],
   'mod-server': ['专服启动与重启', 'Server startup & restart', 'S01 S02'],
   'network-full': ['双向传图与重连', 'Two-way transfers & reconnect', 'N01 N02 N03 N04 N05 N06 R01'],
+  transfer: ['专服启动与双向传图', 'Server startup and two-way transfers'],
   K15: ['插件启用与重启', 'Plugin startup & restart', 'S01 S02'],
   K16: ['插件服双向传图', 'Plugin server transfers', 'N01 N02 N03 N04 N05 R01'],
   'single-view': ['解析与预览', 'Parsing & previews', 'commands parse confirm layout history reload recovery'],

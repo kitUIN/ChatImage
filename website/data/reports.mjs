@@ -2,6 +2,7 @@ import { compatibility } from './2.0.0/compatibility.mjs'
 import { k16 } from './2.0.0/k16.mjs'
 import { bukkit, native, plugins } from './2.0.1/tests.mjs'
 import { runs } from './2.0.1/retests.mjs'
+import { sourceBuilds, sourceReport } from './2.0.1/mc121.mjs'
 import { scenarios, statuses, reasons, groups } from './test-cases.mjs'
 
 export const snapshots = ['2.0.0', '2.0.1']
@@ -154,8 +155,11 @@ const history = [
   })),
 ]
 
-export const reports = { '2.0.0': history, [current]: latest }
-export const reportGroups = { '2.0.0': ['legacy', 'bukkit'], [current]: ['native', 'bukkit', 'solo', 'network'] }
+export const reports = { '2.0.0': history, [current]: latest, [sourceReport]: sourceBuilds }
+export const reportGroups = {
+  '2.0.0': ['legacy', 'bukkit'], [current]: ['native', 'bukkit', 'solo', 'network'],
+  [sourceReport]: ['source-solo', 'source-server'],
+}
 export const counts = rows => Object.fromEntries(Object.keys(statuses).map(s => [s, rows.filter(r => r.status === s).length]))
 
 export function scenarioName(row, t) {
@@ -185,7 +189,7 @@ export const comparisons = latest.filter(r => r.mode === 'K16').map(after => ({
 export function exportReport(version, rows, lang, format) {
   const t = (zh, en) => lang === 'zh' ? zh : en
   const data = rows.map(row => ({
-    version,
+    version: row.modVersion ?? version,
     group: t(...groups[row.group]),
     minecraft: row.mc,
     system: 'Windows x64',

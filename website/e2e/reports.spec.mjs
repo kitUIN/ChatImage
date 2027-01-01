@@ -8,6 +8,28 @@ test.beforeEach(({ page }) => {
 })
 const visit = (page, tail = '') => page.goto(base + tail, { waitUntil: 'networkidle' })
 
+test('source builds are labeled in lookup, results and the client matrix', async ({ page }) => {
+  const path = '/zh/2.0.1/compatibility/'
+  await page.goto(path + '?mc=1.21.11&loader=Fabric', { waitUntil: 'networkidle' })
+  const ui = page.locator('#lookup')
+  await expect(ui.locator('.verdict-note')).toContainText('源码构建')
+  await expect(ui.locator('.task')).toHaveCount(4)
+  await ui.getByRole('link', { name: '查看源码实测报告' }).click()
+  await expect(page.locator('#records .record-count')).toContainText('共 4 条记录')
+  await page.locator('#records .reset-btn').click()
+  await expect(page.locator('#records .record-count')).toContainText('共 17 条记录')
+  await page.goto(path + 'clients/neoforge/', { waitUntil: 'networkidle' })
+  const matrix = page.locator('.features')
+  await matrix.getByLabel('Minecraft').selectOption('1.21.7')
+  await expect(matrix.locator('tbody')).toHaveCount(3)
+  await matrix.getByRole('button', { name: '模组服' }).click()
+  await matrix.getByRole('button', { name: '1.21.7 NeoForge 21.7.25-beta 双向传图 通过' }).click()
+  await expect(matrix.locator('details[open]')).toContainText('49955ee5c688')
+  await expect(matrix.getByRole('button', { name: /断线重连/ })).toHaveCount(0)
+  await page.goto('/en/2.0.1/compatibility/reports/mc121/', { waitUntil: 'networkidle' })
+  await expect(page.locator('#records')).toContainText('17 tested (17 passed)')
+})
+
 test('lookup defaults to latest 2.0.1 and shows clear verdict, tested files, OS and add-on notes', async ({ page }) => {
   await visit(page)
   const ui = page.locator('#lookup')

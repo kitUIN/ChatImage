@@ -14,6 +14,14 @@ export const releases = [
     changes: [
       { id: 'reference.commands', body: true, en: '2.0.1' },
       { id: 'compatibility.clients.fabric', body: true, en: '2.0.1' },
+      { id: 'compatibility.clients.neoforge', body: true, en: '2.0.1' },
+      { id: 'compatibility.reports', body: true, en: '2.0.1' },
+      {
+        ...topic('compatibility.reports.mc121', '1.21.7–1.21.11 源码实测', '1.21.7–1.21.11 source builds',
+          'Fabric NeoForge 1.21.7 1.21.8 1.21.9 1.21.10 1.21.11 GIF attachment transfers',
+          { parent: 'compatibility.reports', tags: ['Fabric', 'NeoForge', 'Windows'] }),
+        body: true, en: '2.0.1'
+      },
       {
         id: 'compatibility.issues', body: true, en: '2.0.1',
         keywords: 'Leaves NeoForge neoforge:vanilla_filter 登录冲突 login troubleshooting',

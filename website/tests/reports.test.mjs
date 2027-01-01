@@ -3,8 +3,36 @@ import assert from 'node:assert/strict'
 import { statuses } from '../data/test-cases.mjs'
 import { counts, exportReport, matches, reports, comparisons, latest } from '../data/reports.mjs'
 import { coinstall } from '../data/2.0.0/coinstalls.mjs'
+import { sourceBuilds, sourceReport } from '../data/2.0.1/mc121.mjs'
 
 const rows = reports['2.0.1']
+
+test('post-release 1.21 builds retain their exact loader, tested scope and digest', () => {
+  assert.equal(reports[sourceReport], sourceBuilds)
+  assert.equal(rows.some(row => row.sourceBuild), false)
+  assert.equal(new Set(sourceBuilds.map(row => row.id)).size, 17)
+  assert.equal(sourceBuilds.filter(row => row.play === 'solo').length, 11)
+  const servers = sourceBuilds.filter(row => row.play === 'mod')
+  assert.equal(servers.length, 6)
+  assert.ok(servers.every(r => r.checks.includes('N05') &&
+    ['S02', 'N06', 'R01'].every(check => !r.checks.includes(check))))
+  const files = new Map()
+  for (const row of sourceBuilds) {
+    const [file] = row.files
+    assert.match(file.sha, /^[a-f0-9]{64}$/)
+    if (files.has(file.jar)) assert.equal(files.get(file.jar), file.sha)
+    files.set(file.jar, file.sha)
+    assert.equal(row.java, 21)
+    assert.equal(row.date, '2027-01-02')
+    assert.equal(row.status, 'pass')
+    assert.ok(!rows.some(r => r.loader === row.loader && r.mc === row.mc && r.play === row.play))
+  }
+  assert.equal(files.size, 4)
+  const exported = JSON.parse(exportReport(sourceReport, sourceBuilds, 'en', 'json'))
+  assert.ok(exported.every(r => r.version === '2.0.1' && r.notes.includes('source')))
+  assert.deepEqual(exported.filter(r => r.minecraft === '1.21.7' && r.environment === 'solo')
+    .map(r => r.loaderVersion), ['21.7.0-beta', '21.7.1-beta', '21.7.25-beta'])
+})
 
 test('add-on notes are scoped to the recorded environment and release', () => {
   const f = { mc: '1.20.1', play: 'Paper', loader: 'Forge', addon: 'compatibility.plugins.essentialsx-chat', release: '2.0.0', os: 'Windows' }
@@ -120,7 +148,8 @@ test('blocked candidates have no files, and passing records identify tested JARs
       }
       for (const file of r.files) {
         assert.match(file.sha, /^[a-f0-9]{64}$/)
-        assert.ok(file.jar.includes('ChatImage-' + version + '+'))
+        const modVersion = version === sourceReport ? '2.0.1' : version
+        assert.ok(file.jar.startsWith('ChatImage-' + modVersion + '+'))
       }
     }
   }

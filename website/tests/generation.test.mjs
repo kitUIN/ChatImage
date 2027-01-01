@@ -32,7 +32,7 @@ test('generate a zero-body maintenance release, detect shared edits and reject m
   for (const lang of ['zh', 'en']) writeFileSync(join(root, 'releases/2.0.2', lang + '.md'), 'Maintenance release')
   const result = generate()
   assert.equal(result.status, 0, result.stderr)
-  assert.equal(report().releases['2.0.2'].reused.length, pages.length + 1) // 2.0.1 adds faq.timeout
+  assert.equal(report().releases['2.0.2'].reused.length, pages.length + 2) // 2.0.1 adds a report and faq.timeout
   assert.match(read('en/2.0.2/guide/book/index.md'), /content\/2.0.0\/en\/guide\/book.md/)
   assert.equal(report().releases['2.0.2'].data, '2.0.0')
   const local = read('zh/2.0.2/guide/local-images/index.md')

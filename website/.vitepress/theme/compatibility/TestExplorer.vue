@@ -6,6 +6,7 @@ import { counts, matches, reports, reportGroups, snapshots, versionOrder, export
 import { statuses, groups, scenarios } from '../../../data/test-cases.mjs'
 import { clientMods, coinstall } from '../../../data/2.0.0/coinstalls.mjs'
 import { compatibility } from '../../../data/2.0.0/compatibility.mjs'
+import { sourceBuilds, sourceDate, sourcePage, sourceReport } from '../../../data/2.0.1/mc121.mjs'
 import TagIcon from '../TagIcon.vue'
 import ResultBadge from './ResultBadge.vue'
 import TaskDetails from './TaskDetails.vue'
@@ -28,7 +29,9 @@ const ready = ref(false)
 const copied = ref(false)
 const page = ref(1)
 const size = 12
-const all = computed(() => reports[f.release])
+const hasSupplement = computed(() => !!edition.value.pages[sourcePage])
+const all = computed(() => lookup && hasSupplement.value && f.release === '2.0.1'
+  ? [...reports[f.release], ...sourceBuilds] : reports[f.release])
 const addonIds = computed(() => Object.keys(edition.value.pages).filter(id =>
   /^compatibility\.(mods|plugins)\./.test(id) || ['catserver', 'arclight', 'mohist'].includes(id.split('.')[2])))
 const addons = computed(() => [...addonIds.value, ...Object.keys(clientMods)])
@@ -40,7 +43,11 @@ const modes = computed(() => ({
   Paper: 'Paper',
   Leaves: 'Leaves',
 }))
-const versions = [...new Set(Object.values(reports).flat().map(r => r.mc))].sort(versionOrder)
+const versions = computed(() => {
+  const sets = props.report ? [reports[props.report]] : snapshots.map(v => reports[v])
+  if (lookup && hasSupplement.value) sets.push(sourceBuilds)
+  return [...new Set(sets.flat().map(r => r.mc))].sort(versionOrder)
+})
 const loaders = ['Fabric', 'Forge', 'NeoForge']
 const systems = ['Windows', 'Linux', 'macOS']
 const statusList = computed(() => Object.keys(statuses).filter(s => all.value.some(r => r.status === s)))
@@ -70,6 +77,9 @@ const picks = computed(() => rows.value.filter(r => r.mode !== 'K15' && r.status
 const lookupStatus = computed(() => rows.value.find(r => r.mode !== 'K15' && !isTested(r.status))?.status)
 const statusCounts = computed(() => counts(rows.value))
 const sampleRow = computed(() => picks.value.find(r => r.loaderVersion) || rows.value[0])
+const sourceLookup = computed(() => picks.value.some(r => r.sourceBuild))
+const reportDate = computed(() => props.report === sourceReport ? sourceDate :
+  props.report === '2.0.1' ? '2026-12-31 – 2027-01-01' : '2026-12-29 – 12-30')
 const verdict = computed(() => {
   if (!picks.value.length) return { tone: 'empty', status: 'missing', label: t('暂无实测记录', 'No test records') }
   const failCount = picks.value.filter(r => r.status === 'fail').length
@@ -111,7 +121,7 @@ onMounted(() => {
     read('os', systems)
     read('addon', ['', ...addons.value])
   }
-  read('mc', lookup ? versions : ['', ...versions])
+  read('mc', lookup ? versions.value : ['', ...versions.value])
   read('loader', lookup ? loaders : ['', ...loaders])
   read('play', lookup ? Object.keys(modes.value) : props.compare ? ['', 'Paper', 'Leaves'] : ['', ...Object.keys(modes.value)])
   if (props.report) { read('group', ['', ...scope.value]); read('status', ['', ...statusList.value]) }
@@ -166,14 +176,16 @@ function turn(n) {
       <div class="report-hero">
         <div class="top">
           <div>
-            <h2>{{ t(`ChatImage ${report} 测试结果`, `ChatImage ${report} test results`) }}</h2>
+            <h2 v-if="report === sourceReport">{{ t('2.0.1 发布后的源码实测', 'Source builds after the 2.0.1 release') }}</h2>
+            <h2 v-else>{{ t(`ChatImage ${report} 测试结果`, `ChatImage ${report} test results`) }}</h2>
             <p class="subtitle">
-              {{ report === '2.0.1' ? '2026-12-31 – 2027-01-01' : '2026-12-29 – 12-30' }} · Windows x64 ·
+              {{ reportDate }} · Windows x64 ·
               {{ t(`已测 ${testedTotal} 项（${passedTotal} 通过${failedTotal ? ` · ${failedTotal} 失败` : ''}）`, `${testedTotal} tested (${passedTotal} passed${failedTotal ? ` · ${failedTotal} failed` : ''})`) }}
               <template v-if="untested.hold"> · {{ t(`${untested.hold} 项受阻`, `${untested.hold} blocked`) }}</template>
               <template v-if="untested.missing"> · {{ t(`${untested.missing} 项未实测`, `${untested.missing} untested`) }}</template>
             </p>
           </div>
+          <a v-if="report === '2.0.1' && hasSupplement" class="action-btn" :href="url(sourcePage)">{{ t('1.21.7–1.21.11 源码实测', '1.21.7–1.21.11 source builds') }} →</a>
           <a class="action-btn" :href="url('compatibility.reports.compare')">{{ t('版本对照', 'Compare versions') }} →</a>
         </div>
         <div v-if="untested.hold || untested.missing" class="tabs view-toggle">
@@ -253,7 +265,7 @@ function turn(n) {
         <div class="verdict-head">
           <div class="verdict-env">
             <strong>Minecraft {{ f.mc }}</strong>
-            <span class="tag-pill" :data-tag="f.loader"><TagIcon :tag="f.loader" :size="13"/>{{ sampleRow?.loaderVersion ? `${f.loader} ${sampleRow.loaderVersion}` : f.loader }}</span>
+            <span class="tag-pill" :data-tag="f.loader"><TagIcon :tag="f.loader" :size="13"/>{{ !sourceLookup && sampleRow?.loaderVersion ? `${f.loader} ${sampleRow.loaderVersion}` : f.loader }}</span>
             <span class="tag-pill" :data-tag="f.os"><TagIcon :tag="f.os" :size="13"/>{{ f.os }}</span>
             <span class="env-chip">{{ modes[f.play] }}</span>
             <span v-if="sampleRow?.java" class="env-chip">Java {{ sampleRow.java }}</span>
@@ -264,6 +276,9 @@ function turn(n) {
           {{ t('当前环境组合暂无游戏内实测记录。', 'No in-game test record is available for this combination.') }}
           <template v-if="f.os === 'macOS'"> {{ t('macOS 暂不支持剪贴板贴图，请使用文件拖放。', 'Use drag and drop instead of clipboard paste on macOS.') }}</template>
           <template v-if="build"> {{ build.status === 'pending' ? t('对应构建声明兼容', 'Declared compatible build') : t('已有对应构建', 'Build available') }}：<code>{{ build.jar }}</code></template>
+        </p>
+        <p v-else-if="sourceLookup" class="verdict-note">
+          {{ t('下方为 2.0.1 发布后的源码构建。请展开记录核对文件摘要，原发布包不包含这些适配。', 'These builds were tested after 2.0.1 shipped. Expand a record to check its digest. The original release lacks these changes.') }}
         </p>
         <p v-else-if="rows.some(r => r.mode === 'K15')" class="verdict-note">
           {{ t('下方包含插件服基础启动项与双端互通结果，点击任一行可核对测试文件与 SHA-256。', 'Includes plugin startup and two-client transfer results. Expand any item to verify JAR files and SHA-256.') }}
@@ -314,7 +329,7 @@ function turn(n) {
           </div>
         </div>
       </template>
-      <TaskDetails v-else v-for="r of paged" :key="f.release + r.id" :row="r" :show-environment="!lookup"/>
+      <TaskDetails v-else v-for="r of paged" :key="f.release + r.id" :row="r" :show-environment="!lookup || r.sourceBuild"/>
     </div>
     <p v-else-if="!lookup" class="empty-state">{{ t('没有匹配的记录，请调整筛选条件。', 'No matching records. Try adjusting the filters.') }}</p>
 
@@ -327,7 +342,10 @@ function turn(n) {
     <div v-if="lookup" class="top foot">
       <a :href="url('start.install')">{{ t('安装与依赖', 'Installation') }}</a>
       <a :href="url('compatibility.issues')">{{ t('已知限制与排查', 'Known limitations') }}</a>
-      <a :href="url('compatibility.reports.v' + f.release.replaceAll('.', '')) + '?mc=' + f.mc + '&loader=' + f.loader + '&play=' + f.play + (lookupStatus ? '&status=' + lookupStatus : '')">
+      <a v-if="sourceLookup" :href="url(sourcePage) + '?mc=' + f.mc + '&loader=' + f.loader + '&play=' + f.play">
+        {{ t('查看源码实测报告', 'View source build results') }} <ArrowRight :size="14"/>
+      </a>
+      <a v-else :href="url('compatibility.reports.v' + f.release.replaceAll('.', '')) + '?mc=' + f.mc + '&loader=' + f.loader + '&play=' + f.play + (lookupStatus ? '&status=' + lookupStatus : '')">
         {{ t(`查看 ${f.release} 完整测试结果`, `View all ${f.release} results`) }} <ArrowRight :size="14"/>
       </a>
     </div>
