@@ -4,7 +4,7 @@
 
 ## 更新目录
 
-按[版本矩阵](../docs/ChatImage-Server-Matrix.csv)核查每个 Minecraft 正式版对应的 Forge、Fabric 和 NeoForge 构建。对 Arclight、Mohist、CatServer 等混合端，另核对具体发行文件内置的加载器及版本。以各项目的正式发布记录为准，排除预发布和实验构建，稳定性不明的条目留待核实。
+按[版本矩阵](../docs/ChatImage-Server-Matrix.csv)核查每个 Minecraft 正式版对应的 Forge、Fabric 和 NeoForge 构建。对 Arclight、Mohist、CatServer 等混合端，另核对具体发行文件内置的加载器及版本。以各项目的正式发布记录为准。Forge 和 NeoForge 仅提供 Latest 构建或测试版时也要登记，保留实际渠道。
 
 准备与默认目录结构相同的 JSON 快照。同一版本的多个稳定构建分别登记，保留全部仍有效的上游构建。只提交本次新增行会让其余记录显示为下架。
 
@@ -18,11 +18,11 @@ python -B tests/mc_catalog.py tests/.local/upstream.json --output tests/.local/r
 | 数据 | 填法 |
 | --- | --- |
 | `releases` | 排除快照和预发布后的正式版 ID。发布范围内的中间版也要列入。运行版本将 `1.21.0` 归一为 `1.21`，构建记录保留原值。 |
-| `builds` | 每行按 `mc`、`loader`、`loader_version`、`build` 定位。服务端另填 `server`，例如 `arclight`。标明 `java` 主版本、`sha256`、`source`、`checked` 及 `basis`。只有可核实的正式构建填写 `stability: stable`。显式预发布不进入稳定版任务。 |
+| `builds` | 每行按 `mc`、`loader`、`loader_version`、`build` 定位。服务端另填 `server`，例如 `arclight`。标明 `java` 主版本、`sha256`、`source`、`checked` 及 `basis`。只有可核实的正式构建填写 `stability: stable`。同一 MC 的 Forge、NeoForge 客户端和原版专服分别选版。某分支没有稳定构建时，纳入标为 `latest` 或 `preview` 的构建以及版本号明确标示的测试版。保留实际渠道，照常核验来源、摘要、依赖、驱动与兼容关系。 |
 | `clients`、`incompatible_clients` | 填在服务端构建行，分别列出已确认兼容与明确不兼容的同一底层加载器客户端版本。不在两张列表内的配对待核实。 |
 | `locks` | 使用与构建行一致的键和文件 SHA-256。用 `dependencies` 对象将依赖名映射到 SHA-256，必要时用 `versions` 标记外装模块版本。客户端另填独立驱动的 `driver_sha256`。所有摘要均为小写十六进制。 |
 | `apis` | 在 Fabric 客户端构建行和锁定行中列出与该 MC 及 Loader 适配的稳定完整 API。键为 API 版本，值为 SHA-256。每个版本独立生成 `with-api` 安装任务，保留 `minimal`。 |
-| `gaps` | 按 `mc`、`loader` 及可选 `server` 给出分支结论。要判定 `NO_STABLE` 或 `N/A`，需附 `source`、`checked`（YYYY-MM-DD）及 `basis`。仅发现预发布而核查不完整时保留 `BLOCKED`。 |
+| `gaps` | 按 `mc`、`loader` 及可选 `server` 给出分支结论。要判定 `NO_STABLE` 或 `N/A`，需附 `source`、`checked`（YYYY-MM-DD）及 `basis`。`NO_STABLE` 不会跳过已登记的 Forge 或 NeoForge 替补构建。缺少构建来源或锁文件仍记 `BLOCKED`。 |
 
 [计划器](plan.py)用仓库构建标记和发布范围生成候选，用制品快照补充真实构建版及包内约束。缺少制品时使用模板的目标分支估计构建版并注明来源。旧生成目录里有发布文件夹却没有有效构建标记时，`publication_mismatches` 会列出差异。六类服务端的适用性次数和 L3、L4 的具体任务条数应分别阅读，缺口占位行也会保留。
 

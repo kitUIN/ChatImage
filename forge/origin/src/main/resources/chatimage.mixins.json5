@@ -22,6 +22,7 @@
     "FileDragMixin",
     "ClipboardMixin",
     "EditBoxAccessor",
+    "UploadOverlayMixin",
     "CommandSuggestionMixin",
     "OutgoingChatMixin",
 // IF >= forge-1.20

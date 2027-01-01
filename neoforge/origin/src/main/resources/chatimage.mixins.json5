@@ -23,6 +23,7 @@
     "GuiGraphicsMixin",
     "ClipboardMixin",
     "EditBoxAccessor",
+    "UploadOverlayMixin",
     "CommandSuggestionMixin",
     "OutgoingChatMixin",
     "ScreenMixin"

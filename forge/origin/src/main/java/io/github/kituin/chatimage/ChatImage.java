@@ -104,6 +104,14 @@ public class ChatImage {
 //                    () -> (mc, screen) -> new ConfigScreen(screen));
 // ELSE
 //            ModLoadingContext.get().registerExtensionPoint(#ConfigScreenFactory#.class, () -> new #ConfigScreenFactory#((minecraft, screen) -> new ConfigScreen(screen)));
+// END IF
+// IF forge-1.18.2
+//            if (net.minecraftforge.versions.forge.ForgeVersion.getVersion().startsWith("38.")) {
+//                registerLegacyCommands();
+//            } else {
+//                ClientCommands.install();
+//            }
+// ELSE IF > forge-1.18.2
 //            MinecraftForge.EVENT_BUS.addListener(ClientModEvents::onClientCommand);
 // END IF
             PlaySession play = ClientRuntime.sessions();
@@ -129,7 +137,35 @@ public class ChatImage {
             MinecraftForge.EVENT_BUS.addListener(ClientModEvents::onKeyInput);
             MinecraftForge.EVENT_BUS.addListener(ClientModEvents::onClientStaring);
         }
-// IF > forge-1.16.5
+// IF forge-1.18.2
+//        // Forge 38 lacks RegisterClientCommandsEvent. Forge scans the subscriber's
+//        // declared methods at startup, so keep that type out of the subscriber.
+//        private static final class ClientCommands {
+//            static void install() {
+//                MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
+//                        ImageCommands.register(event.getDispatcher(), false, Help.instance, ReloadConfig.instance,
+//                                SendChatImage::send));
+//            }
+//        }
+//
+//        private static void registerLegacyCommands() {
+//            com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher =
+//                    new com.mojang.brigadier.CommandDispatcher<>();
+//            ImageCommands.register(dispatcher, false, Help.instance, ReloadConfig.instance, SendChatImage::send);
+//            MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ClientChatEvent event) -> {
+//                String input = event.getMessage();
+//                if (!input.equals("/chatimage") && !input.startsWith("/chatimage ")) return;
+//                event.setCanceled(true);
+//                net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+//                if (player == null) return;
+//                try {
+//                    dispatcher.execute(input.substring(1), player.createCommandSourceStack());
+//                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+//                    Minecraft.getInstance().gui.getChat().addMessage(new net.minecraft.network.chat.TextComponent(error.getMessage()));
+//                }
+//            });
+//        }
+// ELSE IF > forge-1.18.2
 //        public static void onClientCommand(RegisterClientCommandsEvent event) {
 //            ImageCommands.register(event.getDispatcher(), false, Help.instance, ReloadConfig.instance,
 //                    SendChatImage::send);

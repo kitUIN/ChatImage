@@ -2,7 +2,7 @@
 
 游戏内回归使用 [ChatImageTestRunner](../tests/README.md)，当前自动化覆盖 Forge 1.20.1。本文说明全版本验收要求，实际覆盖见[测试范围](ChatImage-Testing-Plan.md)。
 
-客户端独立验收的单位是 **发布 JAR × 实际运行的 MC 正式版 × 对应加载器的稳定构建**。每个组合用同一份发布包单独启动客户端、进入单人世界、操作并取证。只测 Fabric、Forge、NeoForge。**Quilt 随 Fabric 默认支持**，不生成独立任务，不计入覆盖率，也不标为已实测。
+客户端独立验收的单位是 **发布 JAR × 实际运行的 MC 正式版 × 对应加载器的测试构建**。每个组合用同一份发布包单独启动客户端、进入单人世界、操作并取证。只测 Fabric、Forge、NeoForge。**Quilt 随 Fabric 默认支持**，不生成独立任务，不计入覆盖率，也不标为已实测。
 
 ## 1. 验收对象
 
@@ -24,7 +24,7 @@ L2 在独立客户端安装实际发布包。[开发启动脚本](../tests/launc
 ### 2.1 稳定版本和依赖
 
 1. **按运行版本查询。** 从清单读取 `runtime_mc` 和 `loader`，只匹配该加载器。用 `build_mc` 定位编译来源。按 MC 正式版 ID 处理 `1.21.0 → 1.21`，保留原始值。每个 JAR 只构建一次，所有跨补丁版场景都使用其原始字节。
-2. **逐条核对上游发行。** Fabric 查询 [Fabric Meta](https://github.com/FabricMC/fabric-meta) 的 `/v2/versions/loader/{mc}`，检查 `loader.stable` 和对应客户端 profile。Forge 核对[该 MC 的官方发布列表](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html)及推荐记录。NeoForge 核对[发行仓库](https://maven.neoforged.net/releases/net/neoforged/neoforge/)和[客户端安装方式](https://docs.neoforged.net/user/docs/client/)。同一 MC 下有多个适用稳定构建就逐个跑。不能只取 Latest、Recommended 或模板里的编译版本。
+2. **逐条核对上游发行。** Fabric 查询 [Fabric Meta](https://github.com/FabricMC/fabric-meta) 的 `/v2/versions/loader/{mc}`，检查 `loader.stable` 和对应客户端 profile。Forge 核对[该 MC 的官方发布列表](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html)及推荐记录。NeoForge 核对[发行仓库](https://maven.neoforged.net/releases/net/neoforged/neoforge/)和[客户端安装方式](https://docs.neoforged.net/user/docs/client/)。同一 MC 下有多个适用稳定构建就逐个跑。Forge 和 NeoForge 在该 MC 版本没有稳定构建时，也要测试目录中列出的 Latest 或测试版。记录实际渠道和构建号，保留稳定版覆盖缺口。
 3. **保留筛选依据。** 对照 JAR 声明的加载器范围、必需模块和版本约束。明确不匹配的加载器版本记 `N/A` 并给出约束。发布范围内的 MC 被包内元数据拒绝，记发布冲突并保留失败行。明确的预发布、实验版和快照单列，不能抵扣稳定版。稳定性未知、来源不完整或缺失已发布文件均记 `BLOCKED`，不能当作没有该版本。
 4. **锁定环境。** 与服务端共用版本目录和制品摘要，客户端单独锁定安装配置、依赖、资源索引、原生库、驱动和运行 Java。运行 Java 要同时满足 MC、加载器、模组、依赖与驱动的要求。上表只说明字节码下限，构建 JDK 仍按 [工作流规则](../tests/mc_env.py) 选择。锁文件刷新时列出新增、下架和摘要变化，批次执行中不跟随上游自动更新。
 
@@ -32,7 +32,7 @@ L2 在独立客户端安装实际发布包。[开发启动脚本](../tests/launc
 
 | 环境 | 安装内容 | 结论 |
 |---|---|---|
-| `minimal` | 精确版本的游戏和加载器、单份 ChatImage、确需外装的前置，以及独立测试驱动 | 三种加载器每个稳定构建均需通过。驱动不能带入 ChatImageCode 或为被测包补齐缺失依赖 |
+| `minimal` | 精确版本的游戏和加载器、单份 ChatImage、确需外装的前置，以及独立测试驱动 | 三种加载器每个入选构建均需通过。驱动不能带入 ChatImageCode 或为被测包补齐缺失依赖 |
 | `with-api` | 在干净的 Fabric 实例额外装入与本行 MC 和 Loader 兼容的完整稳定 Fabric API | 每个有适配 API 的 Fabric 组合单独做共存验证。在计划中锁定具体 API，列入多版时逐版执行。不能用共存结果覆盖最小安装失败 |
 
 [Fabric 构建脚本](../fabric/origin/fabric.gradle) 已内嵌若干 API 模块。要记录加载器最终选用了哪些模块、版本和来源，尤其关注跨补丁版的网络、按键、资源和命令模块。外装 API 的版本作为依赖记录，单独统计，不增加 Loader 稳定构建数。其他可选模组只在指定兼容场景加入。
@@ -75,7 +75,7 @@ ChatImageTestRunner 将完整的单人会话分给具备图形环境的节点。
 在 ChatImageTestRunner 的“测试报告”中查看本轮证据。计划先列出所有候选、稳定构建、安装环境和用例，再回填实际版本、耗时、期望、观察、首次失败及证据相对路径。保留原始失败和重试记录。对外只提供已脱敏的测试输入、游戏帧和必要日志。
 
 - `PASS` 需要预期事件和证据齐全。`FAIL` 包括版本漂移、加载失败、断言失败、超时及执行后缺证据。`BLOCKED` 表示缺少环境、授权、依赖、目录信息或驱动。`NO_STABLE` 需要上游无稳定构建的依据和日期。`N/A` 仅用于已确认不适用的组合或用例。`NOT_RUN` 区分未选和前置失败。
-- 分别统计 JAR 与 MC 配对、稳定加载器构建、安装环境及用例。某 MC 有两个匹配稳定构建，只通过一个就报告 1/2。每个候选配对都要有实际稳定版覆盖，全部必测项通过才可声明 L2 全量通过。请求范围内有失败、阻塞、零覆盖或必测项漏跑，继续执行其他独立任务，最终返回非零。筛选结果只代表所选范围。
+- 分别统计 JAR 与 MC 配对、稳定加载器构建、安装环境及用例。某 MC 有两个匹配稳定构建，只通过一个就报告 1/2。每个候选配对都要有实际测试覆盖，全部必测项通过才可声明 L2 全量通过。请求范围内有失败、阻塞、零覆盖或必测项漏跑，继续执行其他独立任务，最终返回非零。筛选结果只代表所选范围。
 - L4 从同一批制品和锁文件选择两个独立客户端，按实际 MC 与服务器底层加载器匹配。原版和混合端的对应分支分别执行。每个已确认兼容的客户端稳定构建与服务端稳定构建配对都有独立的联机结果，A/B 分别担任发送和接收角色。不同客户端构建混搭或跨加载器互通单列。L2 不重复乘以服务端数量，L4 不复用 L2 的内置服结论。
 
 发版时使用已通过验收的同一份发布包，重新构建导致摘要变化时重新验证。分开报告 L1、L2、L3、L4 结论。

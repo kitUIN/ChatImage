@@ -13,6 +13,7 @@
     "ChatComponentMixin",
     "ClipboardMixin",
     "EditBoxAccessor",
+    "UploadOverlayMixin",
     "CommandSuggestionMixin",
     "FileDragMixin",
     "ClientShutdownMixin",

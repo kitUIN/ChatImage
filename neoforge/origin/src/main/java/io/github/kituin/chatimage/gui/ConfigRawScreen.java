@@ -17,7 +17,10 @@ public abstract class ConfigRawScreen extends Screen {
         this.parent = screen;
     }
     public void render(GuiGraphics p_281549_, int p_281550_, int p_282878_, float p_282465_) {
-        renderBackground(p_281549_,p_281550_,p_282878_,p_282465_);
+        // From 1.21.6, Screen renders the background before calling render.
+// IF < neoforge-1.21.6
+//        renderBackground(p_281549_,p_281550_,p_282878_,p_282465_);
+// END IF
         super.render(p_281549_,p_281550_,p_282878_,p_282465_);
         p_281549_.drawCenteredString(this.font,
                 title, this.width / 2, this.height / 4 - 16, 16764108);

@@ -53,11 +53,11 @@ dependencies {
         implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     }
 
-// Fabric API. This is technically optional, but you probably want it anyway.
-// modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // In 1.21.9/10 the pack provider still lives in v0, which also requires v1.
 // IF >= fabric-1.21.9
 //    includeMod "fabric-api", fabricApi.module("fabric-resource-loader-v1", project.fabric_version)
-// ELSE
+// END IF
+// IF < fabric-26.1
 //    includeMod "fabric-api", fabricApi.module("fabric-resource-loader-v0", project.fabric_version)
 // END IF
     includeMod "fabric-api", fabricApi.module("fabric-api-base", project.fabric_version)

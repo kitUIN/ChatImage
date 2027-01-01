@@ -13,6 +13,7 @@ import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -256,6 +257,27 @@ public final class ChatImageInput {
         return false;
     }
 
+    private static Object hudField(String named, String srg) throws ReflectiveOperationException {
+        java.lang.reflect.Field field;
+        try {
+            field = Gui.class.getDeclaredField(named);
+        } catch (NoSuchFieldException production) {
+            field = Gui.class.getDeclaredField(srg);
+        }
+        field.setAccessible(true);
+        return field.get(MC.gui);
+    }
+
+    private static void checkUploadBar(boolean expected) throws ReflectiveOperationException {
+        String key = "upload_started.chatimage.message";
+        Component message = (Component) hudField("overlayMessageString", "f_92990_");
+        int remaining = (int) hudField("overlayMessageTime", "f_92991_");
+        boolean visible = remaining > 0 && message != null
+                && message.getContents() instanceof TranslatableContents text && key.equals(text.getKey());
+        check(visible == expected, "Unexpected upload action bar state");
+        check(!notice(key), "Upload progress entered chat history");
+    }
+
     private static void dropCase() {
         later(1, () -> {
             generate(1);
@@ -421,7 +443,13 @@ public final class ChatImageInput {
             submit();
         });
         until(() -> wire.waiting() && count("stored") == 1);
-        later(1, () -> {
+        later(2, () -> checkUploadBar(true));
+        // Hold the second confirmation beyond vanilla's 60-tick overlay lifetime.
+        later(65, () -> {
+            checkUploadBar(true);
+            try (NativeImage screen = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+                screen.writeToFile(OUT.resolve("upload-actionbar.png"));
+            }
             check(submitted.equals(chat.value()), "Draft changed during upload");
             chat.edit();
             record("pending-edit", chat.value());
@@ -429,6 +457,7 @@ public final class ChatImageInput {
         });
         until(() -> count("echo") == 1);
         later(8, () -> {
+            checkUploadBar(false);
             check(MC.screen == chat, "Closed over a later edit");
             record("preserved", chat.value());
             record("history", history());
@@ -442,6 +471,7 @@ public final class ChatImageInput {
         });
         until(() -> notice("attachment_unavailable.chatimage.exception"));
         later(12, () -> {
+            checkUploadBar(false);
             check(MC.screen == chat && chat.value().equals(submitted), "Lost failed draft");
             record("failed-draft", chat.value());
             record("history", history());
@@ -460,7 +490,8 @@ public final class ChatImageInput {
                 submit();
             });
             until(() -> wire.waiting());
-            later(1, () -> {
+            later(2, () -> {
+                checkUploadBar(true);
                 check(MC.screen == chat && submitted.equals(chat.value()), "Missing pending draft");
                 if (index == 1) {
                     chat.escape();
@@ -491,6 +522,7 @@ public final class ChatImageInput {
                 });
             }
             later(10, () -> {
+                checkUploadBar(false);
                 if (index == 1) {
                     record("preserved", chat.value());
                     capture();

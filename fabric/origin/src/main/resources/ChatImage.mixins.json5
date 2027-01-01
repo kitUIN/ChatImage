@@ -20,6 +20,7 @@
     "ChatComponentMixin",
     "ClipboardMixin",
     "EditBoxAccessor",
+    "UploadOverlayMixin",
     "CommandSuggestionMixin",
     "FileDragMixin",
 // IF >= fabric-26.1

@@ -1,4 +1,4 @@
-"""Exercise the real generator on both sides of the 26.x template boundaries."""
+"""Exercise the real generator on both sides of loader and game version boundaries."""
 import json
 from pathlib import Path
 import subprocess
@@ -7,17 +7,25 @@ import unittest
 
 import mc_env
 import mc_project
+import plan
+
+
+def active_java(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return "\n".join(line for line in lines if not line.lstrip().startswith("//"))
 
 
 class GeneratedTemplates(unittest.TestCase):
     def test_client_variants(self):
         projects = mc_env.projects()
-        targets = ["fabric-1.21.9", "neoforge-1.21.6"]
+        targets = ["fabric-1.20", "fabric-1.20.2", "fabric-1.20.3",
+                   "fabric-1.21.6", "fabric-1.21.9", "neoforge-1.21.5", "neoforge-1.21.6",
+                   "forge-1.16.5", "forge-1.18.2", "forge-1.19", "forge-1.20"]
         targets.extend(t for t in projects if t.startswith(("fabric-26.", "neoforge-26.")))
         java = mc_env.generator_java(None, mc_env.installed_jdks())
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for loader in ("fabric", "neoforge"):
+            for loader in ("fabric", "forge", "neoforge"):
                 names = [t for t in targets if t.startswith(loader + "-")]
                 markers = set().union(*(projects[t] for t in names))
                 mc_project.fingerprint_inputs(names[0], markers, root)
@@ -31,8 +39,50 @@ class GeneratedTemplates(unittest.TestCase):
                     resources = module / "src/main/resources"
                     modern = version >= (26, 1)
                     mixin = "ChatImage.mixins.json" if modern or loader == "fabric" else "chatimage.mixins.json"
-                    self.assertEqual([p.name for p in resources.glob("*.mixins.json")], [mixin])
                     config = json.loads((resources / mixin).read_text(encoding="utf-8"))
+                    self.assertIn("UploadOverlayMixin", config["client"])
+                    overlay = active_java(src / "mixin/UploadOverlayMixin.java")
+                    hud = ("Hud" if version >= (26, 2) else "hud.InGameHud" if loader == "fabric" and not modern
+                           else "IngameGui" if target == "forge-1.16.5" else "Gui")
+                    self.assertIn(f"@Mixin(net.minecraft.client.gui.{hud}.class)", overlay)
+                    self.assertIn("overlayRemaining" if loader == "fabric" and not modern else
+                                  "overlayMessageTime", overlay)
+                    if loader == "forge":
+                        entry = active_java(src / "ChatImage.java")
+                        # Forge 38 scans subscriber method signatures before client setup.
+                        self.assertEqual("ClientChatEvent" in entry, target == "forge-1.18.2")
+                        self.assertEqual("onClientCommand(RegisterClientCommandsEvent" in entry,
+                                         version >= (1, 19))
+                        if target == "forge-1.18.2":
+                            self.assertIn('startsWith("38.")', entry)
+                            self.assertIn("ClientCommands.install()", entry)
+                        if target == "forge-1.20":
+                            props = dict(line.split("=", 1) for line in
+                                         (module / "gradle.properties").read_text(encoding="utf-8").splitlines()
+                                         if "=" in line and not line.startswith("#"))
+                            for mc, forge, supported in (("1.19.4", "45.4.0", False), ("1.20", "46.0.14", True),
+                                                        ("1.20.1", "47.4.32", True), ("1.20.2", "48.1.0", False)):
+                                self.assertEqual(plan.supports(props["minecraft_version_range"], mc), supported)
+                                self.assertEqual(plan.supports(props["loader_version_range"], forge), supported)
+                        continue
+                    if loader == "neoforge" and not modern:
+                        screen = active_java(src / "gui/ConfigRawScreen.java")
+                        self.assertEqual("renderBackground(" in screen, version < (1, 21, 6))
+                    if loader == "fabric":
+                        depends = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))["depends"]
+                        build = (module / "fabric.gradle").read_text(encoding="utf-8")
+                        for api, required in (("v0", not modern), ("v1", version >= (1, 21, 9))):
+                            name = "fabric-resource-loader-" + api
+                            self.assertEqual(name in depends, required)
+                            self.assertEqual(any(line.strip().startswith("includeMod ") and name in line
+                                                 for line in build.splitlines()), required)
+                        if target == "fabric-1.20":
+                            self.assertEqual(depends["minecraft"], ["1.20", "1.20.1"])
+                        if target == "fabric-1.20.2":
+                            self.assertEqual(depends["minecraft"], "1.20.2")
+                            props = (module / "gradle.properties").read_text(encoding="utf-8")
+                            self.assertRegex(props, r"(?m)^fabric_version=[^\s]+\+1\.20\.2$")
+                    self.assertEqual([p.name for p in resources.glob("*.mixins.json")], [mixin])
                     for name in config["client"]:
                         self.assertTrue((src / "mixin" / (name + ".java")).is_file(), name)
                     self.assertEqual((src / "mixin/OutgoingChatMixin.java").exists(), not modern)
@@ -47,8 +97,7 @@ class GeneratedTemplates(unittest.TestCase):
                         self.assertFalse((resources / "pack.mcmeta").exists())
                     sources = {}
                     for file in src.rglob("*.java"):
-                        lines = file.read_text(encoding="utf-8").splitlines()
-                        code = "\n".join(line for line in lines if not line.lstrip().startswith("//"))
+                        code = active_java(file)
                         self.assertNotRegex(code, r"#[\w$]+#", file.name)
                         if loader == "neoforge":
                             self.assertNotIn("net.fabricmc.", code, file.name)

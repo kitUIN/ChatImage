@@ -49,9 +49,17 @@ class ReleaseExpansion(unittest.TestCase):
     def test_sample_regression_independent_of_local_builds(self):
         with (ROOT / "docs/ChatImage-Server-Matrix.csv").open(encoding="utf-8-sig", newline="") as file:
             sample = list(csv.DictReader(file))
+        # The archived 2.0.0 matrix predates the standalone Fabric 1.20.2 jar.
+        for row in sample:
+            if row["target"] == "fabric-1.20":
+                if row["runtime_mc"] == "1.20.2":
+                    row.update(target="fabric-1.20.2", build_mc="1.20.2",
+                               publish_spec="1.20.2", basis="declared+build")
+                else:
+                    row["publish_spec"] = "[1.20,1.20.1]"
         matrix = plan.matrix(targets={r["target"] for r in sample}, catalog={})
         self.assertEqual([matrix["counts"][k] for k in ("targets", "minecraft", "pairs", "assessments")],
-                         [44, 32, 60, 360])
+                         [45, 32, 60, 360])
         fields = ("target", "loader", "build_mc", "publish_spec", "runtime_mc", "basis")
         self.assertEqual([tuple(r[k] for k in fields) for r in matrix["candidates"]],
                          [tuple(r[k] for k in fields) for r in sample])
@@ -84,13 +92,14 @@ class ReleaseExpansion(unittest.TestCase):
             self.assertIn("Unknown release", row["reason"])
 
     def test_jar_rejection_is_a_conflict_and_explicit_metadata_adds_coverage(self):
-        jar = artifact("1.20", ["1.20", "1.20.1", "1.20.3"], ">=0.14.10")
+        jar = artifact("1.20", ["1.20", "1.20.3"], ">=0.14.10")
         result = plan.matrix({"fabric-1.20": jar}, {}, targets=["fabric-1.20"])
         rows = {r["runtime_mc"]: r for r in result["candidates"]}
         self.assertEqual(rows["1.20.3"]["basis"], "metadata-only")
-        self.assertEqual(rows["1.20.2"]["status"], "FAIL")
-        self.assertIn("rejects", rows["1.20.2"]["reason"])
-        self.assertTrue(all(t["status"] == "FAIL" for t in result["tasks"] if t["runtime_mc"] == "1.20.2"))
+        self.assertEqual(rows["1.20.1"]["status"], "FAIL")
+        self.assertIn("rejects", rows["1.20.1"]["reason"])
+        self.assertTrue(all(t["status"] == "FAIL" for t in result["tasks"] if t["runtime_mc"] == "1.20.1"))
+        self.assertNotIn("1.20.2", rows)
 
     def test_package_metadata_and_comparisons(self):
         toml = """
@@ -143,20 +152,56 @@ class StableCatalog(unittest.TestCase):
         self.assertEqual(tasks(catalog, "L4")[0]["status"], "BLOCKED")
         self.assertIn("driver", tasks(catalog, "L4")[0]["reason"])
 
-    def test_unknown_stability_and_excluded_prereleases(self):
+    def test_native_forge_fallback_keeps_release_channels_and_locks(self):
+        catalog = {}
+        _, client = register(catalog, "47.1.1", stability="latest")
+        server, _ = register(catalog, "47.1.0-beta", server="forge", stability="preview", clients=["47.1.1"])
+        self.assertEqual(tasks(catalog, "L2")[0]["channel"], "latest")
+        self.assertEqual(tasks(catalog)[0]["channel"], "preview")
+        network = tasks(catalog, "L4")[0]
+        self.assertEqual(network["status"], "READY")
+        self.assertEqual((network["client_channel"], network["server_channel"]), ("latest", "preview"))
+        gap = dict(mc="1.20.1", server="forge", loader="forge", status="NO_STABLE",
+                   basis="Official list contains only previews", source="https://example.invalid/", checked="2026-09-01")
+        catalog["gaps"] = [gap]
+        self.assertEqual(tasks(catalog)[0]["status"], "READY")
+        catalog["gaps"] = [dict(gap, status="BLOCKED")]
+        self.assertEqual(tasks(catalog)[0]["status"], "BLOCKED")
+        catalog["gaps"] = [gap]
+        del client["driver_sha256"]
+        self.assertEqual(tasks(catalog, "L4")[0]["status"], "BLOCKED")
+        del server["source"]
+        self.assertEqual(tasks(catalog)[0]["status"], "BLOCKED")
+        catalog["builds"].pop()
+        catalog["locks"].pop()
+        self.assertEqual(tasks(catalog)[0]["status"], "NO_STABLE")
+
+    def test_native_fallback_is_not_stable_or_a_hybrid_override(self):
         catalog = {}
         register(catalog, "47.1.0-beta", server="forge")
-        register(catalog, "47.1.1", server="forge", stability="nightly")
-        matrix = plan.matrix(catalog=catalog, targets=["forge-1.20"])
-        self.assertEqual(len(matrix["prereleases"]), 2)
+        register(catalog, "47.1.0-beta", server="arclight")
+        self.assertEqual(tasks(catalog)[0]["status"], "READY")
+        self.assertEqual(tasks(catalog, server="arclight")[0]["status"], "BLOCKED")
+        register(catalog, server="forge")
+        self.assertEqual([r["loader_version"] for r in tasks(catalog)], ["47.2.5"])
+        catalog["locks"].pop()
         self.assertEqual(tasks(catalog)[0]["status"], "BLOCKED")
-        gap = dict(mc="1.20.1", server="forge", loader="forge", status="NO_STABLE",
-                   basis="Official list contains only previews", source="https://example.invalid/")
-        catalog["gaps"] = [gap]
-        self.assertEqual(tasks(catalog)[0]["status"], "BLOCKED")
-        gap["checked"] = "2026-09-01"
-        self.assertEqual(tasks(catalog)[0]["status"], "NO_STABLE")
-        catalog["gaps"] = []
+        self.assertEqual(len(plan.matrix(catalog=catalog, targets=["forge-1.20"])["prereleases"]), 2)
+
+    def test_neoforge_beta_only_client_and_server(self):
+        catalog = {}
+        version = "26.4.0.34-beta"
+        for server in (None, "neoforge"):
+            register(catalog, version, server=server, loader="neoforge", mc="26.4", java=25,
+                     stability="preview", clients=[version])
+        target = "neoforge-26.4"
+        result = plan.matrix({target: artifact("26.4", "[26.4]", f"[{version},)")}, catalog, targets=[target])
+        rows = [r for r in result["tasks"] if r["runtime_mc"] == "26.4" and r["server"] in (None, "neoforge")]
+        self.assertCountEqual([r["layer"] for r in rows], ["L2", "L3", "L4"])
+        self.assertTrue(all(r["status"] == "READY" and r["loader_version"] == version for r in rows))
+
+    def test_unknown_stability_remains_blocked(self):
+        catalog = {}
         register(catalog, server="forge", stability="unknown")
         self.assertEqual(tasks(catalog)[0]["status"], "BLOCKED")
         catalog["builds"][-1]["stability"] = "stable"

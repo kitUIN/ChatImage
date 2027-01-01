@@ -29,7 +29,7 @@ class ReleaseJars(unittest.TestCase):
 
     def fabric(self, files):
         path = "META-INF/jars/" + verify.LIB
-        inner = {**files, "fabric.mod.json": json.dumps({"version": verify.VERSION})}
+        inner = {**files, "fabric.mod.json": json.dumps({"version": verify.CODE_VERSION})}
         return {path: archive(inner), "fabric.mod.json": json.dumps({"jars": [{"file": path}]})}
 
     def test_fabric_does_not_trust_the_version_label(self):
@@ -209,7 +209,7 @@ class LocalRelease(unittest.TestCase):
         module = workspace / "forge" / target
         module.mkdir(parents=True)
         row = dict(self.rows[target], ok=True, stage="build", target=target, instance="build", module=str(module),
-                   mod_version=verify.VERSION, code_version=verify.VERSION)
+                   mod_version=verify.VERSION, code_version=verify.CODE_VERSION)
         session = workspace / "session.json"
         session.write_text(json.dumps(row))
         (module / "gradle.properties").write_text("minecraft_version=1.19.3\nminecraft_version_name=1.19.3\n")

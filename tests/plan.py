@@ -183,12 +183,18 @@ def candidates(targets, artifacts, releases):
                        reason="; ".join(issues))
 
 
-def _lock_issues(build, lock, constraints, client):
+def _channel(row):
+    if prerelease(row):
+        return "preview"
+    return str(row.get("stability", "")).lower()
+
+
+def _lock_issues(build, lock, constraints, client, fallback):
     if not build:
         return ["Locked build no longer in the upstream catalog"]
     missing = []
-    if build.get("stability") != "stable" or not sourced(build):
-        missing.append("Missing stable release evidence (source, basis, checked date)")
+    if not sourced(build) or (_channel(build) != "stable" and not fallback):
+        missing.append("Missing release evidence (channel, source, basis, checked date)")
     if not sha256(build.get("sha256")):
         missing.append("Missing distribution SHA-256")
     java = build.get("java")
@@ -230,22 +236,34 @@ def _branches(pair, server, entries, decision):
     client = server is None
     layer = "L2" if client else "L3"
     profile = "minimal" if client else None
+    # Decide separately for each MC release and for client vs. native server.
+    # A missing lock for a stable build must remain visible.
+    allow_fallback = (pair["loader"] in ("forge", "neoforge") and
+                      server in (None, pair["loader"]) and
+                      (not decision or decision["status"] == "NO_STABLE") and
+                      not any(_channel(build) == "stable" for build, _ in entries))
     offered = False
+    used_fallback = False
     for build, lock in entries:
         row = build or lock
         loader_version = row["loader_version"]
-        if prerelease(row):
+        channel = _channel(row)
+        fallback = allow_fallback and channel in ("latest", "preview")
+        if channel in ("latest", "preview") and not fallback:
             continue
         offered = True
+        used_fallback |= fallback
         problems = [pair["reason"]] if pair["reason"] else []
         applies = True
         try:
             applies = supports(pair["constraints"].get("loader", "*"), loader_version)
-            problems.extend(_lock_issues(build, lock, pair["constraints"], client))
+            problems.extend(_lock_issues(build, lock, pair["constraints"], client, fallback))
         except ValueError as exc:
             problems.append(str(exc))
         fields = dict(server=server, loader_version=loader_version, java=row.get("java"),
                       dependencies=lock.get("dependencies", {}))
+        if fallback:
+            fields["channel"] = channel
         if client:
             fields.update(client_build=row["build"], client_sha256=row.get("sha256"),
                           driver_sha256=lock.get("driver_sha256"))
@@ -268,7 +286,7 @@ def _branches(pair, server, entries, decision):
                 yield _task(layer, pair, state, "; ".join(extra), profile="with-api",
                             api_version=api, api_sha256=pinned.get(api), **fields)
     if offered:
-        if decision:
+        if decision and not (used_fallback and decision["status"] == "NO_STABLE"):
             raise ValueError(f"Conflicting branch decision for {pair['runtime_mc']} {pair['loader']} {server}")
         return
     if decision and sourced(decision):
@@ -297,12 +315,14 @@ def _network(pair, server, client, build):
         errors.append("Client/server compatibility not established")
         if status == "READY":
             status = "BLOCKED"
+    channels = {name: side["channel"] for name, side in (("client_channel", client), ("server_channel", server))
+                if "channel" in side}
     return _task("L4", pair, status, "; ".join(dict.fromkeys(errors)), server_task_id=server["task_id"],
                  client_task_id=client["task_id"], server=server["server"], server_build=server["server_build"],
                  server_loader_version=server.get("server_loader_version"), server_java=server["java"],
                  java=client["java"], loader_version=version, profile=client["profile"],
                  api_version=client.get("api_version"), driver_sha256=client.get("driver_sha256"),
-                 client_sha256=client.get("client_sha256"), dependencies=client.get("dependencies", {}))
+                 client_sha256=client.get("client_sha256"), dependencies=client.get("dependencies", {}), **channels)
 
 
 def matrix(artifacts=None, catalog=None, *, targets=None):

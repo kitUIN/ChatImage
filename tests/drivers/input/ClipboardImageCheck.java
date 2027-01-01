@@ -109,7 +109,9 @@ public final class ClipboardImageCheck implements ChatDraft, IClientAdapter {
             assert insertion.startsWith(closeScreen ? "ci-draft://" : "[[CICode,url=ci-draft://");
             assert !insertion.contains("file:") && !insertion.contains("paste-");
             field = insertion;
+            assert !controller.isUploading() : "Paste alone must not show upload progress";
             assert chatimage$intercept(field, true, true);
+            assert controller.isUploading() : "Encoding the submitted image is cancellable";
             assert game.isEmpty() && failure == null && submissions == 0;
             if (closeScreen) {
                 closed = true;
@@ -119,10 +121,12 @@ public final class ClipboardImageCheck implements ChatDraft, IClientAdapter {
                 assert cancellations == 1;
             }
             assert !controller.cancelPending();
+            assert !controller.isUploading() : "Closing or cancelling must hide upload progress";
         } finally {
             image.resume.countDown();
         }
         runCompletion();
+        assert !controller.isUploading() : "A cancelled encoder must not restore upload progress";
         drainWriter();
         assert failure == null && submissions == 0 && field.equals(insertion);
         if (closeScreen) {
@@ -204,6 +208,7 @@ public final class ClipboardImageCheck implements ChatDraft, IClientAdapter {
         assert Files.isRegularFile(selected);
         runCompletion();
         assert failure == FrameError.NO_ATTACHMENT_CHANNEL && field.equals(newer) && !closed;
+        assert !controller.isUploading();
         controller.discard();
         assert Files.notExists(inFlight) && Files.notExists(selected);
     }
@@ -228,6 +233,7 @@ public final class ClipboardImageCheck implements ChatDraft, IClientAdapter {
         assert chatimage$intercept(field, true, true);
         runCompletion();
         assert failure == FrameError.STORAGE_ERROR && submissions == 0 && !closed;
+        assert !controller.isUploading();
         controller.discard();
         assert Files.isRegularFile(blocked) && !Files.exists(selected);
     }

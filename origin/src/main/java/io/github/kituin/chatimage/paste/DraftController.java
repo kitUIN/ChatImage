@@ -23,9 +23,20 @@ public final class DraftController {
     private final Map<String, ClipboardImage> imagesByUri = new HashMap<>();
     private CompletableFuture<Void> waiting;
     private String encodingText;
+    private long submission;
+    private long uploading;
 
     public DraftController(Supplier<Object> connection) {
         draft = new ImageAccess.Draft(connection);
+    }
+
+    /** Called synchronously by Draft only when it starts a new batch. */
+    public void uploadStarted() {
+        uploading = submission;
+    }
+
+    public boolean isUploading() {
+        return waiting != null || uploading != 0;
     }
 
     public String select(String formatted, String text, String highlighted, int start, boolean autoUseFileName) {
@@ -99,7 +110,13 @@ public final class DraftController {
                 }
             }
         }
-        return draft.intercept(text, explicit, game, ready -> {
+        // Draft posts its batch completion to this executor on success, failure and cancellation.
+        // A late completion must not clear a replacement upload, even with identical text.
+        long attempt = ++submission;
+        return draft.intercept(text, explicit, task -> game.execute(() -> {
+            if (uploading == attempt) uploading = 0;
+            task.run();
+        }), ready -> {
             if (!active.getAsBoolean()) return;
             boolean sent = submit.test(ready);
             // Submission can replace the screen. Never overwrite edits made during upload.
@@ -114,6 +131,7 @@ public final class DraftController {
     }
 
     public boolean cancelPending() {
+        uploading = 0;
         if (waiting == null) return draft.cancelPending();
         stopWaiting();
         if (ChatImageCodeInstance.CLIENT_ADAPTER != null) ChatImageCodeInstance.CLIENT_ADAPTER.uploadCancelled();
@@ -121,6 +139,7 @@ public final class DraftController {
     }
 
     public void discard() {
+        uploading = 0;
         stopWaiting();
         draft.discard();
         clearImages();
