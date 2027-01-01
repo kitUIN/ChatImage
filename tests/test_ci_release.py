@@ -33,6 +33,17 @@ class ReleaseMatrix(unittest.TestCase):
             self.assertEqual(row["file"], "ChatImage-2.0.1+1.20.1+forge.jar")
             self.assertEqual(row["games"], ["1.20", "1.20.1"])
             self.assertEqual(row["java"], "17")
+            plugin = ci.ROOT / "bukkit/bukkit-1.16.5"
+            plugin.mkdir(parents=True)
+            (plugin / "support_version.txt").write_text("[1.16.5,1.20.1,26.2]\n")
+            with patch.object(ci, "projects", return_value=["forge-1.20", plugin.name]):
+                self.assertEqual(ci.matrix([config])["include"], [row])
+                mod, bukkit = ci.matrix([config], include_bukkit=True)["include"]
+                self.assertEqual(mod, row)
+                self.assertEqual(bukkit["file"], "ChatImage-2.0.1+1.16.5+bukkit.jar")
+                self.assertEqual(bukkit["games"], ["1.16.5", "1.20.1", "26.2"])
+                self.assertEqual(bukkit["java"], "21")
+                self.assertEqual(bukkit["loaders"], ["bukkit", "spigot", "paper"])
             with self.assertRaises(ValueError):
                 ci.matrix([config, config])
 
@@ -112,6 +123,33 @@ class Publish(unittest.TestCase):
             self.assertEqual((mr["version_type"], cf["releaseType"]), (expected, expected))
             self.assertEqual(mr["changelog"], self.release["body"])
             self.assertEqual(cf["changelog"], self.release["body"])
+
+    def test_bukkit_has_a_server_only_version_and_no_curseforge_upload(self):
+        row = ci.bukkit_row("2.0.1")
+        plan = publish.plan_uploads([self.row, row], self.release, [], self.index)
+        self.assertTrue(plan[0]["curseforge"])
+        self.assertTrue(plan[1]["github"] and plan[1]["modrinth"])
+        self.assertFalse(plan[1]["curseforge"])
+        mr, cf = publish.metadata(row, self.release, None)
+        self.assertIsNone(cf)
+        self.assertEqual(mr["environment"], "dedicated_server_only")
+        self.assertEqual(mr["version_number"], "2.0.1+1.16.5+bukkit")
+        self.assertIn("plugins/", mr["changelog"])
+        self.assertTrue(mr["changelog"].endswith(self.release["body"]))
+        with self.assertRaisesRegex(ValueError, "Invalid Bukkit plugin"):
+            publish.validate_jar(self.jar, row)
+
+    def test_resume_recognizes_a_plugin_added_to_an_older_mod_release(self):
+        mod = dict(self.row, mod="2.0.1")
+        plugin = ci.bukkit_row(mod["mod"])
+        self.assertEqual(publish.resume_rows([mod], self.release), [mod])
+        self.release["assets"] = [dict(self.asset, name=plugin["file"])]
+        rows = publish.resume_rows([mod], self.release)
+        self.assertEqual(rows, [mod, plugin])
+        self.assertEqual(publish.resume_rows(rows, self.release), rows)
+        version = dict(version_number=plugin["version"], files=[])
+        _, item = publish.plan_uploads(rows, self.release, [version], self.index)
+        self.assertFalse(item["github"] or item["modrinth"] or item["curseforge"])
 
     def run_batch(self, dry, rows=None):
         with redirect_stdout(io.StringIO()):

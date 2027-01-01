@@ -1,6 +1,12 @@
 # ChatImage 发布
 
-[发布工作流](../.github/workflows/build.yml) 处理 Fabric、Forge 和 NeoForge 模组。Bukkit 插件沿用单独的构建流程。[Maven 工作流](../.github/workflows/maven.yml) 单独手动运行。
+[发布工作流](../.github/workflows/build.yml) 将 Fabric、Forge 和 NeoForge 模组发布到 GitHub、Modrinth 和 CurseForge。Bukkit 插件随同一个 Release 发布到 GitHub 和 Modrinth。[Maven 工作流](../.github/workflows/maven.yml) 单独手动运行，只发布模组。
+
+## Bukkit 插件
+
+每次构建只生成一份服务端插件。文件名中的 `1.16.5` 是编译使用的 API 基线。更新兼容性测试后，在 [support_version.txt](../bukkit/bukkit-1.16.5/support_version.txt) 中列出已验证的 Minecraft 版本。Modrinth 使用同一 ChatImage 项目，创建标有 Bukkit、Spigot、Paper 的独立版本，运行环境为专用服务器。在插件服的 `plugins/` 目录安装即可，玩家收发本地图片仍需要 V2 客户端模组。
+
+补发早于自动发布插件的标签时，先将已验证的插件附加到对应 GitHub Release，再从主分支选择 `resume=modrinth`。补发流程会识别额外的 Bukkit 附件，校验文件摘要、插件描述和 V2 服务端入口，并跳过已经发布的版本。
 
 ## 发版前预演
 

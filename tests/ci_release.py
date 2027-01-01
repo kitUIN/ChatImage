@@ -42,7 +42,20 @@ def game_versions(spec):
     return [base if n == 0 else f"{base}.{n}" for n in range(first, last + 1)]
 
 
-def matrix(configs):
+def bukkit_row(mod):
+    # The Bukkit API baseline determines the filename, not the supported Minecraft versions.
+    target, = [name for name in projects() if name.startswith("bukkit-")]
+    baseline = target.split("-", 1)[1]
+    games = game_versions((ROOT / "bukkit" / target / "support_version.txt").read_text(encoding="utf-8-sig").strip())
+    if baseline not in games or len(set(games)) != len(games):
+        raise ValueError(f"Invalid Bukkit support list for {target}")
+    version = f"{mod}+{baseline}+bukkit"
+    return dict(target=target, loader="bukkit", java=str(required_jdk(target)), mod=mod,
+                version=version, file=f"ChatImage-{version}.jar",
+                loaders=["bukkit", "spigot", "paper"], games=games)
+
+
+def matrix(configs, *, include_bukkit=False):
     mod = read_version()
     rows = []
     for config in configs:
@@ -65,6 +78,8 @@ def matrix(configs):
         raise ValueError("Empty matrix or duplicate release filenames")
     if sorted(row["target"] for row in rows) != sorted(mod_targets(projects())):
         raise ValueError("Release matrix does not match the declared mod targets")
+    if include_bukkit:
+        rows.append(bukkit_row(mod))
     return {"include": rows}
 
 
@@ -88,7 +103,8 @@ def maven_exists(artifact, version):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["matrix"]:
-        plan = matrix(json.loads(os.environ["TARGETS"])["config"])
+        plan = matrix(json.loads(os.environ["TARGETS"])["config"],
+                      include_bukkit=os.environ.get("INCLUDE_BUKKIT") == "true")
         core = read_version("code_version.txt")
         if not maven_exists("ChatImageCode", core):
             sys.exit(f"Missing ChatImageCode {core} at {MAVEN}/ChatImageCode/{core}/. Publish the core first.")

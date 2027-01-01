@@ -47,6 +47,8 @@ jobs:
         run: python3 -B tests/ci_publish.py check
       - uses: ./.github/actions/release-projects
         id: projects
+        with:
+          include-bukkit: 'true'
 
   build:
     needs: prepare

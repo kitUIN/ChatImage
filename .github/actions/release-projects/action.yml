@@ -4,6 +4,9 @@ inputs:
   java:
     description: Gradle JDK for a single build. Omit when preparing the full matrix.
     required: false
+  include-bukkit:
+    description: Include the server plugin in the release matrix. Maven only publishes mods.
+    default: 'false'
 outputs:
   matrix:
     description: Validated release targets and artifact names.
@@ -29,6 +32,7 @@ runs:
       shell: bash
       env:
         TARGETS: ${{ steps.targets.outputs.matrix }}
+        INCLUDE_BUKKIT: ${{ inputs.include-bukkit }}
       run: python3 -B tests/ci_release.py matrix
     - uses: actions/setup-java@v5
       if: inputs.java != ''

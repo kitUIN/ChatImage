@@ -12,7 +12,9 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import zipfile
 
-from ci_release import output, read_version
+from ci_release import bukkit_row, output, read_version
+from mc_env import version_key
+from verify_v2_jars import CORE, contents, verify_mod, verify_resources
 
 MODRINTH = "https://api.modrinth.com/v2"
 MOD_ID = "zhVN1dvW"
@@ -64,9 +66,18 @@ def release_metadata(tag, sha, dry_run, version=None):
     return release
 
 
-def validate_jar(path):
+def validate_jar(path, row=None):
     with zipfile.ZipFile(path) as jar:
-        if jar.testzip() or "io/github/kituin/chatimage/ChatImage.class" not in jar.namelist():
+        if jar.testzip():
+            raise ValueError(f"Invalid ChatImage JAR: {path.name}")
+        if row and row.get("loader") == "bukkit":
+            loader, version = version_key(row["target"])
+            names = contents(jar)
+            if "plugin.yml" not in names or CORE + "protocol/V2.class" not in names:
+                raise ValueError(f"Invalid Bukkit plugin: {path.name}")
+            verify_resources(jar, loader, version, row["version"])
+            verify_mod(jar, names, loader, version)
+        elif "io/github/kituin/chatimage/ChatImage.class" not in jar.namelist():
             raise ValueError(f"Invalid ChatImage JAR: {path.name}")
 
 
@@ -76,7 +87,15 @@ def validate_files(rows, directory):
     if not rows or len(rows) != len(expected) or expected != found:
         raise ValueError(f"Invalid batch: missing {sorted(expected-found)}, unexpected {sorted(found-expected)}")
     for row in rows:
-        validate_jar(directory / row["file"])
+        validate_jar(directory / row["file"], row)
+
+
+def resume_rows(rows, release):
+    # A plugin attached after publication (2.0.1) is absent from the original tag's mod-only matrix.
+    if (not any(row.get("loader") == "bukkit" for row in rows)
+            and any(asset["name"].endswith("+bukkit.jar") for asset in release["assets"])):
+        return [*rows, bukkit_row(rows[0]["mod"])]
+    return rows
 
 
 def plan_uploads(rows, release, modrinth, curse, only=None):
@@ -97,7 +116,8 @@ def plan_uploads(rows, release, modrinth, curse, only=None):
         receipt = asset and re.search(r"\(CurseForge #\d+\)$", asset.get("label") or "")
         plan.append(dict(row, asset=asset, github=not asset,
                          modrinth=only != "curseforge" and row["version"] not in mr_versions and name not in mr_files,
-                         curseforge=only != "modrinth" and name not in cf_names and not receipt))
+                         curseforge=only != "modrinth" and row.get("loader") != "bukkit"
+                         and name not in cf_names and not receipt))
     return plan
 
 
@@ -108,6 +128,17 @@ def metadata(row, release, game_names):
     mod = dict(project_id=MOD_ID, version_number=row["version"], name=name, changelog=notes,
                version_type=channel, loaders=row["loaders"], game_versions=row["games"],
                dependencies=[], featured=False, file_parts=["file"], primary_file="file")
+    if row.get("loader") == "bukkit":
+        mod["environment"] = "dedicated_server_only"
+        mod["changelog"] = (
+            "**Bukkit / Spigot / Paper 服务端插件**\n\n"
+            "将此 JAR 放入服务端的 `plugins/` 目录并重启。插件提供 V2 图片附件服务，"
+            "玩家仍需安装支持 V2 的 ChatImage 客户端模组。已安装服务端模组的混合端无需再装插件。\n\n"
+            "**Server plugin for Bukkit, Spigot and Paper**\n\n"
+            "Place this JAR in `plugins/` and restart the server. Players need the ChatImage client mod "
+            "with V2 support for local attachments. Hybrid servers only need one server implementation.\n\n"
+            "---\n\n" + notes)
+        return mod, None
     curse = dict(displayName=name, changelog=notes, changelogType="markdown", releaseType=channel)
     # All three mod loaders ship both client previews and the V2 server endpoint.
     names = row["games"] + row["loaders"] + ["Client", "Server"]
@@ -206,7 +237,7 @@ def publish(rows, release, directory, dry_run, only=None):
         if only is None and row["asset"] and (row["modrinth"] or row["curseforge"]):
             path = directory / row["file"]
             path.write_bytes(github(f"releases/assets/{row['asset']['id']}", binary=True))
-            validate_jar(path)
+            validate_jar(path, row)
     for row in plan:
         if row["github"]:
             print(f"GitHub: {row['file']}", flush=True)
@@ -243,6 +274,6 @@ if __name__ == "__main__":
         if not tag or not rows:
             sys.exit("Select a published tag with a complete matrix")
         release = release_metadata(tag, os.environ["RELEASE_SHA"], dry_run, rows[0]["mod"])
-        publish(rows, release, Path("release-jars"), dry_run, only=os.environ["PLATFORM"])
+        publish(resume_rows(rows, release), release, Path("release-jars"), dry_run, only=os.environ["PLATFORM"])
     else:
         sys.exit("Usage: ci_publish.py check|publish|resume")

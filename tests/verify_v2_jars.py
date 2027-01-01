@@ -125,7 +125,7 @@ def verify_resources(jar, loader, version, release):
         # The generated plugin.yml uses only plain and quoted top-level scalars.
         descriptor = jar.read("plugin.yml").decode("utf-8-sig")
         fields = {"name": "ChatImage", "main": "io.github.kituin.chatimage.bukkit.ChatImagePlugin",
-                  "version": VERSION, "api-version": ".".join(map(str, version[:2]))}
+                  "version": release.split("+", 1)[0], "api-version": ".".join(map(str, version[:2]))}
         for key, value in fields.items():
             matches = re.findall(rf"(?m)^{key}:[ \t]*(\S+)[ \t]*\r?$", descriptor)
             require(len(matches) == 1 and matches[0] in (value, f"'{value}'", f'"{value}"'),
